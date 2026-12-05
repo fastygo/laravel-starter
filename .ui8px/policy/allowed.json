@@ -1,0 +1,14 @@
+{
+  "extends": "ui8kit",
+  "utilities": [
+    "app-table",
+    "overflow-x-auto",
+    "font-mono",
+    "kanban",
+    "kanban__col",
+    "kanban__head",
+    "kanban__list",
+    "kanban__card",
+    "kanban__move"
+  ]
+}

@@ -3,7 +3,7 @@
    (data-md-editor, data-md-bar, data-md-tab, data-md-tools, data-md-write, data-md-preview). */ -}}
 {{ui8kit_render "box" (ui8kit_dict "Class" (ui8kit_cn "flex flex-col gap-2" (or (and .F.Wide "md:col-span-2") "")) "Children" (render "admin.field.body" .))}}
 {{define "admin.field.body"}}{{$f := .F}}{{$err := error $f.Name}}{{$desc := trim (printf "%s %s" (or (and $f.Help (printf "%s-help" $f.ID)) "") (or (and $err (printf "%s-error" $f.ID)) ""))}}{{$inv := or (and $err "true") ""}}
-{{if eq $f.Kind "boolean"}}{{ui8kit_render "input" (ui8kit_dict "Type" "hidden" "Name" $f.Name "Value" "0")}}{{ui8kit_render "label" (ui8kit_dict "Class" "inline-flex cursor-pointer items-center gap-2 text-sm" "Children" (render "admin.field.check" $f))}}
+{{if eq $f.Kind "boolean"}}{{ui8kit_render "input" (ui8kit_dict "Type" "hidden" "Name" $f.Name "Value" "0")}}{{ui8kit_render "label" (ui8kit_dict "Class" "inline-flex items-center gap-2 text-sm" "Children" (render "admin.field.check" $f))}}
 {{else}}{{ui8kit_render "label" (ui8kit_dict "For" $f.ID "Class" (rc "label") "Children" (printf "%s%s" $f.Label (or (and $f.Required " *") "")))}}
 {{if eq $f.Kind "markdown"}}{{template "admin.field.markdown" (dict "F" $f "Desc" $desc "Inv" $inv "Preview" .Preview)}}
 {{else if or (eq $f.Kind "textarea") (eq $f.Kind "json")}}{{ui8kit_render "textarea" (ui8kit_dict "ID" $f.ID "Name" $f.Name "Value" $f.Value "Rows" 5 "Required" $f.Required "AriaInvalid" $inv "AriaDescribedBy" $desc "Class" (ui8kit_cn (rc "textarea") (or (and (eq $f.Kind "json") "font-mono") "")))}}

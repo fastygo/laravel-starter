@@ -11,14 +11,14 @@
 </html>
 {{end}}
 
-{{define "admin.layout.grid"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "aside" "Class" "flex flex-col gap-4 bg-sidebar p-4 lg:col-span-1" "Attrs" (ui8kit_dict "aria-label" "Admin navigation") "Children" (render "admin.layout.sidebar" .))}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex min-w-0 flex-col lg:col-span-4" "Children" (render "admin.layout.column" .))}}{{end}}
+{{define "admin.layout.grid"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "aside" "Class" "flex flex-col gap-4 bg-muted p-4 lg:col-span-1" "Attrs" (ui8kit_dict "aria-label" "Admin navigation") "Children" (render "admin.layout.sidebar" .))}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex min-w-0 flex-col lg:col-span-4" "Children" (render "admin.layout.column" .))}}{{end}}
 
-{{define "admin.layout.sidebar"}}{{ui8kit_render "link" (ui8kit_dict "Href" .Path "Class" "flex items-center gap-2 p-2 font-bold" "Children" (render "admin.layout.brand" .))}}{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-col gap-1" "Children" (render "admin.layout.nav" .))}}{{end}}
+{{define "admin.layout.sidebar"}}{{ui8kit_render "link" (ui8kit_dict "Href" .Path "Class" "flex items-center gap-2 p-2 font-bold" "Children" (render "admin.layout.brand" .))}}{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-col gap-2" "Children" (render "admin.layout.nav" .))}}{{end}}
 {{define "admin.layout.brand"}}{{icon "layers" 20}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Brand)}}{{end}}
 {{define "admin.layout.nav"}}{{template "admin.layout.item" (dict "Label" "Dashboard" "URL" .Path "Icon" "dashboard" "Active" .DashboardActive)}}
 {{range .Nav}}{{template "admin.layout.group" .Label}}{{range .Items}}{{template "admin.layout.item" (dict "Label" .Label "URL" .URL "Icon" .Icon "Active" .Active)}}{{end}}{{end}}
 {{template "admin.layout.group" "System"}}{{range .System}}{{template "admin.layout.item" (dict "Label" .Label "URL" .URL "Icon" .Icon "Active" .Active)}}{{end}}{{range .Links}}{{template "admin.layout.item" (dict "Label" .Label "URL" .URL "Icon" .Icon "Active" false)}}{{end}}{{end}}
-{{define "admin.layout.group"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "px-2 pt-2 text-xs uppercase tracking-wide text-muted-foreground" "Children" .)}}{{end}}
+{{define "admin.layout.group"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "px-2 pt-2 text-xs font-semibold text-muted-foreground" "Children" .)}}{{end}}
 {{define "admin.layout.item"}}{{ui8kit_render "link" (ui8kit_dict "Href" .URL "AriaCurrent" (or (and .Active "page") "") "Class" (ui8kit_cn "flex items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-accent" (or (and .Active "bg-accent font-medium text-foreground") "text-muted-foreground")) "Children" (render "admin.layout.item.inner" .))}}{{end}}
 {{define "admin.layout.item.inner"}}{{icon .Icon 16}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Label)}}{{end}}
 
