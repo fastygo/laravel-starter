@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="csrf-token" content="[TOKEN]">
+<title>Sign in · Fasty Site</title>
+<link rel="stylesheet" href="/vendor/ui8kit/ui8kit.css?id=[HASH]">
+<script src="/vendor/ui/theme.js?id=[HASH]"></script>
+<script src="/vendor/ui/ui.js?id=[HASH]" defer></script>
+</head>
+<body class="min-h-screen bg-background text-foreground">
+<main class="flex min-h-screen items-center justify-center bg-muted p-4" id="main"><section class="bg-card p-6 text-card-foreground inset-ring inset-ring-border rounded flex w-full max-w-sm flex-col gap-6"><div class="flex flex-col gap-2 items-stretch justify-start"><h1 class="text-foreground text-2xl font-semibold">Fasty Site</h1><p class="text-sm text-muted-foreground">Sign in to the admin panel.</p></div><form class="flex flex-col gap-4 items-stretch justify-start" action="/admin/login" method="post" novalidate><input type="hidden" name="_token" value="[TOKEN]" autocomplete="off">
+<div class="flex flex-col gap-2 items-stretch justify-start">
+<label class="text-xs font-bold text-foreground" for="field-email">Email *</label>
+<input type="email" class="w-full min-w-0 bg-background text-foreground inset-ring inset-ring-input outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:inset-ring-ring rounded aria-invalid:inset-ring-destructive h-10 px-3 text-base md:text-sm" id="field-email" name="email" value="" required autocomplete="username">
+
+</div>
+
+
+<div class="flex flex-col gap-2 items-stretch justify-start">
+<label class="text-xs font-bold text-foreground" for="field-password">Password *</label>
+<input type="password" class="w-full min-w-0 bg-background text-foreground inset-ring inset-ring-input outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 focus-visible:inset-ring-ring rounded aria-invalid:inset-ring-destructive h-10 px-3 text-base md:text-sm" id="field-password" name="password" value="" required autocomplete="current-password">
+
+</div>
+
+
+<button type="submit" class="inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium inset-ring transition-colors disabled:pointer-events-none disabled:opacity-50 rounded bg-primary text-primary-foreground inset-ring-primary hover:bg-primary/90 h-10 px-4 text-sm w-full">Sign in</button></form></section></main>
+</body>
+</html>
+
+
+
+
+
+

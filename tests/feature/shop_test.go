@@ -82,3 +82,11 @@ func TestUnpublishedContentIsHidden(t *testing.T) {
 	client.Get("/products/nope").AssertNotFound()
 	client.Get("/orders/FG-UNKNOWN").AssertNotFound()
 }
+
+func TestSnapshotsShop(t *testing.T) {
+	client := tests.New(t, "shop")
+	client.Seed("database")
+	snapshot(t, client, "shop_catalog", "/")
+	snapshot(t, client, "shop_product", "/products/sticker-pack")
+	snapshot(t, client, "shop_cart_empty", "/cart")
+}

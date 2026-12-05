@@ -137,3 +137,11 @@ func idsOf(body, slug string) []string {
 	}
 	return out
 }
+
+func TestSnapshotsCorporate(t *testing.T) {
+	client := tests.New(t, "corporate")
+	client.Seed("database")
+	snapshot(t, client, "corporate_home", "/")
+	snapshot(t, client, "corporate_service", "/services/web-design")
+	snapshot(t, client, "corporate_contact", "/contact")
+}

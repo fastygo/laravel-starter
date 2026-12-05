@@ -20,3 +20,9 @@ func TestCRMPipeline(t *testing.T) {
 	client.PostJSON("/app/deals/move", map[string]any{"task": deal, "column": stage, "position": 0}).AssertOK()
 	client.AssertDatabaseHas("deals", map[string]any{"id": deal, "stage": stage})
 }
+
+func TestSnapshotsCrm(t *testing.T) {
+	client := tests.New(t, "crm")
+	client.Seed("database")
+	snapshot(t, client, "crm_home", "/")
+}

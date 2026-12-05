@@ -21,3 +21,10 @@ func TestBlogComments(t *testing.T) {
 	client.AssertDatabaseHas("comments", map[string]any{"author_name": "Ann", "status": "pending"})
 	client.Get("/posts/sqlite-is-enough").AssertDontSee("Buy now!!!")
 }
+
+func TestSnapshotsBlog(t *testing.T) {
+	client := tests.New(t, "blog")
+	client.Seed("database")
+	snapshot(t, client, "blog_home", "/")
+	snapshot(t, client, "blog_post", "/posts/one-binary")
+}

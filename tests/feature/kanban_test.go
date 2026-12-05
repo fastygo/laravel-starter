@@ -26,3 +26,9 @@ func TestKanbanBoard(t *testing.T) {
 	client.Post("/app/boards/product-launch/tasks", url.Values{"column_id": {column}, "title": {"Write docs"}}).
 		AssertRedirect("/app/boards/product-launch").AssertSee("Write docs")
 }
+
+func TestSnapshotsKanban(t *testing.T) {
+	client := tests.New(t, "kanban")
+	client.Seed("database")
+	snapshot(t, client, "kanban_home", "/")
+}
