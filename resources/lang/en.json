@@ -75,7 +75,6 @@
     "admin.records": "Records",
     "admin.relation_placeholder": "companies.name or type:authors.title",
     "admin.relation_target": "Relation target",
-    "admin.remember_me": "Remember me",
     "admin.remove": "Remove",
     "admin.required": "Required",
     "admin.resource": "Resource",

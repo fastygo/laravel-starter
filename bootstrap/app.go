@@ -34,7 +34,7 @@ func Options() laravel.Options {
 			m.Global.Prepend(middleware.SecurityHeaders{})
 			m.Web.Append(auth.Session[models.AdminUser]{})
 		},
-		Users: []laravel.UserProvider{laravel.Users[models.AdminUser](auth.ModelUsers[models.AdminUser]{})},
+		Users: []laravel.UserProvider{laravel.Users[models.AdminUser](models.AdminUsers{})},
 		Views: resources.Views,
 		// The kit's functions exactly (ui8kit_render, ui8kit_block, ...); the app's own helpers
 		// are added in Register through app.ViewFuncs.

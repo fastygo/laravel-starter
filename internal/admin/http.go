@@ -168,7 +168,6 @@ func (h *Handlers) resolve(r *web.Request, slug string) (Resource, *web.Response
 type LoginInput struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
-	Remember bool   `json:"remember"`
 }
 
 // Rules validates the sign-in form.
@@ -201,7 +200,7 @@ func (h *Handlers) login(r *web.Request) *web.Response {
 	if DefaultPasswordRefused(h.Settings.Production, form.Password) {
 		return web.Invalid("password", text.T("admin.default_password_disabled"))
 	}
-	if err := auth.Attempt(r, strings.ToLower(strings.TrimSpace(form.Email)), form.Password, form.Remember); err != nil {
+	if err := auth.Attempt(r, strings.ToLower(strings.TrimSpace(form.Email)), form.Password, false); err != nil {
 		return web.Fail(err)
 	}
 	return auth.RedirectIntended(h.Panel.Path)

@@ -48,7 +48,7 @@ func TestSchemaKeepsTheStorageContract(t *testing.T) {
 	}
 	checked := 0
 	for _, table := range tables {
-		if slices.Contains([]string{"migrations", "sessions", "cache", "cache_locks"}, table.Name) {
+		if slices.Contains([]string{"migrations", "sessions"}, table.Name) {
 			continue // owned by the framework
 		}
 		cols, err := schema.Columns(ctx, table.Name)

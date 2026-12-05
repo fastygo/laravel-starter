@@ -10,7 +10,7 @@ list on every framework upgrade.
 | Exact root route | `"/{$}"` is rejected by the router | routes use `"/"`; the route-guard test checks every registered route |
 | Services | `laravel.BuildServices` stores a pointer to the value `New` returns | `services.New` returns a value; read it with `laravel.ServicesOf[*Services]` |
 | Shared view partials | the view loader resolves templates by view name; no global partials directory | shared partials are standalone views (`document`, `form.field`, `admin.field`, `admin.types.row`, `errors.page`) |
-| Auth password column | `auth` model users read the `password` column | `admin_users.password` holds the bcrypt hash (Rust uses `password_hash`) |
+| Auth password column | `auth.ModelUsers` writes rehashed passwords to a `password` column and remember tokens to `remember_token`; the guard reads the `Password` and `RememberToken` struct fields by name | `models.AdminUsers` embeds `ModelUsers` and overrides `UpdatePassword` (writes `password_hash`) and `UpdateRememberToken` (not stored); the model maps `Password` to `password_hash` and skips `RememberToken` (`db:"-"`), so the columns are the Rust twin's |
 | OIDC / OAuth sign-in | no OIDC client package | `ADMIN_AUTH=oidc` answers 501; local accounts only |
 | Help flags | `serve --help` still boots the app | `internal/boot` skips auto-migrate when `-h/--help` is present (other commands still create `app.key` and `media/` in the data dir) |
 | Test client | `laraveltest` sends `Sec-Fetch-Site: same-origin`, which passes CSRF | CSRF tests send `Sec-Fetch-Site: cross-site` to assert 419 |

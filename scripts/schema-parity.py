@@ -6,13 +6,8 @@
 
 Compared per table: columns (order, type, NOT NULL, default), primary key, unique and plain
 indexes (by columns; index names are ignored), foreign keys with their delete/update actions.
-Accepted engine differences: SQLite declares integers `integer`, PostgreSQL `bigint`; SQLite keeps
-no varchar length (the only length in the Go schema is the framework's remember_token, varchar(100));
-the framework-owned `sessions`, `cache`, `cache_locks` and `migrations` tables are skipped (Rust's
-twin has no cache tables). Exits 1 on any other difference.
-
-Adapted from fastyrusty/starter scripts/schema-parity.py (the Rust twin keeps the same check);
-keep the two in step. Same check, same output.
+Accepted engine differences: SQLite declares integers `integer`, PostgreSQL `bigint`; the
+framework-owned `sessions` and `migrations` tables are skipped. Exits 1 on any other difference.
 """
 import json, sqlite3, subprocess, sys, re
 
@@ -85,10 +80,10 @@ def pg_dump(db):
 def canon(d):
     out = {}
     for t, v in d.items():
-        if t in ("sessions", "cache", "cache_locks", "migrations"):
+        if t in ("sessions", "migrations"):
             continue
         out[t] = {
-            "columns": [(c["name"], "bigint" if c["type"] == "integer" else re.sub(r"^varchar\(\d+\)$", "varchar", c["type"]), c["notnull"], c["default"]) for c in v["columns"]],
+            "columns": [(c["name"], "bigint" if c["type"] == "integer" else c["type"], c["notnull"], c["default"]) for c in v["columns"]],
             "pk": v["pk"],
             "unique": sorted(tuple(u["cols"]) for u in v["unique"]),
             "indexes": sorted(tuple(i["cols"]) for i in v["indexes"]),

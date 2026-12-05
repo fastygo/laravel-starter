@@ -51,7 +51,6 @@ a shipped migration is never edited.
 | Table | Why | Checked on |
 |---|---|---|
 | `sessions` | the framework's `session.CreateTable` declares `user_id` as `BIGINT`; SQLite accepts any value there, PostgreSQL rejects the starter's ULID user ids (`invalid input syntax for type bigint`). The starter creates the same table with the builder and a text `user_id` (the database store writes the id as a string). The table is named `sessions` (`SESSION_TABLE` is not supported) | SQLite, PostgreSQL 17 |
-| `cache`, `cache_locks` | the framework's own `cache.CreateTables` (a database cache store is not used by default; `CACHE_STORE=memory`). Native `timestamp` columns, owned by the framework | SQLite, PostgreSQL 17 |
 
 There is no hand-written DDL anywhere: the builder covered everything the starter needs.
 
@@ -105,8 +104,8 @@ DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/site ./site
   `scripts/schema-parity.py`, which compares the schemas built on a fresh SQLite file and a fresh
   PostgreSQL database (columns, types, NOT NULL, defaults, primary keys, unique and plain indexes,
   foreign keys with their delete actions). Known harmless differences: SQLite declares integers
-  `integer` and keeps no `varchar` length; the builder names unique indexes
-  `{table}_{column}_unique`; the framework owns `sessions`, `cache`, `cache_locks`.
+  `integer`; the builder names unique indexes
+  `{table}_{column}_unique`; the framework's session store owns `sessions`. There are no cache tables (`CACHE_STORE=memory`, as in the Rust twin).
 - Locally: `PGHOST=… PGUSER=… PGPASSWORD=… make postgres` (the user needs `CREATEDB`), or
   `TEST_DATABASE_URL=postgres://user:pass@127.0.0.1/site_test go test ./...` for the tests alone;
   the framework derives numbered `site_test_N` databases beside it.

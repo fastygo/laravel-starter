@@ -29,9 +29,9 @@ func UpsertLocalUser(ctx context.Context, email, name, password, role string) (s
 	// PostgreSQL), so two concurrent runs cannot both insert; the id and created_at of an existing
 	// account are kept because they are not in the update list.
 	_, err = db.Table("admin_users").Upsert(ctx, []db.Values{{
-		"id": NewID(), "email": email, "name": name, "password": hashed, "role": role,
+		"id": NewID(), "email": email, "name": name, "password_hash": hashed, "role": role,
 		"provider": "local", "created_at": now, "updated_at": now,
-	}}, []string{"email"}, []string{"name", "password", "role", "updated_at"})
+	}}, []string{"email"}, []string{"name", "password_hash", "role", "updated_at"})
 	if err != nil {
 		return "", err
 	}

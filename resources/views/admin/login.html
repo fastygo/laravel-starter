@@ -7,6 +7,4 @@
 {{define "admin.login.form"}}{{csrfField}}
 {{template "form.field" (dict "Name" "email" "Label" (t "common.email") "Type" "email" "Required" true "Autocomplete" "username")}}
 {{template "form.field" (dict "Name" "password" "Label" (t "admin.password") "Type" "password" "Required" true "Autocomplete" "current-password" "Value" "")}}
-{{ui8kit_render "label" (ui8kit_dict "Class" "inline-flex items-center gap-2 text-sm" "Children" (render "admin.login.remember" .))}}
 {{ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (ui8kit_cn (rc "button") "w-full") "Children" (t "admin.sign_in"))}}{{end}}
-{{define "admin.login.remember"}}{{ui8kit_render "checkbox" (ui8kit_dict "Name" "remember" "Value" "1")}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (t "admin.remember_me"))}}{{end}}
