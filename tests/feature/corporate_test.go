@@ -5,6 +5,8 @@ package feature_test
 import (
 	"net/http"
 	"net/url"
+	"regexp"
+	"slices"
 	"testing"
 
 	"go.laravel.com/db"
@@ -124,4 +126,14 @@ func TestAdminCRUDRoundTrip(t *testing.T) {
 	}
 	client.PostJSON("/admin/r/pages/bulk", map[string]any{"ids": rest, "action": "delete"}).AssertRedirectContains("/admin/r/pages")
 	client.AssertDatabaseMissing("pages", map[string]any{"slug": "alpha-notes"})
+}
+
+func idsOf(body, slug string) []string {
+	var out []string
+	for _, m := range regexp.MustCompile(`/admin/r/`+slug+`/([0-9A-Z]{26})/edit`).FindAllStringSubmatch(body, -1) {
+		if !slices.Contains(out, m[1]) {
+			out = append(out, m[1])
+		}
+	}
+	return out
 }

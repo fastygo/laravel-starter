@@ -33,6 +33,8 @@ func stamps(t *schema.Blueprint) {
 }
 
 // ref is a nullable text foreign key that becomes NULL when the parent goes.
+//
+//lint:ignore U1000 every preset but kanban uses it; a kanban-only export keeps it unused.
 func ref(t *schema.Blueprint, column, table string) {
 	t.Text(column).Nullable().References(table).NullOnDelete()
 }

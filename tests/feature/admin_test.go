@@ -5,8 +5,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"regexp"
-	"slices"
 	"strings"
 	"testing"
 
@@ -26,16 +24,6 @@ func TestMarkdownPreview(t *testing.T) {
 	login(client, "admin@example.com", "password")
 	client.PostJSON("/admin/markdown/preview", map[string]any{"markdown": "**x** <script>alert(1)</script>"}).
 		AssertOK().AssertJSONPath("html", "<p><strong>x</strong> &lt;script&gt;alert(1)&lt;/script&gt;</p>\n")
-}
-
-func idsOf(body, slug string) []string {
-	var out []string
-	for _, m := range regexp.MustCompile(`/admin/r/`+slug+`/([0-9A-Z]{26})/edit`).FindAllStringSubmatch(body, -1) {
-		if !slices.Contains(out, m[1]) {
-			out = append(out, m[1])
-		}
-	}
-	return out
 }
 
 func TestProductionRefusesTheDefaultPassword(t *testing.T) {
