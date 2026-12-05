@@ -31,6 +31,18 @@ any release may contain breaking changes.
 - Deploy guide and files: systemd unit, Caddyfile, env example, journald drop-in, backup script.
 - README with development-status notice, AGENTS.md, `.cursor/rules` and `.cursor/skills`,
   SECURITY, CONTRIBUTING, `docs/RELEASING.md`, `docs/ui8kit.md`, `docs/laravel-go-gaps.md`.
+- PostgreSQL support next to SQLite (the default): `DB_CONNECTION=postgres` with
+  `DATABASE_URL=postgres://…`. Both drivers are pure Go and compiled into the one binary (no build
+  tag, no CGO). `DB_CONNECTION` is checked against the URL scheme at start.
+- `docs/contracts.md` (storage contract, schema-builder migrations, portable SQL rules,
+  PostgreSQL) and `docs/parity.md` (the Go starter and fastyrusty/starter keep the same features
+  and storage contract; known differences).
+- CI job `postgres` (service `postgres:17`, `scripts/postgres.sh`): all tests on PostgreSQL
+  (`TEST_DATABASE_URL`), the smoke test of every preset, and `scripts/schema-parity.py`, which
+  compares the schemas built on SQLite and PostgreSQL. `make postgres` runs it locally.
+- Tests: CRUD, content type and storage-contract (`TestSchemaKeepsTheStorageContract`) tests that
+  run on either engine; `deploy/backup.sh` dumps PostgreSQL with `pg_dump` when `DATABASE_URL` is a
+  postgres URL.
 - UI dictionary `resources/lang/en.json` (contract `DictionaryV04`) with the `t` view helper and
   `text.T` in Go; UI strings in views, handlers, flash messages, `render.go` and `ui.js`
   come from it; `ui.js` reads its strings from `data-*` attributes. Admin chrome (nav group
@@ -43,6 +55,13 @@ any release may contain breaking changes.
   (`.cursor/UI8KIT-CONTRACT.md`).
 
 ### Changed
+- Migrations: string columns are `text` (keys, timestamps, slugs…) like the Rust twin instead of
+  sized `varchar`; the `sessions` table is created by the starter with a text `user_id` (the
+  framework's `BIGINT` rejects ULID ids on PostgreSQL). Still the schema builder only, no
+  hand-written DDL. The initial migrations were rewritten in place (no release yet).
+- Queries: every `ORDER BY` ends with `id` (stable pages on both engines), the blog orders by
+  `coalesce(published_at, created_at)`, the admin account is one `Upsert`, `MoveTo` locks its
+  rows with `LockForUpdate`.
 - One document shell (`resources/views/document.html`) replaces three copies of the raw
   `<html>`/`<head>`.
 - ARIA through primitive props: pagination and pagers are `link` with `AriaCurrent`/`Rel`,

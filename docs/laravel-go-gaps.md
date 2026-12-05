@@ -15,7 +15,10 @@ list on every framework upgrade.
 | Help flags | `serve --help` still boots the app | `internal/boot` skips auto-migrate when `-h/--help` is present (other commands still create `app.key` and `media/` in the data dir) |
 | Test client | `laraveltest` sends `Sec-Fetch-Site: same-origin`, which passes CSRF | CSRF tests send `Sec-Fetch-Site: cross-site` to assert 419 |
 | SQLite URL on Windows | the driver strips `//` after `sqlite:`, so `sqlite:///D:/…` becomes `/D:/…` and fails to open | `internal/boot` builds `sqlite://D:/…` on Windows and `sqlite:///var/…` on Unix |
-| Databases | SQLite, PostgreSQL and MySQL drivers exist | only SQLite (pure Go, modernc) is wired and tested; PostgreSQL is deferred |
+| Databases | SQLite, PostgreSQL and MySQL drivers exist, each a package registered in `Options.Drivers` | SQLite (modernc) and PostgreSQL (`db/postgres`, pgx) are registered and tested in CI; both pure Go, one binary. MySQL/MariaDB are not wired |
+| `DB_CONNECTION` | `Database.Default` names an entry of `Database.Connections`; an unknown name stops the start | the starter has no named connections: `internal/boot` checks `DB_CONNECTION` (`sqlite` or `postgres`) against the `DATABASE_URL` scheme, and `Options.Configure` clears `Database.Default` so the URL's scheme alone picks the driver |
+| Sessions table | `session.CreateTable` declares `user_id` `BIGINT` | PostgreSQL rejects ULID user ids there, so `database/migrations` creates `sessions` with the schema builder and a text `user_id` (see `docs/contracts.md`) |
+| Tests on PostgreSQL | `RefreshDatabase` runs each client in a transaction on a derived `<db>_test_N` copy; a second client in one test blocks on the first one's uncommitted unique rows | `tests.New` honours `TEST_DATABASE_URL`; tests use one client per test (the oversell race is a second cart in the same client) |
 | Go toolchain advisories | GO-2026-6859 in `net/http` of Go 1.27.3 | CI uses `check-latest` so govulncheck runs on the newest 1.27.x |
 
 ## Differences from the Rust twin

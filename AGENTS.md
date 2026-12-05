@@ -1,6 +1,6 @@
 # AGENTS.md — FastyGo Laravel starter
 
-One Go binary: Laravel for Go (`go.laravel.com` v0.2.0) + SQLite + `html/template` views on the
+One Go binary: Laravel for Go (`go.laravel.com` v0.2.0) + SQLite (default) or PostgreSQL + `html/template` views on the
 UI8Kit Go kit + a Filament-style admin. Five presets (`corporate`, `blog`, `shop`, `crm`,
 `kanban`) share the code. Raw, pre-release: it evolves with laravel/go.
 
@@ -15,7 +15,7 @@ UI8Kit Go kit + a Filament-style admin. Five presets (`corporate`, `blog`, `shop
 - `internal/admin/` — resources, fields, tables, policies, content types, media, users, Markdown.
 - `internal/site/` — view rendering, template helpers, content types, boards.
 - `internal/ui8kit/` — installed UI8Kit kit. **Never edit by hand**; update with `npx ui8kit@3.7.1`.
-- `database/migrations`, `database/seeders` — schema and seed data (same as the Rust twin).
+- `database/migrations`, `database/seeders` — schema (schema builder) and seed data (same as the Rust twin).
 - `resources/views/` — templates; `resources/css/` Tailwind entry; `resources/public/` built
   CSS + `theme.js` + `ui.js` (embedded, served at `/vendor/site/…`).
 - `tests/feature/` — laraveltest feature tests; unit tests sit next to the code.
@@ -51,9 +51,18 @@ go run . list            # framework + app commands (migrate, db:seed, admin:use
    and never accepts the default password.
 6. Admin access goes through policies (`internal/admin/policy.go`): `admin` everything,
    `editor` content only. Add a test when you add a resource or an action.
-7. Migrations only add (tables, columns), so a rolled-back binary keeps working.
-8. Run `gofmt -w` on changed files, then `make verify` before every commit. Commit to `main` only.
-9. After changing views or CSS classes run `make css` (Tailwind v4.3.5) and commit the CSS.
+7. Migrations only add (tables, columns), so a rolled-back binary keeps working. They use the
+   schema builder, never hand-written DDL, and keep the storage contract (`docs/contracts.md`).
+8. Portable SQL: every query and migration must run on SQLite and PostgreSQL. Use the query
+   builder with `?` placeholders; ids are ULIDs made in Go, booleans are `0`/`1`, timestamps are
+   ISO text, search is `WhereLike(…, false)`, upserts are `Upsert`, every `ORDER BY` ends with `id`,
+   multi-row writes sit in `db.Transaction` (lock with `LockForUpdate`). No raw SQL strings, no
+   `datetime('now')`, `json_extract`, `AUTOINCREMENT` or `::casts`. Run `make postgres` (or at
+   least `TEST_DATABASE_URL=postgres://… go test ./...`) when you touch SQL; CI runs it.
+9. Parity: this starter and fastyrusty/starter keep the same features and storage contract. A
+   feature, schema or contract change lands in both or is recorded in `docs/parity.md`.
+10. Run `gofmt -w` on changed files, then `make verify` before every commit. Commit to `main` only.
+11. After changing views or CSS classes run `make css` (Tailwind v4.3.5) and commit the CSS.
 
 ## Recipes
 

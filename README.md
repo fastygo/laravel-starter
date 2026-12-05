@@ -38,6 +38,20 @@ open http://localhost:8000      # admin: /admin  (admin@example.com / password)
 The first start creates `storage/app/database.sqlite`, runs the migrations and seeds demo
 content. `GET /healthz` returns 200 when the server is ready.
 
+### PostgreSQL
+
+SQLite is the default. The same binary runs on PostgreSQL (pure-Go driver, no build tag, no CGO):
+
+```sh
+DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/site go run . dev --preset blog
+```
+
+The URL's scheme selects the driver; `DB_CONNECTION` is optional and must agree with it. The schema
+is built by the framework's schema builder on both databases and checked for parity in CI;
+see [`docs/contracts.md`](docs/contracts.md). `make postgres` runs the tests, the smoke test of every
+preset and the schema parity check on a real PostgreSQL (`PGHOST`, `PGUSER`, `PGPASSWORD`; the user
+needs `CREATEDB`).
+
 A built binary works the same without a checkout:
 
 ```sh
@@ -59,12 +73,15 @@ not sign in there, and the app answers only the host in `APP_URL`. Set `ADMIN_PA
 make verify       # gofmt + vet + staticcheck + race tests with coverage floors + build + smoke
 make test
 make smoke PRESET=corporate   # curl end-to-end check against a fresh binary
+make postgres     # tests + smoke + schema parity on a real PostgreSQL (see PostgreSQL above)
 make css          # rebuild resources/public/site.css (standalone Tailwind v4)
 make ui8px        # ui8px 0.5.0 lint of resources/views
 ```
 
 Start with [`AGENTS.md`](AGENTS.md): layout, rules and recipes (also for AI agents).
 More: [`docs/ui8kit.md`](docs/ui8kit.md) (kit usage, raw tags, ui8px deviations),
+[`docs/contracts.md`](docs/contracts.md) (portable SQL, PostgreSQL),
+[`docs/parity.md`](docs/parity.md) (same features as the Rust twin),
 [`docs/laravel-go-gaps.md`](docs/laravel-go-gaps.md), [`deploy/README.md`](deploy/README.md).
 
 ## Repository

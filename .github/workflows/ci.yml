@@ -67,6 +67,34 @@ jobs:
       - run: CGO_ENABLED=0 go build -o site .
       - run: BIN=./site scripts/smoke.sh ${{ matrix.preset }}
 
+  postgres:
+    name: PostgreSQL (tests, smoke, schema parity)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: site
+          POSTGRES_PASSWORD: site
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U site" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: site
+      PGPASSWORD: site
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      # One pure-Go binary serves SQLite and PostgreSQL (no build tag, no CGO). The script runs all
+      # tests on PostgreSQL, the smoke test of every preset and the SQLite-vs-PostgreSQL schema parity.
+      - run: scripts/postgres.sh
+
   ui8kit:
     name: UI8Kit (kit check, CSS fresh, ui8px gate)
     runs-on: ubuntu-latest

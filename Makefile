@@ -2,7 +2,7 @@
 PRESET ?= corporate
 PORT   ?= 8000
 
-.PHONY: help dev run build test race coverage lint fmt vet css ui8px smoke smoke-all verify clean-data
+.PHONY: help dev run build test race coverage lint fmt vet css ui8px smoke smoke-all postgres verify clean-data
 
 help: ## Show targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## / { printf "  %-10s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -34,6 +34,9 @@ css: ## Rebuild resources/public/site.css (TAILWIND=/path/to/tailwindcss v4)
 
 ui8px: ## ui8px gate on resources/views
 	scripts/ui8px.sh
+
+postgres: ## Tests, smoke and schema parity on a real PostgreSQL (PGHOST PGPORT PGUSER PGPASSWORD; needs CREATEDB)
+	scripts/postgres.sh
 
 smoke: build ## Smoke test one preset (PRESET=shop)
 	BIN=./site scripts/smoke.sh $(PRESET)
