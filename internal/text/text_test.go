@@ -49,8 +49,17 @@ func init() {
 	for _, k := range strings.Fields(`Children Class Tag Attrs Name Href Type Value Label ID Title Required Method Action Lead For
 		Autocomplete AriaInvalid AriaDescribedBy BackLabel Back Placeholder Icon Src Alt Keys Cmd Kind URL Selected NoValidate
 		Key Dir Active Types Slug Rows Row Preview Help AriaCurrent Mono First Checked Blank AriaLabel Step Multiple Loading Inv
-		Err Enctype Edit Desc Cur Bulk Fields Description Add C Control Control+B Control+I Control+K Heading Variant Sort Current Base Page Pages`) {
+		Err Enctype Edit Desc Cur Bulk Fields Description Add C Body NoIndex Control Control+B Control+I Control+K Heading Variant Sort Current Base Page Pages`) {
 		dictKeys[k] = true
+	}
+	// Every prop of the kit primitives is a dict key too (AriaControls, External, Rel, ...).
+	files, _ := filepath.Glob(filepath.Join("..", "ui8kit", "ui", "*.go"))
+	field := regexp.MustCompile(`(?m)^\t([A-Z][A-Za-z]+)\s+[\w.\[\]*]+`)
+	for _, f := range files {
+		b, _ := os.ReadFile(f)
+		for _, m := range field.FindAllStringSubmatch(string(b), -1) {
+			dictKeys[m[1]] = true
+		}
 	}
 }
 

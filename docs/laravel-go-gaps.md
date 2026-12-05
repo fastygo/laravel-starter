@@ -9,7 +9,7 @@ list on every framework upgrade.
 |---|---|---|
 | Exact root route | `"/{$}"` is rejected by the router | routes use `"/"`; the route-guard test checks every registered route |
 | Services | `laravel.BuildServices` stores a pointer to the value `New` returns | `services.New` returns a value; read it with `laravel.ServicesOf[*Services]` |
-| Shared view partials | the view loader resolves templates by view name; no global partials directory | shared partials are standalone views (`form.field`, `admin.head`, `admin.field`, `admin.types.row`) |
+| Shared view partials | the view loader resolves templates by view name; no global partials directory | shared partials are standalone views (`document`, `form.field`, `admin.field`, `admin.types.row`) |
 | Auth password column | `auth` model users read the `password` column | `admin_users.password` holds the bcrypt hash (Rust uses `password_hash`) |
 | OIDC / OAuth sign-in | no OIDC client package | `ADMIN_AUTH=oidc` answers 501; local accounts only |
 | Help flags | `serve --help` still boots the app | `internal/boot` skips auto-migrate when `-h/--help` is present (other commands still create `app.key` and `media/` in the data dir) |

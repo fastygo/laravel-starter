@@ -1,27 +1,12 @@
 {{- /* Public site layout. Every page passes site.Page: .Site (name, nav, tagline), .Active, .Title,
-   .Status and its own .D. Built from UI8Kit primitives; the document tags (html, head, meta, link,
-   script, body) are raw because no primitive draws them (docs/ui8kit.md lists them). */ -}}
-{{define "layout"}}<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="csrf-token" content="{{csrfToken}}">
-<meta name="description" content="{{.Description}}">
-<title>{{if .Title}}{{.Title}} · {{end}}{{.Site.Name}}</title>
-<script src="{{asset "theme.js"}}"></script>
-<link rel="stylesheet" href="{{asset "site.css"}}">
-<script src="{{asset "ui.js"}}" defer></script>
-</head>
-<body class="min-h-screen bg-background text-foreground">
-{{ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only" "Children" (t "common.skip_to_content"))}}
+   .Status and its own .D. Built from UI8Kit primitives inside the shared document shell
+   (document.html, the only file with raw document tags). */ -}}
+{{define "layout"}}{{template "document" (dict "Title" (or (and .Title (printf "%s · %s" .Title .Site.Name)) .Site.Name) "Description" .Description "Body" (render "layout.body" .))}}{{end}}
+{{define "layout.body"}}{{ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only" "Children" (t "common.skip_to_content"))}}
 {{ui8kit_render "box" (ui8kit_dict "Tag" "header" "Class" "bg-background" "Children" (render "layout.header" .))}}
 {{ui8kit_render "separator" (ui8kit_dict "Class" (rc "separator"))}}
 {{ui8kit_render "box" (ui8kit_dict "Tag" "main" "Attrs" (ui8kit_dict "id" "main" "tabindex" "-1") "Children" (render "layout.main" .))}}
-{{ui8kit_render "box" (ui8kit_dict "Tag" "footer" "Class" "mt-16 bg-muted py-8 text-sm text-muted-foreground" "Children" (render "layout.footer" .))}}
-</body>
-</html>
-{{end}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "footer" "Class" "mt-16 bg-muted py-8 text-sm text-muted-foreground" "Children" (render "layout.footer" .))}}{{end}}
 
 {{define "layout.header"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-6 px-4 md:px-8" "Children" (render "layout.header.row" .))}}{{end}}
 

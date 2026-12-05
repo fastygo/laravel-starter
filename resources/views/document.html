@@ -1,0 +1,21 @@
+{{- /* The one document shell of the starter (public site, admin panel, sign-in): (dict "Title" "…"
+   "Description" "…" "NoIndex" true "Body" (render "…" .)). The document tags (doctype, html, head,
+   meta, title, link, script, body) are raw because no UI8Kit primitive draws them; this is the only
+   file that has them (docs/ui8kit.md). */ -}}
+<!DOCTYPE html>
+<html lang="{{locale}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{if .NoIndex}}<meta name="robots" content="noindex">
+{{end}}<meta name="csrf-token" content="{{csrfToken}}">
+{{with .Description}}<meta name="description" content="{{.}}">
+{{end}}<title>{{.Title}}</title>
+<script src="{{asset "theme.js"}}"></script>
+<link rel="stylesheet" href="{{asset "site.css"}}">
+<script src="{{asset "ui.js"}}" defer></script>
+</head>
+<body class="min-h-screen bg-background text-foreground">
+{{.Body}}
+</body>
+</html>

@@ -142,8 +142,10 @@ func Funcs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
 		"asset": resources.Asset,
 		// t is the ui dictionary (resources/lang/en.json): {{t "shop.total_of" (money .Total)}}.
-		"t":    text.T,
-		"icon": Icon,
+		"t": text.T,
+		// locale is the dictionary's locale, the document's lang.
+		"locale": func() string { return text.Locale },
+		"icon":   Icon,
 		"rc": func(id string, kv ...string) string {
 			values := map[string]string{}
 			for i := 0; i+1 < len(kv); i += 2 {

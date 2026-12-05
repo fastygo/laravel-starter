@@ -36,19 +36,24 @@ go run . list            # framework + app commands (migrate, db:seed, admin:use
    the module source under `$(go env GOMODCACHE)/go.laravel.com@v0.2.0`. Record framework gaps in
    `docs/laravel-go-gaps.md`.
 2. Views: kit primitives and blocks through `ui8kit_render`, classes through `rc` recipes and
-   `ui8kit_cn`. No custom `ui-*` macros. Raw tags only where no primitive exists; add each to the
+   `ui8kit_cn`; classes only through the `Class` key. State through primitive props
+   (`AriaCurrent`, `AriaControls`, …). No custom `ui-*` macros. Raw tags only where no primitive
+   exists (the document shell lives once, in `resources/views/document.html`); add each to the
    table in `docs/ui8kit.md`.
-3. ui8px: `make ui8px` must stay at 0 violations. App-level deviations go into
+3. Texts: no literal interface text in views or handlers; add the message to
+   `resources/lang/en.json` (DictionaryV04) and use `{{t "area.key" args…}}` / `text.T`. ui.js gets
+   strings through data attributes. `go test ./internal/text` fails on literal text.
+4. ui8px: `make ui8px` must stay at 0 violations. App-level deviations go into
    `.ui8px/policy/allowed.json` and `docs/ui8kit.md` with a reason; never in blocks or layouts.
-4. Security: never turn user input into `template.HTML`, `template.URL` or `template.JS`.
+5. Security: never turn user input into `template.HTML`, `template.URL` or `template.JS`.
    Markdown is rendered and sanitised in `internal/admin/markdown.go`. Every POST is CSRF
    protected; public forms and login are throttled. Production answers only the `APP_URL` host
    and never accepts the default password.
-5. Admin access goes through policies (`internal/admin/policy.go`): `admin` everything,
+6. Admin access goes through policies (`internal/admin/policy.go`): `admin` everything,
    `editor` content only. Add a test when you add a resource or an action.
-6. Migrations only add (tables, columns), so a rolled-back binary keeps working.
-7. Run `gofmt -w` on changed files, then `make verify` before every commit. Commit to `main` only.
-8. After changing views or CSS classes run `make css` (Tailwind v4.3.5) and commit the CSS.
+7. Migrations only add (tables, columns), so a rolled-back binary keeps working.
+8. Run `gofmt -w` on changed files, then `make verify` before every commit. Commit to `main` only.
+9. After changing views or CSS classes run `make css` (Tailwind v4.3.5) and commit the CSS.
 
 ## Recipes
 
