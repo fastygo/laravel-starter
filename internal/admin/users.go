@@ -1,11 +1,11 @@
 package admin
 
 import (
+	"app/internal/text"
 	"bufio"
 	"context"
 	"errors"
 	"flag"
-	"fmt"
 	"os"
 	"strings"
 
@@ -48,9 +48,9 @@ func CheckPassword(password string, production bool) string {
 	case password == "":
 		return "No password given. Run in a terminal, or pipe it: printf '%s\\n' \"$PW\" | site admin:user <email>"
 	case len([]rune(password)) < 8:
-		return "The password must be at least 8 characters."
+		return text.T("admin.password_min")
 	case production && !StrongEnough(password):
-		return fmt.Sprintf("In production the password must be at least %d characters and not the default.", MinProductionPassword)
+		return text.T("admin.password_production", MinProductionPassword)
 	}
 	return ""
 }

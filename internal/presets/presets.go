@@ -4,6 +4,7 @@
 package presets
 
 import (
+	"app/internal/text"
 	"context"
 	"fmt"
 
@@ -45,7 +46,7 @@ func Get(p site.Preset) (Preset, error) {
 
 // NewPanel builds the admin panel of preset p named brand.
 func NewPanel(p site.Preset, brand string) *admin.Panel {
-	panel := admin.NewPanel(brand).Link("View site", "/", "globe")
+	panel := admin.NewPanel(brand).Link(text.T("admin.view_on_site"), "/", "globe")
 	All[p].Panel(panel)
 	panel.Add(Settings())
 	return panel

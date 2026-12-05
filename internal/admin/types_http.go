@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"app/internal/text"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -60,16 +61,16 @@ func BuildFields(rows []FieldRow) ([]Field, Errors) {
 		}
 		key := fmt.Sprintf("fields.%d.", i)
 		if !IsIdentifier(name) || slices.Contains(reservedFieldNames, name) {
-			errs[key+"name"] = "Use lowercase letters, digits and underscores (not id/created_at/updated_at)."
+			errs[key+"name"] = text.T("admin.field_name_rule")
 			continue
 		}
 		if slices.ContainsFunc(fields, func(f Field) bool { return f.Name == name }) {
-			errs[key+"name"] = "Each field needs a unique name."
+			errs[key+"name"] = text.T("admin.field_name_unique")
 			continue
 		}
 		kind, ok := ParseFieldType(row.Type)
 		if !ok {
-			errs[key+"type"] = "Choose a field type."
+			errs[key+"type"] = text.T("admin.field_type_required")
 			continue
 		}
 		f := NewField(name, kind)
@@ -101,7 +102,7 @@ func BuildFields(rows []FieldRow) ([]Field, Errors) {
 		fields = append(fields, f)
 	}
 	if len(fields) == 0 {
-		errs["fields"] = "Add at least one field."
+		errs["fields"] = text.T("admin.fields_required")
 	}
 	if len(errs) > 0 {
 		return nil, errs
@@ -251,7 +252,7 @@ func (h *Handlers) saveType(r *web.Request, id string) (string, *web.Response) {
 		return "", ErrorsResponse(nil, errs)
 	}
 	if _, ok := h.Panel.Find(in.Slug); ok || slices.Contains(reservedSlugs, in.Slug) {
-		return "", web.Invalid("slug", "This slug is used by the panel.")
+		return "", web.Invalid("slug", text.T("admin.slug_reserved"))
 	}
 	taken := db.Table("content_types").WhereEq("slug", in.Slug)
 	if id != "" {
@@ -262,7 +263,7 @@ func (h *Handlers) saveType(r *web.Request, id string) (string, *web.Response) {
 		return "", web.Fail(err)
 	}
 	if exists {
-		return "", web.Invalid("slug", "This slug is already taken.")
+		return "", web.Invalid("slug", text.T("admin.slug_taken"))
 	}
 	raw, _ := json.Marshal(fields)
 	now := Now()
@@ -294,7 +295,7 @@ func (h *Handlers) typesStore(r *web.Request) *web.Response {
 	if fail != nil {
 		return fail
 	}
-	return web.Redirect(h.Panel.Path+"/types/"+id+"/edit").With("status", "Content type created.")
+	return web.Redirect(h.Panel.Path+"/types/"+id+"/edit").With("status", text.T("admin.type_created"))
 }
 
 func (h *Handlers) typesUpdate(r *web.Request) *web.Response {
@@ -312,7 +313,7 @@ func (h *Handlers) typesUpdate(r *web.Request) *web.Response {
 	if _, fail := h.saveType(r, id); fail != nil {
 		return fail
 	}
-	return web.Redirect(h.Panel.Path+"/types/"+id+"/edit").With("status", "Content type saved.")
+	return web.Redirect(h.Panel.Path+"/types/"+id+"/edit").With("status", text.T("admin.type_saved"))
 }
 
 func (h *Handlers) typesDestroy(r *web.Request) *web.Response {
@@ -330,5 +331,5 @@ func (h *Handlers) typesDestroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect(h.Panel.Path+"/types").With("status", "Content type and its records deleted.")
+	return web.Redirect(h.Panel.Path+"/types").With("status", text.T("admin.type_deleted"))
 }

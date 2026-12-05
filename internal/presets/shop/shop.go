@@ -2,6 +2,7 @@
 package shop
 
 import (
+	"app/internal/text"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -285,7 +286,7 @@ func cart(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return site.View(r, "shop.cart", "/cart", "Cart", page)
+	return site.View(r, "shop.cart", "/cart", text.T("shop.cart"), page)
 }
 
 // SetQuantity is the cart rule: adding adds at least one, updating sets the quantity; the
@@ -319,7 +320,7 @@ func setQuantity(r *web.Request, add bool) *web.Response {
 		return web.Fail(err)
 	}
 	if p == nil || site.Text(p, "status") != "active" {
-		return web.Abortf(http.StatusNotFound, "No such product.")
+		return web.Abortf(http.StatusNotFound, "%s", text.T("shop.no_product"))
 	}
 	r.Session().Put("cart", SetQuantity(site.Cart(r), in.ProductID, in.Quantity, site.Int(p, "stock"), add))
 	return nil
@@ -329,14 +330,14 @@ func cartAdd(r *web.Request) *web.Response {
 	if fail := setQuantity(r, true); fail != nil {
 		return fail
 	}
-	return web.Redirect("/cart").With("status", "Added to cart.")
+	return web.Redirect("/cart").With("status", text.T("shop.added"))
 }
 
 func cartUpdate(r *web.Request) *web.Response {
 	if fail := setQuantity(r, false); fail != nil {
 		return fail
 	}
-	return web.Redirect("/cart").With("status", "Cart updated.")
+	return web.Redirect("/cart").With("status", text.T("shop.updated"))
 }
 
 func checkout(r *web.Request) *web.Response {
@@ -345,9 +346,9 @@ func checkout(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if len(page.Items) == 0 {
-		return web.Redirect("/cart").With("status", "Your cart is empty.")
+		return web.Redirect("/cart").With("status", text.T("shop.your_cart_is_empty"))
 	}
-	return site.View(r, "shop.checkout", "/cart", "Checkout", page)
+	return site.View(r, "shop.checkout", "/cart", text.T("shop.checkout"), page)
 }
 
 func checkoutStore(r *web.Request) *web.Response {
@@ -364,7 +365,7 @@ func checkoutStore(r *web.Request) *web.Response {
 	placed, _ := r.Session().Value[[]string]("orders")
 	r.Session().Put("orders", append(placed, number))
 	r.Session().Put("cart", []site.CartLine{})
-	return web.Redirect("/orders/"+number).With("status", "Thank you! Your order has been placed.")
+	return web.Redirect("/orders/"+number).With("status", text.T("shop.order_placed"))
 }
 
 // Order is the data of shop.order.
@@ -390,7 +391,7 @@ func order(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return site.View(r, "shop.order", "/cart", "Order "+number, Order{Order: o, Items: items})
+	return site.View(r, "shop.order", "/cart", text.T("shop.order_title", number), Order{Order: o, Items: items})
 }
 
 // Seed adds the demo content once.

@@ -6,7 +6,7 @@
     return m ? m.content : "";
   };
 
-  // Confirm destructive submits: <form data-confirm="Delete?">
+  // Confirm destructive submits: <form data-confirm="…"> (text from the ui dictionary).
   document.addEventListener("submit", function (e) {
     var form = e.target;
     var msg = form.getAttribute("data-confirm");
@@ -45,8 +45,14 @@
       if (!tpl || !list) return;
       var index = list.children.length;
       while (list.querySelector('[data-index="' + index + '"]')) index++;
-      var html = tpl.innerHTML.replace(/__INDEX__/g, String(index));
-      list.insertAdjacentHTML("beforeend", html);
+      // Clone the server-rendered row (no HTML strings) and put the index into its attributes.
+      var row = tpl.content.cloneNode(true);
+      row.querySelectorAll("*").forEach(function (el) {
+        Array.prototype.forEach.call(el.attributes, function (attr) {
+          if (attr.value.indexOf("__INDEX__") !== -1) el.setAttribute(attr.name, attr.value.replace(/__INDEX__/g, String(index)));
+        });
+      });
+      list.appendChild(row);
       return;
     }
     var remove = e.target.closest && e.target.closest("[data-repeat-remove]");
@@ -174,6 +180,13 @@
     });
 
     var tabs = Array.prototype.slice.call(editor.querySelectorAll("[data-md-tab]"));
+    // Status lines come from the server's ui dictionary (data-md-empty/-loading/-error), as text.
+    function note(attr, cls) {
+      var p = document.createElement("p");
+      p.className = cls;
+      p.textContent = preview.getAttribute(attr) || "";
+      preview.replaceChildren(p);
+    }
     function show(mode) {
       tabs.forEach(function (tab) {
         var on = tab.getAttribute("data-md-tab") === mode;
@@ -189,11 +202,11 @@
       preview.hidden = mode !== "preview";
       if (mode !== "preview") return;
       if (!area.value.trim()) {
-        preview.innerHTML = '<p class="text-muted-foreground">Nothing to preview.</p>';
+        note("data-md-empty", "text-muted-foreground");
         return;
       }
       preview.setAttribute("aria-busy", "true");
-      preview.innerHTML = '<p class="text-muted-foreground">Loading preview…</p>';
+      note("data-md-loading", "text-muted-foreground");
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
@@ -203,10 +216,11 @@
         if (!res.ok) throw new Error(String(res.status));
         return res.json();
       }).then(function (data) {
-        // The server renders and sanitizes the HTML (goldmark + bluemonday).
-        preview.innerHTML = data.html || '<p class="text-muted-foreground">Nothing to preview.</p>';
+        // The server renders and sanitizes the HTML (goldmark + bluemonday): the one innerHTML of
+        // the starter, an exception pending contract confirmation (docs/ui8kit.md).
+        if (data.html) preview.innerHTML = data.html; else note("data-md-empty", "text-muted-foreground");
       }).catch(function () {
-        preview.innerHTML = '<p class="text-destructive">Preview is not available. Your text is not lost.</p>';
+        note("data-md-error", "text-destructive");
       }).then(function () { preview.removeAttribute("aria-busy"); });
     }
     if (tabs.length) {
@@ -265,7 +279,9 @@
       }
       var name = card.closest("[data-kanban-list]").getAttribute("data-column-name") || "";
       var position = Array.prototype.indexOf.call(card.parentElement.children, card) + 1;
-      if (status) status.textContent = "Moved to " + name + ", position " + position + ".";
+      // The message comes from the ui dictionary: data-kanban-moved="Moved to %s, position %d."
+      var moved = board.getAttribute("data-kanban-moved") || "";
+      if (status) status.textContent = moved.replace("%s", name).replace("%d", String(position));
       save(card);
       var again = card.querySelector('[data-kanban-dir="' + direction + '"]');
       if (again && document.activeElement && card.contains(document.activeElement) &&

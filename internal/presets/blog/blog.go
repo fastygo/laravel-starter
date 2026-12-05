@@ -2,6 +2,7 @@
 package blog
 
 import (
+	"app/internal/text"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -278,7 +279,7 @@ func comment(r *web.Request) *web.Response {
 	}); err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect("/posts/"+site.Text(post, "slug")+"#comments").With("status", "Thanks! Your comment will appear after moderation.")
+	return web.Redirect("/posts/"+site.Text(post, "slug")+"#comments").With("status", text.T("blog.comment_received"))
 }
 
 // Categories is the data of blog.categories.
@@ -293,7 +294,7 @@ func categories(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return site.View(r, "blog.categories", "/categories", "Categories", Categories{Categories: cats, Tags: tags})
+	return site.View(r, "blog.categories", "/categories", text.T("common.categories"), Categories{Categories: cats, Tags: tags})
 }
 
 func category(r *web.Request) *web.Response {
@@ -305,7 +306,7 @@ func category(r *web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
 	}
 	idx, err := posts(r, func(q *db.Query) *db.Query { return q.WhereEq("category_id", site.Text(cat, "id")) },
-		pageNumber(r), "Category: "+site.Text(cat, "name"), "/categories/"+site.Text(cat, "slug"))
+		pageNumber(r), text.T("blog.category_heading", site.Text(cat, "name")), "/categories/"+site.Text(cat, "slug"))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -322,7 +323,7 @@ func tag(r *web.Request) *web.Response {
 	}
 	needle := `"` + site.Text(t, "id") + `"`
 	idx, err := posts(r, func(q *db.Query) *db.Query { return q.WhereLike("tag_ids", "%"+needle+"%", true) },
-		pageNumber(r), "Tag: "+site.Text(t, "name"), "/tags/"+site.Text(t, "slug"))
+		pageNumber(r), text.T("blog.tag_heading", site.Text(t, "name")), "/tags/"+site.Text(t, "slug"))
 	if err != nil {
 		return web.Fail(err)
 	}

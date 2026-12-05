@@ -2,6 +2,7 @@
 package corporate
 
 import (
+	"app/internal/text"
 	"context"
 	"fmt"
 	"net/http"
@@ -293,11 +294,11 @@ func home(r *web.Request) *web.Response {
 	name := site.Name(r)
 	return site.View(r, "corporate.home", "/", "", Home{
 		Hero: site.Props{"id": "home-hero", "title": name, "description": site.Current(r).Tagline(), "level": 1,
-			"actionLabel": "Get in touch", "actionHref": "/contact", "secondaryActionLabel": "Our services", "secondaryActionHref": "/services", "media": "none"},
-		Services: site.Props{"id": "home-services", "title": "Services", "description": "What we can do for you.", "items": serviceItems(svc), "layout": "cards", "cols": "2"},
-		Cases:    site.Props{"id": "home-cases", "title": "Recent cases", "description": "Work we are proud of.", "items": caseItems(cs), "layout": "cards", "cols": "3"},
-		Team:     site.Props{"id": "home-team", "title": "Team", "description": "The people behind the work.", "members": teamMembers(tm), "layout": "byline", "cols": "3"},
-		CTA:      site.Props{"id": "home-cta", "title": "Have a project in mind?", "description": "Tell us about it; we answer within one business day.", "actionLabel": "Contact us", "actionHref": "/contact", "surface": "muted"},
+			"actionLabel": text.T("corporate.hero_action"), "actionHref": "/contact", "secondaryActionLabel": text.T("corporate.hero_secondary"), "secondaryActionHref": "/services", "media": "none"},
+		Services: site.Props{"id": "home-services", "title": text.T("corporate.services"), "description": text.T("corporate.home_services_lead"), "items": serviceItems(svc), "layout": "cards", "cols": "2"},
+		Cases:    site.Props{"id": "home-cases", "title": text.T("corporate.home_cases_title"), "description": text.T("corporate.home_cases_lead"), "items": caseItems(cs), "layout": "cards", "cols": "3"},
+		Team:     site.Props{"id": "home-team", "title": text.T("corporate.team"), "description": text.T("corporate.home_team_lead"), "members": teamMembers(tm), "layout": "byline", "cols": "3"},
+		CTA:      site.Props{"id": "home-cta", "title": text.T("corporate.cta_title"), "description": text.T("corporate.cta_lead"), "actionLabel": text.T("corporate.cta_action"), "actionHref": "/contact", "surface": "muted"},
 		Pages:    pages,
 	})
 }
@@ -313,8 +314,8 @@ func services(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return site.View(r, "corporate.services", "/services", "Services", List{Rows: rows, Block: site.Props{
-		"id": "services", "title": "Services", "description": "Fixed scope, fixed price, handover with docs.", "items": serviceItems(rows), "layout": "rows", "level": 1}})
+	return site.View(r, "corporate.services", "/services", text.T("corporate.services"), List{Rows: rows, Block: site.Props{
+		"id": "services", "title": text.T("corporate.services"), "description": text.T("corporate.services_lead"), "items": serviceItems(rows), "layout": "rows", "level": 1}})
 }
 
 // Detail is the data of a detail page with related rows.
@@ -345,8 +346,8 @@ func cases(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return site.View(r, "corporate.cases", "/cases", "Cases", List{Rows: rows, Block: site.Props{
-		"id": "cases", "title": "Cases", "description": "Selected projects and their results.", "items": caseItems(rows), "layout": "cards", "cols": "3", "level": 1}})
+	return site.View(r, "corporate.cases", "/cases", text.T("corporate.cases"), List{Rows: rows, Block: site.Props{
+		"id": "cases", "title": text.T("corporate.cases"), "description": text.T("corporate.cases_lead"), "items": caseItems(rows), "layout": "cards", "cols": "3", "level": 1}})
 }
 
 func caseShow(r *web.Request) *web.Response {
@@ -362,8 +363,8 @@ func team(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return site.View(r, "corporate.team", "/team", "Team", List{Rows: rows, Block: site.Props{
-		"id": "team", "title": "Team", "description": "A small team that ships.", "members": teamMembers(rows), "layout": "grid", "cols": "3", "level": 1}})
+	return site.View(r, "corporate.team", "/team", text.T("corporate.team"), List{Rows: rows, Block: site.Props{
+		"id": "team", "title": text.T("corporate.team"), "description": text.T("corporate.team_lead"), "members": teamMembers(rows), "layout": "grid", "cols": "3", "level": 1}})
 }
 
 func page(r *web.Request) *web.Response {
@@ -375,7 +376,7 @@ func page(r *web.Request) *web.Response {
 }
 
 func contact(r *web.Request) *web.Response {
-	return site.View(r, "corporate.contact", "/contact", "Contact", nil)
+	return site.View(r, "corporate.contact", "/contact", text.T("corporate.contact"), nil)
 }
 
 func contactStore(r *web.Request) *web.Response {
@@ -390,7 +391,7 @@ func contactStore(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect("/contact").With("status", "Thanks! We will get back to you within one business day.")
+	return web.Redirect("/contact").With("status", text.T("corporate.contact_received"))
 }
 
 func nullable(s string) any {

@@ -2,15 +2,15 @@
 {{define "content"}}{{template "layout.section" (render "shop.checkout.body" .)}}{{end}}
 
 {{define "shop.checkout.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "grid grid-cols-1 gap-10 md:grid-cols-2" "Children" (render "shop.checkout.cols" .))}}{{end}}
-{{define "shop.checkout.cols"}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-6" "Children" (render "shop.checkout.main" .))}}{{ui8kit_render "box" (ui8kit_dict "Tag" "aside" "Class" (ui8kit_cn (rc "card") "flex flex-col gap-4 self-start") "Attrs" (ui8kit_dict "aria-label" "Order summary") "Children" (render "shop.checkout.summary" .))}}{{end}}
-{{define "shop.checkout.main"}}{{template "layout.head" (dict "Title" "Checkout" "Lead" "No payment is taken: the order is recorded for the shop to confirm." "Back" "/cart" "BackLabel" "Cart")}}
+{{define "shop.checkout.cols"}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-6" "Children" (render "shop.checkout.main" .))}}{{ui8kit_render "box" (ui8kit_dict "Tag" "aside" "Class" (ui8kit_cn (rc "card") "flex flex-col gap-4 self-start") "Attrs" (ui8kit_dict "aria-label" (t "shop.order_summary")) "Children" (render "shop.checkout.summary" .))}}{{end}}
+{{define "shop.checkout.main"}}{{template "layout.head" (dict "Title" (t "shop.checkout") "Lead" (t "shop.checkout_lead") "Back" "/cart" "BackLabel" (t "shop.cart"))}}
 {{ui8kit_render "form" (ui8kit_dict "Action" "/checkout" "Method" "post" "Class" "flex flex-col gap-4" "Children" (render "shop.checkout.form" .))}}{{end}}
 {{define "shop.checkout.form"}}{{csrfField}}
-{{template "form.field" (dict "Name" "customer_name" "Label" "Name" "Required" true "Autocomplete" "name")}}
-{{template "form.field" (dict "Name" "email" "Label" "Email" "Type" "email" "Required" true "Autocomplete" "email")}}
-{{template "form.field" (dict "Name" "phone" "Label" "Phone" "Type" "tel" "Autocomplete" "tel")}}
-{{template "form.field" (dict "Name" "address" "Label" "Address" "Kind" "textarea" "Required" true)}}
-{{template "form.field" (dict "Name" "note" "Label" "Note" "Kind" "textarea")}}
-{{ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (ui8kit_cn (rc "button") "self-start") "Children" "Place order")}}{{end}}
-{{define "shop.checkout.summary"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-lg font-semibold" "Children" "Your order")}}{{range .D.Items}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex justify-between gap-4 text-sm" "Children" (render "shop.checkout.line" .))}}{{end}}{{ui8kit_render "separator" (ui8kit_dict "Class" (rc "separator"))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-lg font-bold" "Children" (printf "Total: %s" (money .D.Total .D.Currency)))}}{{end}}
+{{template "form.field" (dict "Name" "customer_name" "Label" (t "common.name") "Required" true "Autocomplete" "name")}}
+{{template "form.field" (dict "Name" "email" "Label" (t "common.email") "Type" "email" "Required" true "Autocomplete" "email")}}
+{{template "form.field" (dict "Name" "phone" "Label" (t "common.phone") "Type" "tel" "Autocomplete" "tel")}}
+{{template "form.field" (dict "Name" "address" "Label" (t "shop.address") "Kind" "textarea" "Required" true)}}
+{{template "form.field" (dict "Name" "note" "Label" (t "shop.note") "Kind" "textarea")}}
+{{ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (ui8kit_cn (rc "button") "self-start") "Children" (t "shop.place_order"))}}{{end}}
+{{define "shop.checkout.summary"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-lg font-semibold" "Children" (t "shop.your_order"))}}{{range .D.Items}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex justify-between gap-4 text-sm" "Children" (render "shop.checkout.line" .))}}{{end}}{{ui8kit_render "separator" (ui8kit_dict "Class" (rc "separator"))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-lg font-bold" "Children" (t "shop.total_of" (money .D.Total .D.Currency)))}}{{end}}
 {{define "shop.checkout.line"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (printf "%s × %d" (str .Product.name) .Quantity))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (money .LineCents (str .Product.currency)))}}{{end}}

@@ -1,6 +1,7 @@
 package site
 
 import (
+	"app/internal/text"
 	_ "embed"
 	"encoding/json"
 	"html/template"
@@ -133,5 +134,5 @@ func Showcase(r *web.Request) *web.Response {
 		out = append(out, h)
 		names = append(names, b.Name)
 	}
-	return View(r, "ui8kit", "/ui8kit", "UI8Kit", ShowcaseData{Blocks: out, Names: names, Total: len(blocks.Names())})
+	return View(r, "ui8kit", "/ui8kit", text.T("site.ui8kit_showcase"), ShowcaseData{Blocks: out, Names: names, Total: len(blocks.Names())})
 }

@@ -14,7 +14,7 @@
 <script src="{{asset "ui.js"}}" defer></script>
 </head>
 <body class="min-h-screen bg-background text-foreground">
-{{ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only" "Children" "Skip to content")}}
+{{ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only" "Children" (t "common.skip_to_content"))}}
 {{ui8kit_render "box" (ui8kit_dict "Tag" "header" "Class" "bg-background" "Children" (render "layout.header" .))}}
 {{ui8kit_render "separator" (ui8kit_dict "Class" (rc "separator"))}}
 {{ui8kit_render "box" (ui8kit_dict "Tag" "main" "Attrs" (ui8kit_dict "id" "main" "tabindex" "-1") "Children" (render "layout.main" .))}}
@@ -30,20 +30,20 @@
 {{end}}
 
 {{define "layout.header.start"}}{{ui8kit_render "link" (ui8kit_dict "Href" "/" "Class" "inline-flex items-center gap-2 text-lg font-bold" "Children" (render "layout.brand" .))}}
-{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-wrap items-center gap-4" "Attrs" (ui8kit_dict "aria-label" "Main") "Children" (render "layout.nav" .))}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-wrap items-center gap-4" "Attrs" (ui8kit_dict "aria-label" (t "site.main")) "Children" (render "layout.nav" .))}}
 {{end}}
 
 {{define "layout.brand"}}{{icon "layers" 20}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Site.Name)}}{{end}}
 
 {{define "layout.nav"}}{{$s := .Site}}{{range .Site.Nav}}{{ui8kit_render "link" (ui8kit_dict "Href" .URL "AriaCurrent" (or (and .Active "page") "") "Class" (ui8kit_cn (rc "link" "variant" "nav" "size" "sm") (or (and .Active "text-primary") "")) "Children" (or (and $s.Shop (eq .URL "/cart") $s.CartCount (printf "%s (%d)" .Label $s.CartCount)) .Label))}}{{end}}{{end}}
 
-{{define "layout.actions"}}{{themeToggle}}{{ui8kit_render "button" (ui8kit_dict "Href" .Site.AdminURL "Class" (rc "button" "variant" "outline" "size" "sm") "Children" "Admin")}}{{end}}
+{{define "layout.actions"}}{{themeToggle}}{{ui8kit_render "button" (ui8kit_dict "Href" .Site.AdminURL "Class" (rc "button" "variant" "outline" "size" "sm") "Children" (t "site.admin"))}}{{end}}
 
 {{define "layout.main"}}{{if .Status}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto mt-4 w-full max-w-6xl px-4 md:px-8" "Children" (ui8kit_render "box" (ui8kit_dict "Class" (rc "alert" "variant" "success") "Attrs" (ui8kit_dict "role" "status") "Children" .Status)))}}{{end}}{{render "content" .}}{{end}}
 
 {{define "layout.footer"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 md:px-8" "Children" (render "layout.footer.row" .))}}{{end}}
 
-{{define "layout.footer.row"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (printf "© %d %s" .Site.Year .Site.Name))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" "Built with FastyGo · Laravel Go")}}{{end}}
+{{define "layout.footer.row"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (printf "© %d %s" .Site.Year .Site.Name))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (t "site.built_with"))}}{{end}}
 
 {{- /* Page section helpers shared by the public pages. */ -}}
 {{define "layout.section"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "mx-auto w-full max-w-6xl px-4 py-12 md:px-8" "Children" .)}}{{end}}

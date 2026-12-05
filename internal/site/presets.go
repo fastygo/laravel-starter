@@ -4,6 +4,7 @@
 package site
 
 import (
+	"app/internal/text"
 	"fmt"
 	"slices"
 	"strings"
@@ -59,15 +60,15 @@ func (p Preset) DefaultName() string {
 func (p Preset) Tagline() string {
 	switch p {
 	case CRM:
-		return "Contacts, companies and a deals pipeline in one binary."
+		return text.T("crm.tagline")
 	case Kanban:
-		return "Boards, columns and drag-and-drop tasks."
+		return text.T("kanban.tagline")
 	case Blog:
-		return "Notes on building fast sites with Go."
+		return text.T("blog.tagline")
 	case Shop:
-		return "Small catalog, honest prices, no payment needed for the demo."
+		return text.T("shop.tagline")
 	}
-	return "We design and build fast, reliable websites."
+	return text.T("corporate.tagline")
 }
 
 // Nav is the preset's header navigation.

@@ -19,3 +19,4 @@
 @source not "../../.cursor";
 @source not "../../.agents";
 @source not "../../**/*.md";
+@source not "../lang";

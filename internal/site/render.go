@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/internal/admin"
+	"app/internal/text"
 	"app/internal/ui8kit/compose"
 	"app/internal/ui8kit/icons"
 	"app/resources"
@@ -140,7 +141,9 @@ func InputType(kind string) string {
 func Funcs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
 		"asset": resources.Asset,
-		"icon":  Icon,
+		// t is the ui dictionary (resources/lang/en.json): {{t "shop.total_of" (money .Total)}}.
+		"t":    text.T,
+		"icon": Icon,
 		"rc": func(id string, kv ...string) string {
 			values := map[string]string{}
 			for i := 0; i+1 < len(kv); i += 2 {
@@ -149,7 +152,7 @@ func Funcs(ctx context.Context) template.FuncMap {
 			return compose.Rc(id, values)
 		},
 		"themeToggle": func() (template.HTML, error) {
-			return compose.ThemeToggle(compose.ThemeToggleProps{Variant: "ghost", AriaLabel: "Dark theme"})
+			return compose.ThemeToggle(compose.ThemeToggleProps{Variant: "ghost", AriaLabel: text.T("site.dark_theme")})
 		},
 		// badgeClass maps a table tone (success, info, warning, danger, outline) to the kit's badge recipe.
 		"badgeClass": BadgeClass,

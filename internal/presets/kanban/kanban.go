@@ -2,6 +2,7 @@
 package kanban
 
 import (
+	"app/internal/text"
 	"context"
 	"fmt"
 	"net/http"
@@ -122,11 +123,11 @@ func Routes(route *routing.Router) {
 func home(r *web.Request) *web.Response {
 	return site.View(r, "app.landing", "/", "", site.Landing{
 		Features: []site.Feature{
-			{Icon: "kanban", Title: "Boards", Text: "One board per project, columns you name yourself."},
-			{Icon: "check", Title: "Drag and drop", Text: "Move cards between columns; order is saved instantly."},
-			{Icon: "shield", Title: "Private", Text: "Boards live behind the admin login, data stays in SQLite."},
+			{Icon: "kanban", Title: text.T("app.boards"), Text: text.T("kanban.feature_boards_text")},
+			{Icon: "check", Title: text.T("kanban.feature_drag"), Text: text.T("kanban.feature_drag_text")},
+			{Icon: "shield", Title: text.T("kanban.feature_private"), Text: text.T("kanban.feature_private_text")},
 		},
-		CTALabel: "Open boards", CTAURL: "/app",
+		CTALabel: text.T("kanban.open_boards"), CTAURL: "/app",
 	})
 }
 
@@ -145,7 +146,7 @@ func boards(r *web.Request) *web.Response {
 		}
 		b["tasks"] = n
 	}
-	return site.View(r, "app.boards", "/app", "Boards", Boards{Boards: rows})
+	return site.View(r, "app.boards", "/app", text.T("app.boards"), Boards{Boards: rows})
 }
 
 func findBoard(r *web.Request) (site.Record, *web.Response) {
@@ -222,7 +223,7 @@ func quickAdd(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if col == nil || site.Text(col, "board_id") != site.Text(b, "id") {
-		return web.Abortf(http.StatusUnprocessableEntity, "That column is not on this board.")
+		return web.Abortf(http.StatusUnprocessableEntity, "%s", text.T("kanban.column_not_on_board"))
 	}
 	n, err := db.Table("tasks").WhereEq("column_id", in.ColumnID).Count(r)
 	if err != nil {
@@ -233,7 +234,7 @@ func quickAdd(r *web.Request) *web.Response {
 	}); err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect("/app/boards/"+site.Text(b, "slug")).With("status", "Card added.")
+	return web.Redirect("/app/boards/"+site.Text(b, "slug")).With("status", text.T("kanban.card_added"))
 }
 
 func moveTask(r *web.Request) *web.Response {
@@ -246,14 +247,14 @@ func moveTask(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if t == nil {
-		return web.Abortf(http.StatusNotFound, "No such task.")
+		return web.Abortf(http.StatusNotFound, "%s", text.T("kanban.no_task"))
 	}
 	col, err := site.FindBy(r, "board_columns", "id", in.Column)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if col == nil || site.Text(col, "board_id") != site.Text(t, "board_id") {
-		return web.Abortf(http.StatusUnprocessableEntity, "That column is not on the task's board.")
+		return web.Abortf(http.StatusUnprocessableEntity, "%s", text.T("kanban.column_not_on_task_board"))
 	}
 	if err := site.MoveTo(r, "tasks", in.Task, "column_id", site.Text(col, "id"), in.Position); err != nil {
 		return web.Fail(err)

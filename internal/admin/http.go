@@ -1,6 +1,7 @@
 package admin
 
 import (
+	"app/internal/text"
 	"cmp"
 	"fmt"
 	"io"
@@ -191,14 +192,14 @@ func (h *Handlers) loginForm(r *web.Request) *web.Response {
 
 func (h *Handlers) login(r *web.Request) *web.Response {
 	if h.Settings.Driver != "local" {
-		return web.Abortf(http.StatusNotImplemented, "This panel signs in through the identity provider (ADMIN_AUTH=%s).", h.Settings.Driver)
+		return web.Abortf(http.StatusNotImplemented, "%s", text.T("admin.oidc_abort", h.Settings.Driver))
 	}
 	form, err := r.Validate[LoginInput]()
 	if err != nil {
 		return web.Fail(err)
 	}
 	if DefaultPasswordRefused(h.Settings.Production, form.Password) {
-		return web.Invalid("password", "The default password is disabled in production. Set a new one with `site admin:user`.")
+		return web.Invalid("password", text.T("admin.default_password_disabled"))
 	}
 	if err := auth.Attempt(r, strings.ToLower(strings.TrimSpace(form.Email)), form.Password, form.Remember); err != nil {
 		return web.Fail(err)
@@ -670,9 +671,9 @@ func (h *Handlers) renderForm(r *web.Request, res Resource, rec Record) *web.Res
 	}
 	id := Display(rec["id"])
 	base := h.Panel.Path + "/r/" + res.Slug
-	title := "New " + strings.ToLower(res.Label)
+	title := text.T("admin.new_named", strings.ToLower(res.Label))
 	if editing {
-		title = cmp.Or(Display(rec[res.TitleColumn]), "Edit "+res.Label)
+		title = cmp.Or(Display(rec[res.TitleColumn]), text.T("admin.edit_named", res.Label))
 	}
 	media, err := db.Table("media").OrderByDesc("created_at").Limit(200).Pluck[string](r, "path")
 	if err != nil {
@@ -794,7 +795,7 @@ func (h *Handlers) validated(r *web.Request, res Resource, id string) (Record, *
 			return nil, web.Fail(err)
 		}
 		if taken {
-			errs[f.Name] = "This " + strings.ToLower(f.Label) + " is already taken."
+			errs[f.Name] = text.T("admin.unique_taken", strings.ToLower(f.Label))
 		}
 	}
 	if len(errs) > 0 {
@@ -819,7 +820,7 @@ func (h *Handlers) store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect(h.Panel.Path+"/r/"+res.Slug+"/"+id+"/edit").With("status", res.Label+" created.")
+	return web.Redirect(h.Panel.Path+"/r/"+res.Slug+"/"+id+"/edit").With("status", text.T("admin.created", res.Label))
 }
 
 func (h *Handlers) update(r *web.Request) *web.Response {
@@ -845,7 +846,7 @@ func (h *Handlers) update(r *web.Request) *web.Response {
 	if err := res.Source.Update(r, id, rec, res.Timestamps); err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect(h.Panel.Path+"/r/"+res.Slug+"/"+id+"/edit").With("status", res.Label+" saved.")
+	return web.Redirect(h.Panel.Path+"/r/"+res.Slug+"/"+id+"/edit").With("status", text.T("admin.saved", res.Label))
 }
 
 func (h *Handlers) destroy(r *web.Request) *web.Response {
@@ -859,7 +860,7 @@ func (h *Handlers) destroy(r *web.Request) *web.Response {
 	if _, err := res.Source.Delete(r, []string{r.PathValue("id")}); err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect(h.Panel.Path+"/r/"+res.Slug).With("status", res.Label+" deleted.")
+	return web.Redirect(h.Panel.Path+"/r/"+res.Slug).With("status", text.T("admin.deleted", res.Label))
 }
 
 func (h *Handlers) runAction(r *web.Request, res Resource, name string, ids []string, bulk bool) (string, *web.Response) {
@@ -881,7 +882,7 @@ func (h *Handlers) runAction(r *web.Request, res Resource, name string, ids []st
 		if err != nil {
 			return "", web.Fail(err)
 		}
-		return fmt.Sprintf("Deleted %d record(s).", n), nil
+		return text.T("admin.deleted_count", n), nil
 	default:
 		if err := auth.Authorize[models.AdminUser](r, Update(res)); err != nil {
 			return "", web.Fail(err)
@@ -906,7 +907,7 @@ func (h *Handlers) bulk(r *web.Request) *web.Response {
 	ids := ListOf(input["ids"])
 	back := h.Panel.Path + "/r/" + res.Slug
 	if len(ids) == 0 {
-		return web.Redirect(back).With("status", "Select at least one record.")
+		return web.Redirect(back).With("status", text.T("admin.select_one"))
 	}
 	msg, fail := h.runAction(r, res, Display(input["action"]), ids, true)
 	if fail != nil {
@@ -980,14 +981,14 @@ func (h *Handlers) mediaStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if in.File == nil {
-		return web.Invalid("file", "Choose a file to upload.")
+		return web.Invalid("file", text.T("admin.choose_file"))
 	}
 	if in.File.Size > MaxMediaBytes {
-		return web.Invalid("file", "The file may not be larger than 10 MB.")
+		return web.Invalid("file", text.T("admin.file_too_large"))
 	}
 	ext := strings.ToLower(strings.TrimPrefix(filepath.Ext(in.File.Name), "."))
 	if !slices.Contains(MediaExtensions, ext) {
-		return web.Invalid("file", "The file must be one of: "+strings.Join(MediaExtensions, ", ")+".")
+		return web.Invalid("file", text.T("admin.file_types", strings.Join(MediaExtensions, ", ")))
 	}
 	id := NewID()
 	name := strings.ToLower(id) + "." + ext
@@ -1019,7 +1020,7 @@ func (h *Handlers) mediaStore(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Redirect(h.Panel.Path+"/media").With("status", "Uploaded /media/"+name)
+	return web.Redirect(h.Panel.Path+"/media").With("status", text.T("admin.uploaded", "/media/"+name))
 }
 
 func validMediaName(file string) bool {

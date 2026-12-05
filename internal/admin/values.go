@@ -1,6 +1,7 @@
 package admin
 
 import (
+	dict "app/internal/text"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -227,7 +228,7 @@ func Coerce(fields []Field, input Record) (Record, Errors) {
 		case RelationMany:
 			ids := ListOf(raw)
 			if f.Required && len(ids) == 0 {
-				errs[f.Name] = "Choose at least one " + label + "."
+				errs[f.Name] = dict.T("validation.choose_one", label)
 			}
 			if ids == nil {
 				ids = []string{}
@@ -246,7 +247,7 @@ func Coerce(fields []Field, input Record) (Record, Errors) {
 			}
 			if !ok {
 				if f.Required {
-					errs[f.Name] = "The " + label + " field is required."
+					errs[f.Name] = dict.T("validation.required", label)
 				}
 				if isTextKind(f.Kind) {
 					out[f.Name] = ""
@@ -273,14 +274,14 @@ func Coerce(fields []Field, input Record) (Record, Errors) {
 func check(f Field, text string) (any, string) {
 	label := strings.ToLower(f.Label)
 	if f.MaxLength > 0 && utf8.RuneCountInString(text) > f.MaxLength {
-		return nil, fmt.Sprintf("The %s may not be longer than %d characters.", label, f.MaxLength)
+		return nil, dict.T("validation.max_length", label, f.MaxLength)
 	}
 	bounds := func(n float64) string {
 		if f.Min != nil && n < *f.Min {
-			return fmt.Sprintf("The %s must be at least %s.", label, strconv.FormatFloat(*f.Min, 'f', -1, 64))
+			return dict.T("validation.min", label, strconv.FormatFloat(*f.Min, 'f', -1, 64))
 		}
 		if f.Max != nil && n > *f.Max {
-			return fmt.Sprintf("The %s may not be greater than %s.", label, strconv.FormatFloat(*f.Max, 'f', -1, 64))
+			return dict.T("validation.max", label, strconv.FormatFloat(*f.Max, 'f', -1, 64))
 		}
 		return ""
 	}
@@ -288,23 +289,23 @@ func check(f Field, text string) (any, string) {
 	case Email:
 		local, domain, ok := strings.Cut(text, "@")
 		if !ok || local == "" || !strings.Contains(domain, ".") || strings.Contains(text, " ") {
-			return nil, "The " + label + " must be a valid email address."
+			return nil, dict.T("validation.email", label)
 		}
 		return strings.ToLower(text), ""
 	case URL:
 		if !(strings.HasPrefix(text, "https://") || strings.HasPrefix(text, "http://") || strings.HasPrefix(text, "/")) || strings.HasPrefix(text, "//") {
-			return nil, "The " + label + " must start with https://, http:// or /."
+			return nil, dict.T("validation.url", label)
 		}
 		return text, ""
 	case Image, File:
 		if !(strings.HasPrefix(text, "/media/") || strings.HasPrefix(text, "https://") || strings.HasPrefix(text, "http://")) {
-			return nil, "The " + label + " must be a /media/ path or an http(s) URL."
+			return nil, dict.T("validation.media", label)
 		}
 		return text, ""
 	case Number:
 		n, err := strconv.ParseFloat(text, 64)
 		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
-			return nil, "The " + label + " must be a number."
+			return nil, dict.T("validation.number", label)
 		}
 		if msg := bounds(n); msg != "" {
 			return nil, msg
@@ -316,7 +317,7 @@ func check(f Field, text string) (any, string) {
 	case Money:
 		cents, ok := ParseMoney(text)
 		if !ok {
-			return nil, "The " + label + " must be an amount like 12.50."
+			return nil, dict.T("validation.money", label)
 		}
 		if msg := bounds(float64(cents) / 100); msg != "" {
 			return nil, msg
@@ -332,7 +333,7 @@ func check(f Field, text string) (any, string) {
 				}
 			}
 			if !found {
-				return nil, "The selected " + label + " is invalid."
+				return nil, dict.T("validation.choice", label)
 			}
 		}
 		return text, ""
@@ -342,24 +343,24 @@ func check(f Field, text string) (any, string) {
 			d = d[:10]
 		}
 		if !validDate(d) {
-			return nil, "The " + label + " must be a date (YYYY-MM-DD)."
+			return nil, dict.T("validation.date", label)
 		}
 		return d, ""
 	case Datetime:
 		v, ok := NormalizeDatetime(text)
 		if !ok {
-			return nil, "The " + label + " must be a date and time."
+			return nil, dict.T("validation.datetime", label)
 		}
 		return v, ""
 	case Slug:
 		s := strings.ToLower(text)
 		if !IsSlug(s) {
-			return nil, "The " + label + " may contain only lowercase letters, digits and dashes."
+			return nil, dict.T("validation.slug", label)
 		}
 		return s, ""
 	case JSON:
 		if !json.Valid([]byte(text)) {
-			return nil, "The " + label + " must be valid JSON."
+			return nil, dict.T("validation.json", label)
 		}
 		return text, ""
 	case Color:
@@ -370,7 +371,7 @@ func check(f Field, text string) (any, string) {
 			}
 		}
 		if !ok {
-			return nil, "The " + label + " must be a hex color like #1a2b3c."
+			return nil, dict.T("validation.color", label)
 		}
 		return strings.ToLower(text), ""
 	}

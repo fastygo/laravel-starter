@@ -1,4 +1,5 @@
-// Package resources embeds the views and the public assets (CSS and JS) into the binary.
+// Package resources embeds the views, the ui dictionary and the public assets (CSS and JS) into
+// the binary.
 package resources
 
 import (
@@ -13,6 +14,11 @@ var views embed.FS
 
 //go:embed public
 var public embed.FS
+
+// Lang holds the ui dictionaries (resources/lang/<locale>.json, DictionaryV04 of @ui8kit/contract).
+//
+//go:embed lang
+var Lang embed.FS
 
 // Views are the html/template views (resources/views).
 var Views, _ = fs.Sub(views, "views")

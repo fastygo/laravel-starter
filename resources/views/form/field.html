@@ -1,4 +1,4 @@
-{{- /* One labelled form field of the public site: (dict "Name" "email" "Label" "Email" "Type" "email"
+{{- /* One labelled form field of the public site: (dict "Name" "email" "Label" (t "common.email") "Type" "email"
    "Kind" "textarea" "Required" true "Help" "..." "Value" .Current "Autocomplete" "email"). The
    error and the old input come from the session (error / old helpers). */ -}}
 {{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-2" "Children" (render "form.field.inner" .))}}

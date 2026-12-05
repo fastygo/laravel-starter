@@ -2,6 +2,7 @@
 package crm
 
 import (
+	"app/internal/text"
 	"context"
 	"fmt"
 	"net/http"
@@ -174,11 +175,11 @@ func Routes(route *routing.Router) {
 func home(r *web.Request) *web.Response {
 	return site.View(r, "app.landing", "/", "", site.Landing{
 		Features: []site.Feature{
-			{Icon: "building", Title: "Companies and contacts", Text: "Search, filter and bulk-update your accounts."},
-			{Icon: "dollar", Title: "Deals pipeline", Text: "Drag deals between stages; totals update in the admin."},
-			{Icon: "database", Title: "Your data", Text: "One SQLite file you can back up with cp."},
+			{Icon: "building", Title: text.T("crm.feature_accounts"), Text: text.T("crm.feature_accounts_text")},
+			{Icon: "dollar", Title: text.T("crm.pipeline"), Text: text.T("crm.feature_pipeline_text")},
+			{Icon: "database", Title: text.T("crm.feature_data"), Text: text.T("crm.feature_data_text")},
 		},
-		CTALabel: "Open pipeline", CTAURL: "/app",
+		CTALabel: text.T("crm.open_pipeline"), CTAURL: "/app",
 	})
 }
 
@@ -210,8 +211,8 @@ func pipeline(r *web.Request) *web.Response {
 		}
 		cols = append(cols, col)
 	}
-	return site.View(r, "app.board", "/app", "Deals pipeline", site.BoardPage{
-		Board:   site.BoardHead{Name: "Deals pipeline", Description: "Drag a deal to change its stage."},
+	return site.View(r, "app.board", "/app", text.T("crm.pipeline"), site.BoardPage{
+		Board:   site.BoardHead{Name: text.T("crm.pipeline"), Description: text.T("crm.pipeline_lead")},
 		Columns: cols, MoveURL: "/app/deals/move",
 	})
 }
@@ -222,14 +223,14 @@ func moveDeal(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !slices.ContainsFunc(Stages, func(c admin.Choice) bool { return c.Value == in.Column }) {
-		return web.Abortf(http.StatusUnprocessableEntity, "Unknown stage.")
+		return web.Abortf(http.StatusUnprocessableEntity, "%s", text.T("crm.unknown_stage"))
 	}
 	d, err := site.FindBy(r, "deals", "id", in.Task)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if d == nil {
-		return web.Abortf(http.StatusNotFound, "No such deal.")
+		return web.Abortf(http.StatusNotFound, "%s", text.T("crm.no_deal"))
 	}
 	if err := site.MoveTo(r, "deals", in.Task, "stage", in.Column, in.Position); err != nil {
 		return web.Fail(err)

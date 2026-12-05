@@ -1,6 +1,7 @@
 package shop
 
 import (
+	"app/internal/text"
 	"context"
 	"errors"
 	"fmt"
@@ -55,7 +56,7 @@ func Currency(items []CartItem) string {
 func Problem(items []CartItem) string {
 	for _, i := range items {
 		if i.Currency() != Currency(items) {
-			return "Products in different currencies cannot be ordered together. Please order them separately."
+			return text.T("shop.mixed_currencies")
 		}
 	}
 	for _, i := range items {
@@ -65,7 +66,7 @@ func Problem(items []CartItem) string {
 				name = "A product"
 			}
 			if i.Stock() > 0 {
-				return fmt.Sprintf("Only %d of \u201c%s\u201d left. Please update your cart.", i.Stock(), name)
+				return text.T("shop.only_left", i.Stock(), name)
 			}
 			return fmt.Sprintf("\u201c%s\u201d is out of stock. Please remove it from your cart.", name)
 		}
@@ -107,7 +108,7 @@ func PlaceOrder(ctx context.Context, lines []site.CartLine, id, number string, i
 		return err
 	}
 	if len(items) == 0 {
-		return problemError{"Your cart is empty."}
+		return problemError{text.T("shop.your_cart_is_empty")}
 	}
 	if p := Problem(items); p != "" {
 		return problemError{p}
@@ -151,7 +152,7 @@ func checkoutFailed(err error) *web.Response {
 		return web.Redirect("/cart").With("status", p.msg)
 	}
 	if errors.Is(err, ErrSoldOut) {
-		return web.Abortf(http.StatusConflict, "Another order just took the last items. Please review your cart and try again.")
+		return web.Abortf(http.StatusConflict, "%s", text.T("shop.sold_out_race"))
 	}
 	return web.Fail(err)
 }
