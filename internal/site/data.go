@@ -52,7 +52,7 @@ func Reorder(others []string, id string, position int) []string {
 // half renumbered. Used by the kanban board and the CRM pipeline.
 func MoveTo(ctx context.Context, table, id, groupColumn, group string, position int) error {
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		rows, err := Rows(ctx, db.Table(table).WhereEq(groupColumn, group).WhereNe("id", id).OrderBy("position").OrderBy("created_at"))
+		rows, err := Rows(ctx, db.Table(table).WhereEq(groupColumn, group).WhereNe("id", id).OrderBy("position").OrderBy("created_at").OrderBy("id").LockForUpdate())
 		if err != nil {
 			return err
 		}

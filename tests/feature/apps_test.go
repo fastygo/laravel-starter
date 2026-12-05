@@ -60,18 +60,14 @@ func TestShopRefusesOverselling(t *testing.T) {
 		AssertRedirect("/cart").AssertSee("Only 1 of")
 	client.AssertDatabaseCount("orders", 0)
 	// Two lines that each fit the stock but not together: the conditional decrement loses the
-	// race, the order rolls back and the shopper gets 409.
-	race := tests.New(t, "shop").Seed("database")
-	rid := productID(t, race, "sqlite-pocket-guide")
-	if _, err := db.Table("products").WhereEq("id", rid).Update(race.Context(), db.Values{"stock": 1}); err != nil {
-		t.Fatal(err)
-	}
-	race.WithSession(map[string]any{"cart": []site.CartLine{{ProductID: rid, Quantity: 1}, {ProductID: rid, Quantity: 1}}}).
+	// race, the order rolls back and the shopper gets 409. (One client: on PostgreSQL a second
+	// client would seed the same unique rows inside its own uncommitted transaction and block.)
+	client.WithSession(map[string]any{"cart": []site.CartLine{{ProductID: id, Quantity: 1}, {ProductID: id, Quantity: 1}}}).
 		WithoutRedirects().
 		Post("/checkout", url.Values{"customer_name": {"Ann"}, "email": {"ann@example.com"}, "address": {"1 Main St"}}).
 		AssertStatus(http.StatusConflict)
-	race.AssertDatabaseCount("orders", 0)
-	race.AssertDatabaseHas("products", map[string]any{"id": rid, "stock": 1})
+	client.AssertDatabaseCount("orders", 0)
+	client.AssertDatabaseHas("products", map[string]any{"id": id, "stock": 1})
 }
 
 func boardIDs(t *testing.T, body string) (task, column string) {

@@ -9,6 +9,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/db"
+	"go.laravel.com/db/postgres"
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
@@ -39,13 +40,18 @@ func Options() laravel.Options {
 		// are added in Register through app.ViewFuncs.
 		ViewFuncs: func(ctx context.Context) template.FuncMap { return blocks.Funcs() },
 
-		Drivers:    []db.Driver{sqlite.Driver},
+		// SQLite is the default; DATABASE_URL=postgres://… switches to PostgreSQL (both drivers are
+		// pure Go, so one binary serves either).
+		Drivers:    []db.Driver{sqlite.Driver, postgres.Driver},
 		Migrations: migrations.All,
 		Seeders:    seeders.All,
 		Commands:   commands.All,
 
-		Services: laravel.BuildServices(services.New),
-		Register: register,
+		// DB_CONNECTION is checked against DATABASE_URL in boot.Prepare; the URL's scheme picks the
+		// driver, so the framework's named-connection lookup is not used.
+		Configure: func(cfg *config.Config, env *config.Env) { cfg.Database.Default = "" },
+		Services:  laravel.BuildServices(services.New),
+		Register:  register,
 	}
 }
 

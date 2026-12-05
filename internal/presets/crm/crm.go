@@ -184,7 +184,7 @@ func home(r *web.Request) *web.Response {
 }
 
 func pipeline(r *web.Request) *web.Response {
-	deals, err := site.Rows(r, db.Table("deals").OrderBy("position"))
+	deals, err := site.Rows(r, db.Table("deals").OrderBy("position").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}

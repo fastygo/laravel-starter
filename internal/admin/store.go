@@ -134,7 +134,7 @@ func (s Source) All(ctx context.Context) ([]Record, error) {
 	if !s.records() {
 		return Rows(ctx, db.Table(s.Table).OrderBy("id"))
 	}
-	rows, err := Rows(ctx, db.Table("content_records").WhereEq("type_id", s.TypeID).OrderByDesc("created_at"))
+	rows, err := Rows(ctx, db.Table("content_records").WhereEq("type_id", s.TypeID).OrderByDesc("created_at").OrderByDesc("id"))
 	if err != nil {
 		return nil, err
 	}

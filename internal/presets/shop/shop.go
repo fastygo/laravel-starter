@@ -195,7 +195,7 @@ type Catalog struct {
 
 func catalog(r *web.Request) *web.Response {
 	selected := r.URL.Query().Get("category")
-	cats, err := site.Rows(r, db.Table("product_categories").OrderBy("name"))
+	cats, err := site.Rows(r, db.Table("product_categories").OrderBy("name").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -207,7 +207,7 @@ func catalog(r *web.Request) *web.Response {
 		}
 		q = q.WhereEq("category_id", id)
 	}
-	products, err := site.Rows(r, q.OrderBy("name"))
+	products, err := site.Rows(r, q.OrderBy("name").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}

@@ -203,9 +203,11 @@ func Prepare(args []string) (Result, error) {
 		dir = abs
 	}
 	_ = os.Setenv("APP_DATA_DIR", dir)
-	if e.get("DATABASE_URL") == "" {
-		_ = os.Setenv("DATABASE_URL", sqliteURL(filepath.Join(dir, "database.sqlite")))
+	url, err := e.databaseURL(dir)
+	if err != nil {
+		return Result{}, err
 	}
+	_ = os.Setenv("DATABASE_URL", url)
 	if err := e.ensureAppKey(dir); err != nil {
 		return Result{}, err
 	}
@@ -249,4 +251,54 @@ func Prepare(args []string) (Result, error) {
 // (sqlite://D:/data/database.sqlite); "sqlite:///D:/…" would not open on Windows.
 func sqliteURL(path string) string {
 	return "sqlite://" + filepath.ToSlash(path)
+}
+
+// Database drivers the starter accepts for DB_CONNECTION.
+const (
+	// SQLite is the default: a file in the data directory.
+	SQLite = "sqlite"
+	// Postgres is selected by DB_CONNECTION=postgres with DATABASE_URL=postgres://…
+	Postgres = "postgres"
+)
+
+// Driver names the database driver a DATABASE_URL uses ("" when the scheme is unknown).
+func Driver(url string) string {
+	scheme, _, _ := strings.Cut(url, ":")
+	switch strings.ToLower(scheme) {
+	case "sqlite":
+		return SQLite
+	case "postgres", "postgresql":
+		return Postgres
+	}
+	return ""
+}
+
+// databaseURL resolves DB_CONNECTION and DATABASE_URL. SQLite in the data directory is the
+// default; DB_CONNECTION=postgres needs a postgres:// DATABASE_URL. A URL alone also selects its
+// driver (the framework reads the scheme), and a DB_CONNECTION that contradicts the URL stops the
+// start instead of opening the wrong database.
+func (e env) databaseURL(dir string) (string, error) {
+	url := e.get("DATABASE_URL")
+	want := strings.ToLower(e.get("DB_CONNECTION"))
+	switch want {
+	case "pgsql", "postgresql":
+		want = Postgres
+	case "", SQLite, Postgres:
+	default:
+		return "", fmt.Errorf("DB_CONNECTION=%q is not supported: use sqlite or postgres", want)
+	}
+	if url == "" {
+		if want == Postgres {
+			return "", fmt.Errorf("DB_CONNECTION=postgres needs DATABASE_URL=postgres://user:pass@host/dbname")
+		}
+		return sqliteURL(filepath.Join(dir, "database.sqlite")), nil
+	}
+	got := Driver(url)
+	if got == "" {
+		return "", fmt.Errorf("DATABASE_URL must start with sqlite: or postgres:// (got scheme %q)", strings.SplitN(url, ":", 2)[0])
+	}
+	if want != "" && want != got {
+		return "", fmt.Errorf("DB_CONNECTION=%s does not match DATABASE_URL (a %s URL)", want, got)
+	}
+	return url, nil
 }

@@ -5,12 +5,13 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"testing"
 )
 
 func clean(t *testing.T) {
 	t.Chdir(t.TempDir())
-	for _, k := range []string{"APP_PRESET", "SERVER_PORT", "SERVER_HOST", "APP_DATA_DIR", "APP_KEY", "DATABASE_URL", "APP_URL", "AUTO_MIGRATE", "PORT", "APP_ENV", "APP_DEBUG", "SESSION_DRIVER"} {
+	for _, k := range []string{"APP_PRESET", "SERVER_PORT", "SERVER_HOST", "APP_DATA_DIR", "APP_KEY", "DATABASE_URL", "DB_CONNECTION", "APP_URL", "AUTO_MIGRATE", "PORT", "APP_ENV", "APP_DEBUG", "SESSION_DRIVER"} {
 		t.Setenv(k, "")
 		os.Unsetenv(k)
 	}
@@ -91,5 +92,44 @@ func TestSQLiteURL(t *testing.T) {
 		if got := sqliteURL(in); got != want {
 			t.Errorf("sqliteURL(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+func TestPrepareResolvesTheDatabase(t *testing.T) {
+	cases := []struct {
+		name, conn, url, want, fail string
+	}{
+		{name: "default is SQLite in the data dir", want: "sqlite://"},
+		{name: "sqlite named", conn: "sqlite", want: "sqlite://"},
+		{name: "postgres by URL alone", url: "postgres://u:p@h/db", want: "postgres://u:p@h/db"},
+		{name: "postgres named", conn: "postgres", url: "postgres://u:p@h/db", want: "postgres://u:p@h/db"},
+		{name: "pgsql alias and postgresql scheme", conn: "pgsql", url: "postgresql://h/db", want: "postgresql://h/db"},
+		{name: "postgres without a URL", conn: "postgres", fail: "needs DATABASE_URL"},
+		{name: "contradicting driver", conn: "sqlite", url: "postgres://h/db", fail: "does not match"},
+		{name: "unknown driver", conn: "mysql", fail: "not supported"},
+		{name: "unknown scheme", url: "mysql://h/db", fail: "must start with"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			clean(t)
+			t.Setenv("DB_CONNECTION", c.conn)
+			t.Setenv("DATABASE_URL", c.url)
+			_, err := Prepare([]string{"site", "--data-dir", t.TempDir()})
+			if c.fail != "" {
+				if err == nil || !strings.Contains(err.Error(), c.fail) {
+					t.Fatalf("error = %v, want it to contain %q", err, c.fail)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := os.Getenv("DATABASE_URL"); !strings.HasPrefix(got, c.want) {
+				t.Errorf("DATABASE_URL = %q, want prefix %q", got, c.want)
+			}
+		})
+	}
+	if Driver("SQLITE:x") != SQLite || Driver("postgres://x") != Postgres || Driver("mysql://x") != "" {
+		t.Error("Driver does not read the URL scheme")
 	}
 }

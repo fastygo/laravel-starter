@@ -25,21 +25,21 @@ func UpsertLocalUser(ctx context.Context, email, name, password, role string) (s
 	}
 	email = strings.ToLower(strings.TrimSpace(email))
 	now := Now()
-	existing, err := First(ctx, db.Table("admin_users").WhereEq("email", email))
+	// One portable upsert on the unique email (INSERT … ON CONFLICT DO UPDATE on SQLite and
+	// PostgreSQL), so two concurrent runs cannot both insert; the id and created_at of an existing
+	// account are kept because they are not in the update list.
+	_, err = db.Table("admin_users").Upsert(ctx, []db.Values{{
+		"id": NewID(), "email": email, "name": name, "password": hashed, "role": role,
+		"provider": "local", "created_at": now, "updated_at": now,
+	}}, []string{"email"}, []string{"name", "password", "role", "updated_at"})
 	if err != nil {
 		return "", err
 	}
-	if existing != nil {
-		id := Display(existing["id"])
-		_, err := db.Table("admin_users").WhereEq("id", id).Update(ctx, db.Values{"name": name, "password": hashed, "role": role, "updated_at": now})
-		return id, err
+	row, err := First(ctx, db.Table("admin_users").WhereEq("email", email))
+	if err != nil || row == nil {
+		return "", err
 	}
-	id := NewID()
-	err = db.Table("admin_users").Insert(ctx, db.Values{
-		"id": id, "email": email, "name": name, "password": hashed, "role": role,
-		"provider": "local", "created_at": now, "updated_at": now,
-	})
-	return id, err
+	return Display(row["id"]), nil
 }
 
 // CheckPassword returns why password is not acceptable, or "".

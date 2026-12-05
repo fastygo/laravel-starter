@@ -675,7 +675,7 @@ func (h *Handlers) renderForm(r *web.Request, res Resource, rec Record) *web.Res
 	if editing {
 		title = cmp.Or(Display(rec[res.TitleColumn]), text.T("admin.edit_named", res.Label))
 	}
-	media, err := db.Table("media").OrderByDesc("created_at").Limit(200).Pluck[string](r, "path")
+	media, err := db.Table("media").OrderByDesc("created_at").OrderByDesc("id").Limit(200).Pluck[string](r, "path")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -961,7 +961,7 @@ type MediaPage struct {
 }
 
 func (h *Handlers) mediaIndex(r *web.Request) *web.Response {
-	items, err := Rows(r, db.Table("media").OrderByDesc("created_at").Limit(200))
+	items, err := Rows(r, db.Table("media").OrderByDesc("created_at").OrderByDesc("id").Limit(200))
 	if err != nil {
 		return web.Fail(err)
 	}

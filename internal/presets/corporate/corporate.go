@@ -231,7 +231,7 @@ func published(ctx context.Context, table, order string, desc bool) ([]site.Reco
 	} else {
 		q = q.OrderBy(order)
 	}
-	return site.Rows(ctx, q)
+	return site.Rows(ctx, q.OrderBy("id"))
 }
 
 func publishedBySlug(r *web.Request, table string) (site.Record, *web.Response) {
@@ -283,11 +283,11 @@ func home(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	cs = cs[:min(len(cs), 3)]
-	tm, err := site.Rows(r, db.Table("team_members").OrderBy("position"))
+	tm, err := site.Rows(r, db.Table("team_members").OrderBy("position").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}
-	pages, err := site.Rows(r, db.Table("pages").WhereEq("status", "published").WhereEq("show_in_nav", 1).OrderBy("position"))
+	pages, err := site.Rows(r, db.Table("pages").WhereEq("status", "published").WhereEq("show_in_nav", 1).OrderBy("position").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -359,7 +359,7 @@ func caseShow(r *web.Request) *web.Response {
 }
 
 func team(r *web.Request) *web.Response {
-	rows, err := site.Rows(r, db.Table("team_members").OrderBy("position"))
+	rows, err := site.Rows(r, db.Table("team_members").OrderBy("position").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}

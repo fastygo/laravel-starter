@@ -38,7 +38,7 @@ func contentTypeOf(row Record) *ContentType {
 
 // AllContentTypes lists the content types by name.
 func AllContentTypes(ctx context.Context) ([]ContentType, error) {
-	rows, err := Rows(ctx, db.Table("content_types").OrderBy("name"))
+	rows, err := Rows(ctx, db.Table("content_types").OrderBy("name").OrderBy("id"))
 	if err != nil {
 		return nil, err
 	}

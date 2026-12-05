@@ -179,7 +179,7 @@ func posts(r *web.Request, filter func(q *db.Query) *db.Query, page int, heading
 	if err != nil {
 		return Index{}, err
 	}
-	rows, err := site.Rows(r, q().OrderByDesc("published_at").Limit(PerPage).Offset((page-1)*PerPage))
+	rows, err := site.Rows(r, q().OrderByRaw("coalesce(published_at, created_at) desc, id desc").Limit(PerPage).Offset((page-1)*PerPage))
 	if err != nil {
 		return Index{}, err
 	}
@@ -241,13 +241,13 @@ func show(r *web.Request) *web.Response {
 	if fail != nil {
 		return fail
 	}
-	comments, err := site.Rows(r, db.Table("comments").WhereEq("post_id", site.Text(post, "id")).WhereEq("status", "approved").OrderBy("created_at"))
+	comments, err := site.Rows(r, db.Table("comments").WhereEq("post_id", site.Text(post, "id")).WhereEq("status", "approved").OrderBy("created_at").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}
 	var tags []site.Record
 	if ids := admin.ListOf(post["tag_ids"]); len(ids) > 0 {
-		if tags, err = site.Rows(r, db.Table("tags").WhereIn("id", ids).OrderBy("name")); err != nil {
+		if tags, err = site.Rows(r, db.Table("tags").WhereIn("id", ids).OrderBy("name").OrderBy("id")); err != nil {
 			return web.Fail(err)
 		}
 	}
@@ -286,11 +286,11 @@ func comment(r *web.Request) *web.Response {
 type Categories struct{ Categories, Tags []site.Record }
 
 func categories(r *web.Request) *web.Response {
-	cats, err := site.Rows(r, db.Table("categories").OrderBy("name"))
+	cats, err := site.Rows(r, db.Table("categories").OrderBy("name").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}
-	tags, err := site.Rows(r, db.Table("tags").OrderBy("name"))
+	tags, err := site.Rows(r, db.Table("tags").OrderBy("name").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}

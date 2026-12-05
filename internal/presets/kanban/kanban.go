@@ -135,7 +135,7 @@ func home(r *web.Request) *web.Response {
 type Boards struct{ Boards []site.Record }
 
 func boards(r *web.Request) *web.Response {
-	rows, err := site.Rows(r, db.Table("boards").OrderBy("name"))
+	rows, err := site.Rows(r, db.Table("boards").OrderBy("name").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -166,11 +166,11 @@ func board(r *web.Request) *web.Response {
 		return fail
 	}
 	id := site.Text(b, "id")
-	columns, err := site.Rows(r, db.Table("board_columns").WhereEq("board_id", id).OrderBy("position"))
+	columns, err := site.Rows(r, db.Table("board_columns").WhereEq("board_id", id).OrderBy("position").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}
-	tasks, err := site.Rows(r, db.Table("tasks").WhereEq("board_id", id).OrderBy("position"))
+	tasks, err := site.Rows(r, db.Table("tasks").WhereEq("board_id", id).OrderBy("position").OrderBy("id"))
 	if err != nil {
 		return web.Fail(err)
 	}

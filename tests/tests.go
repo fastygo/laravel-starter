@@ -1,7 +1,11 @@
 // Package tests builds the test client: an in-memory SQLite database per client, migrated.
+// TEST_DATABASE_URL=postgres://… runs the same tests on PostgreSQL instead (the framework derives
+// numbered copies such as site_test_1 beside that database, so the user needs CREATEDB).
 package tests
 
 import (
+	"cmp"
+	"os"
 	"testing"
 
 	"go.laravel.com/laraveltest"
@@ -26,7 +30,7 @@ func New(t testing.TB, preset string, with ...laraveltest.Option) *laraveltest.C
 			"MAIL_MAILER":      "log",
 			"QUEUE_CONNECTION": "sync",
 			"SESSION_DRIVER":   "memory",
-			"DATABASE_URL":     "sqlite://:memory:",
+			"DATABASE_URL":     cmp.Or(os.Getenv("TEST_DATABASE_URL"), "sqlite://:memory:"),
 		}),
 		laraveltest.RefreshDatabase,
 	}, with...)
