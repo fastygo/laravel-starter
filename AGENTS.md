@@ -69,5 +69,7 @@ go run . list            # framework + app commands (migrate, db:seed, admin:use
 - **Upgrade laravel/go**: bump `go.mod`, `go mod tidy`, read the framework changelog, run
   `make verify`, update `docs/laravel-go-gaps.md` and `CHANGELOG.md`.
 
-More: `.cursor/rules/`, `.cursor/skills/` (starter recipes), `.agents/skills/` (generic laravel/go
+More: `.cursor/rules/`, `.cursor/skills/` (starter recipes, plus the UI8Kit contract v0.6.0 rules
+`00-ui8kit-core`…`05-checks-baselines` and `ui8kit-*` skills, vendored unchanged; provenance and
+starter deviations in `.cursor/UI8KIT-CONTRACT.md` and `docs/ui8kit.md`), `.agents/skills/` (generic laravel/go
 skills from the skeleton: this app renders `html/template` views, not Inertia), `docs/`.

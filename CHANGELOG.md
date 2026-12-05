@@ -31,8 +31,29 @@ any release may contain breaking changes.
 - Deploy guide and files: systemd unit, Caddyfile, env example, journald drop-in, backup script.
 - README with development-status notice, AGENTS.md, `.cursor/rules` and `.cursor/skills`,
   SECURITY, CONTRIBUTING, `docs/RELEASING.md`, `docs/ui8kit.md`, `docs/laravel-go-gaps.md`.
+- UI dictionary `resources/lang/en.json` (contract `DictionaryV04`) with the `t` view helper and
+  `text.T` in Go; UI strings in views, handlers, flash messages, `render.go` and `ui.js`
+  come from it; `ui.js` reads its strings from `data-*` attributes. Admin resource definitions
+  and CLI output are not migrated yet. A test fails on literal text in views and unknown keys.
+- Branded error pages (`errors/4xx`, `errors/5xx`) on kit primitives, tokens and the dictionary.
+- UI8Kit contract v0.6.0 rules and skills vendored into `.cursor/` with provenance
+  (`.cursor/UI8KIT-CONTRACT.md`).
 
 ### Changed
+- One document shell (`resources/views/document.html`) replaces three copies of the raw
+  `<html>`/`<head>`.
+- ARIA through primitive props: pagination and pagers are `link` with `AriaCurrent`/`Rel`,
+  editor tabs use `AriaControls`, external links use `External`. States without a prop
+  (`aria-sort`, `aria-selected`, `aria-busy`, toolbar `aria-controls`) are listed in `docs/ui8kit.md`.
+- Datalist options render through `select_option`; the Markdown toolbar uses Lucide icons and
+  `rc button layout icon`; classes go only through `Class`.
+- Layout through `rc` recipes (`stack`, `group`, `grid`, `title`); admin tables use the kit
+  `table`, `table-cell` and `table-head-cell` recipes; `app-table`, `app-rule` and
+  `app-rule-top` CSS removed.
+- ui8px is built from the pinned commit `7e5eb9a` (tag v0.5.0); the script refuses another tree.
+- `docs/ui8kit.md` quotes the owner's permission for raw tags and app-level ui8px deviations, and
+  lists the exceptions pending contract confirmation (`template data-repeat`, `template.HTML`
+  after bluemonday, the sanitized preview `innerHTML` in `ui.js`).
 - Issues, wiki and projects are disabled; only private vulnerability reports are open.
 - `site serve --help` no longer migrates or seeds the data directory.
 

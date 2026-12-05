@@ -74,7 +74,7 @@ Records (posts, products, settings, seed data) are content, not dictionary entri
 
 ## ui8px
 
-`ui8px` v0.5.0 is built from `github.com/ui8kit/ui8px-cli` at the pinned tag (`scripts/ui8px.sh`,
+`ui8px` v0.5.0 is built from `github.com/ui8kit/ui8px-cli` at the pinned commit `7e5eb9a` (tag v0.5.0; `scripts/ui8px.sh` checks the SHA,
 no npm registry needed). The policy in `.ui8px/policy/` comes from `ui8px init --preset ui8kit`.
 
 | Target | Result |
