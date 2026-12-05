@@ -1,11 +1,39 @@
 ---
 name: build-test-lint
-description: Build, test and lint the starter the way CI does.
+description: Build, run, test, lint and smoke-test the starter; fix common failures. Use before finishing any change and when a build or test fails.
 ---
-- `make verify` — gofmt, vet, staticcheck, race tests with coverage floors, build, smoke.
-- `make css` / `scripts/css.sh --check` — Tailwind v4.3.5 (`TAILWIND=/path/to/tailwindcss`).
-- `make ui8px` — ui8px 0.5.0 built from github.com/ui8kit/ui8px-cli into `.tools/`; 0 violations.
-- `make postgres` — tests, smoke of every preset and `scripts/schema-parity.py` on a real PostgreSQL (`PGHOST PGPORT PGUSER PGPASSWORD`, `CREATEDB`); run it when you touch SQL or migrations. `TEST_DATABASE_URL=postgres://… go test ./...` runs the tests alone.
-- `govulncheck ./...` and `go mod tidy -diff` — as in CI.
-- CI: `.github/workflows/ci.yml` (verify, test, smoke per preset, postgres, ui8kit, windows smoke).
-  Watch with `gh run watch --repo fastygo/laravel-starter`.
+
+# Build, test, lint
+
+| Goal | Command |
+|---|---|
+| Fast loop while editing | `make check PRESET=shop`, then `make test-preset PRESET=shop` |
+| Everything required | `make verify` (gofmt check, vet, tests, build, CSS check) |
+| HTML snapshots changed on purpose | `make snapshots`, then read `git diff tests/snapshots` |
+| Route protection / permissions | `go test ./tests/feature -run 'TestRouteGuard|TestRolesMatch'` |
+| Coverage with floors | `make coverage` |
+| Format | `make fmt` |
+| Lint only | `make lint` (vet + staticcheck) |
+| Tests | `make test`, one test: `go test ./tests/feature -run TestBlog` |
+| One preset alone | `go build -tags blog -o site .` |
+| Dev server | `make dev PRESET=shop PORT=8000` → http://localhost:8000, `/admin` (admin@example.com / password) |
+| End-to-end curl | `make smoke PRESET=shop` |
+| PostgreSQL | `make postgres` (tests, smoke, schema parity; `PGHOST PGPORT PGUSER PGPASSWORD`, `CREATEDB`) |
+| Release binary | `make release` → `./site` |
+| Fresh local data | `make clean-data` |
+
+Offline: `go mod download` first. CI also runs `govulncheck ./...` and `go mod tidy -diff`.
+
+Common failures:
+
+- `snapshot … differs`: the page HTML changed. If intended, `make snapshots` and commit the
+  `.html` diff; if not, fix the template. Random order in a list means a query without `OrderBy`.
+- `TestRouteGuard` lists a route: add the admin middleware / a throttle to it.
+- `func … is unused (U1000)` only in a preset export: move the helper into the preset's tagged
+  file, or keep it with a `//lint:ignore U1000 reason`.
+- *template: … no such template* — the view name uses dots (`corporate.pricing`) and the file
+  must `{{define}}` every block it renders.
+- *NOT NULL constraint failed* — give the field a `WithDefault`, or make the column nullable in a new migration.
+- *400 Bad Request* in production — the request host differs from `APP_URL`.
+- *419 / CSRF* — the form lacks `{{csrfField}}` or JS lacks the `X-CSRF-TOKEN` header.
+- *address already in use* — another process holds the port; pick another `PORT`.

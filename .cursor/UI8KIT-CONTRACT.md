@@ -10,7 +10,8 @@ They are written for the whole UI8Kit family (Svelte, React, Go templates…), s
 is recorded with its status in [`docs/ui8kit.md`](../docs/ui8kit.md) (owner permission, raw tags,
 exceptions pending contract confirmation, ARIA states without a prop, ui8px deviations).
 The starter's own rules (`00-starter`, `10-admin`, `20-views-ui`, `30-database`, `40-go`) and
-skills (`add-page`, `add-resource`, `build-test-lint`, `upgrade-laravel-go`) sit next to them.
+skills (`add-page`, `add-resource`, `build-test-lint`, `upgrade-laravel-go`, `add-component`,
+`add-content-type`, `add-field-type`) sit next to them.
 
 | File | sha256 |
 |------|--------|
