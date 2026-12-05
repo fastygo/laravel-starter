@@ -92,7 +92,7 @@ func Load(ctx context.Context, lines []site.CartLine) ([]CartItem, error) {
 
 // ErrSoldOut is returned when another order took the last items between the check and the
 // decrement; the whole order rolls back and the shopper gets 409.
-var ErrSoldOut = errors.New("another order just took the last items")
+var ErrSoldOut = errors.New(text.T("shop.sold_out_race"))
 
 // problemError is a cart problem the shopper can fix (shown on the cart page).
 type problemError struct{ msg string }

@@ -1,7 +1,7 @@
 {{- /* One panel form control: (dict "F" admin.FieldView "Preview" markdown preview URL). Help and
    error text are linked with aria-describedby; the markdown editor follows resources/public/ui.js
    (data-md-editor, data-md-bar, data-md-tab, data-md-tools, data-md-write, data-md-preview). */ -}}
-{{ui8kit_render "box" (ui8kit_dict "Class" (ui8kit_cn "flex flex-col gap-2" (or (and .F.Wide "md:col-span-2") "")) "Children" (render "admin.field.body" .))}}
+{{ui8kit_render "box" (ui8kit_dict "Class" (ui8kit_cn (rc "stack" "gap" "2" "align" "stretch") (or (and .F.Wide "md:col-span-2") "")) "Children" (render "admin.field.body" .))}}
 {{define "admin.field.body"}}{{$f := .F}}{{$err := error $f.Name}}{{$desc := trim (printf "%s %s" (or (and $f.Help (printf "%s-help" $f.ID)) "") (or (and $err (printf "%s-error" $f.ID)) ""))}}{{$inv := or (and $err "true") ""}}
 {{if eq $f.Kind "boolean"}}{{ui8kit_render "input" (ui8kit_dict "Type" "hidden" "Name" $f.Name "Value" "0")}}{{ui8kit_render "label" (ui8kit_dict "Class" "inline-flex items-center gap-2 text-sm" "Children" (render "admin.field.check" $f))}}
 {{else}}{{ui8kit_render "label" (ui8kit_dict "For" $f.ID "Class" (rc "label") "Children" (printf "%s%s" $f.Label (or (and $f.Required " *") "")))}}

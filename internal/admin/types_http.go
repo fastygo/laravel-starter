@@ -176,7 +176,7 @@ func (h *Handlers) typesIndex(r *web.Request) *web.Response {
 		out = append(out, TypeSummary{ID: ct.ID, Name: ct.Name, Slug: ct.Slug, Description: ct.Description, Icon: ct.Icon, Fields: len(ct.Fields), Records: n,
 			EditURL: h.Panel.Path + "/types/" + ct.ID + "/edit", RecordsURL: h.Panel.Path + "/r/" + ct.Slug})
 	}
-	sh, err := h.shell(r, "types", "Content types")
+	sh, err := h.shell(r, "types", text.T("admin.content_types"))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -192,7 +192,7 @@ func fieldTypeChoices() []Choice {
 }
 
 func (h *Handlers) typesForm(r *web.Request, ct *ContentType) *web.Response {
-	title := "New content type"
+	title := text.T("admin.new_content_type")
 	page := TypeFormPage{Action: h.Panel.Path + "/types", FieldTypes: fieldTypeChoices()}
 	if ct != nil {
 		title = ct.Name
@@ -206,9 +206,9 @@ func (h *Handlers) typesForm(r *web.Request, ct *ContentType) *web.Response {
 		}
 	} else {
 		page.Type = TypeView{Icon: "database", Fields: []FieldRow{
-			{Name: "title", Label: "Title", Type: "text", Required: true},
-			{Name: "slug", Label: "Slug", Type: "slug"},
-			{Name: "body", Label: "Body", Type: "markdown"},
+			{Name: "title", Label: text.T("admin.title"), Type: "text", Required: true},
+			{Name: "slug", Label: text.T("admin.slug"), Type: "slug"},
+			{Name: "body", Label: text.T("admin.body"), Type: "markdown"},
 		}}
 	}
 	sh, err := h.shell(r, "types", title)

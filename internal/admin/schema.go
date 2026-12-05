@@ -2,6 +2,8 @@ package admin
 
 import (
 	"strings"
+
+	"app/internal/text"
 )
 
 // FieldType is one of the form field kinds the panel knows. Adding one: see .cursor/skills/add-field-type.
@@ -248,7 +250,7 @@ func SelectFilter(name string, options []Choice) Filter {
 
 // BooleanFilter filters by 1/0.
 func BooleanFilter(name string) Filter {
-	return Filter{Name: name, Label: Humanize(name), Options: Choices("1", "Yes", "0", "No")}
+	return Filter{Name: name, Label: Humanize(name), Options: Choices("1", text.T("common.yes"), "0", text.T("common.no"))}
 }
 
 // ActionKind is what an action does.
@@ -274,7 +276,7 @@ type Action struct {
 
 // DeleteAction deletes the selected rows.
 func DeleteAction() Action {
-	return Action{Name: "delete", Label: "Delete", Destructive: true, Kind: ActionDelete}
+	return Action{Name: "delete", Label: text.T("admin.delete"), Destructive: true, Kind: ActionDelete}
 }
 
 // SetAction sets column to value on the selected rows.

@@ -98,7 +98,7 @@
     });
   }
 
-  // Markdown editor: [data-md-editor] around a textarea (resources/views/admin/fields.html).
+  // Markdown editor: [data-md-editor] around a textarea (resources/views/admin/field.html).
   // Without this script it stays a plain textarea.
   document.querySelectorAll("[data-md-editor]").forEach(function (editor) {
     var area = editor.querySelector("textarea");

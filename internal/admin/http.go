@@ -122,7 +122,7 @@ func (h *Handlers) shell(r *web.Request, active, title string) (Shell, error) {
 	resources := slices.Clone(p.Resources)
 	slices.SortStableFunc(resources, func(a, b Resource) int { return cmp.Compare(a.Sort, b.Sort) })
 	for _, res := range resources {
-		push(cmp.Or(res.Group, "Resources"), NavItem{Label: res.Plural, URL: p.Path + "/r/" + res.Slug, Icon: res.Icon, Active: active == res.Slug})
+		push(cmp.Or(res.Group, text.T("admin.resources")), NavItem{Label: res.Plural, URL: p.Path + "/r/" + res.Slug, Icon: res.Icon, Active: active == res.Slug})
 	}
 	u := me(r)
 	if p.ContentTypes {
@@ -131,15 +131,15 @@ func (h *Handlers) shell(r *web.Request, active, title string) (Shell, error) {
 			return Shell{}, err
 		}
 		for _, ct := range types {
-			push("Content types", NavItem{Label: ct.Name, URL: p.Path + "/r/" + ct.Slug, Icon: ct.Icon, Active: active == ct.Slug})
+			push(text.T("admin.content_types"), NavItem{Label: ct.Name, URL: p.Path + "/r/" + ct.Slug, Icon: ct.Icon, Active: active == ct.Slug})
 		}
 	}
-	system := []NavItem{{Label: "Media", URL: p.Path + "/media", Icon: "image", Active: active == "media"}}
+	system := []NavItem{{Label: text.T("admin.media"), URL: p.Path + "/media", Icon: "image", Active: active == "media"}}
 	if p.ContentTypes && CanManageContentTypes(u) {
-		system = append(system, NavItem{Label: "Content types", URL: p.Path + "/types", Icon: "database", Active: active == "types"})
+		system = append(system, NavItem{Label: text.T("admin.content_types"), URL: p.Path + "/types", Icon: "database", Active: active == "types"})
 	}
 	// Resources grouped as "System" (Settings) join the built-in System list under one heading.
-	if i := slices.IndexFunc(groups, func(g NavGroup) bool { return g.Label == "System" }); i >= 0 {
+	if i := slices.IndexFunc(groups, func(g NavGroup) bool { return g.Label == text.T("admin.system") }); i >= 0 {
 		system = append(groups[i].Items, system...)
 		groups = slices.Delete(groups, i, i+1)
 	}
@@ -407,7 +407,7 @@ func (h *Handlers) cells(r *web.Request, res Resource, rows []Record) ([]Row, er
 		var cells []Cell
 		for _, c := range res.Table.Columns {
 			raw := row[c.Name]
-			text := Display(raw)
+			shown := Display(raw)
 			var cell Cell
 			switch c.Kind {
 			case ColMoney:
@@ -417,20 +417,20 @@ func (h *Handlers) cells(r *web.Request, res Resource, rows []Record) ([]Row, er
 				}
 			case ColBoolean:
 				on, _ := ToInt(raw)
-				cell = Cell{Kind: "badge", Text: "No"}
+				cell = Cell{Kind: "badge", Text: text.T("common.no")}
 				if on == 1 {
-					cell = Cell{Kind: "badge", Text: "Yes", Tone: "success"}
+					cell = Cell{Kind: "badge", Text: text.T("common.yes"), Tone: "success"}
 				}
 			case ColBadge:
-				cell = Cell{Kind: "badge", Text: text, Tone: c.Tones[text]}
+				cell = Cell{Kind: "badge", Text: shown, Tone: c.Tones[shown]}
 			case ColDate:
-				cell = Cell{Kind: "text", Text: text[:min(10, len(text))]}
+				cell = Cell{Kind: "text", Text: shown[:min(10, len(shown))]}
 			case ColImage:
-				cell = Cell{Kind: "image", URL: text}
+				cell = Cell{Kind: "image", URL: shown}
 			case ColRelation:
-				cell = Cell{Kind: "text", Text: labels[c.Name][text]}
+				cell = Cell{Kind: "text", Text: labels[c.Name][shown]}
 			default:
-				runes := []rune(text)
+				runes := []rune(shown)
 				cell = Cell{Kind: "text", Text: string(runes[:min(80, len(runes))])}
 			}
 			cells = append(cells, cell)
@@ -965,7 +965,7 @@ func (h *Handlers) mediaIndex(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	sh, err := h.shell(r, "media", "Media")
+	sh, err := h.shell(r, "media", text.T("admin.media"))
 	if err != nil {
 		return web.Fail(err)
 	}

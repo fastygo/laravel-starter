@@ -24,8 +24,13 @@ kit. The kit lives in `internal/ui8kit/` (installed with `npx ui8kit@3.7.1 add`,
 
 ## Owner permission (scope)
 
-On 2026-12-05 the owner wrote (in Russian; translated): "Raw tags may be used where UI8Kit falls
-short. I allow it. I also allow custom deviations from ui8px at the very top level of the apps."
+On 2026-12-05 00:46 Europe/Moscow the owner wrote, verbatim:
+
+> Допустимо использовать raw теги где будет не хватать ui8kit. Разрешаю. Также разрешаю кастомные отступления от ui8px на самом верхнем уровне приложений
+
+English: "Raw tags may be used where UI8Kit falls short. I allow it. I also allow custom
+deviations from ui8px at the very top level of the apps."
+
 That is the whole permission: raw tags only where a primitive is missing, and ui8px deviations
 only at the top application level. It does not cover blocks or layouts, and it is not a
 contract rule: the contract (ui8kit/contract rule 02) still asks for a primitive in the kit
@@ -50,17 +55,18 @@ Tables (`table/thead/tbody/tr/th/td`), definition lists (`dl/dt/dd`), lists, `as
 | `innerHTML` in `ui.js` | the Markdown preview (`preview.innerHTML = data.html`) | inserts the same server-sanitised HTML from `POST …/markdown/preview`; every other string `ui.js` shows is set as text |
 | `<template data-repeat>` | `admin/types/form.html` | see above; `ui.js` clones `template.content` and sets the row index in attributes (no HTML strings) |
 
-## ARIA state without a primitive prop
+## ARIA state via Attrs (app-level deviation)
 
 State goes through primitive props where they exist (`link` `AriaCurrent` for the current nav
 item and page number, `button` `AriaControls`, `AriaInvalid`/`AriaDescribedBy` on inputs,
-`link` `External` for new-tab links). These have no prop and stay in `Attrs`, minimal:
+`link` `External` for new-tab links). The owner decided that the four attributes below stay
+in `Attrs` as an app-level deviation; the kit is not changed to add props for them:
 
-| Attribute | Where | Why |
+| Attribute | Where | Why it stays in Attrs |
 |---|---|---|
 | `aria-sort` | admin table header cells (`box` `th`) | no `AriaSort` on `box`; set only on the sorted column |
 | `aria-selected` | Markdown editor tabs (`button` with `role="tab"`), toggled by `ui.js` | no `AriaSelected` on `button` |
-| `aria-busy` | Markdown preview panel, set by `ui.js` while loading | runtime state, no prop |
+| `aria-busy` | Markdown preview panel, set by `ui.js` while loading | runtime state, no prop on the preview `box` |
 | `aria-controls` | Markdown toolbar (`box` `role="toolbar"`) | no `AriaControls` on `box` (buttons use the prop) |
 
 ## Texts
@@ -80,7 +86,7 @@ no npm registry needed). The policy in `.ui8px/policy/` comes from `ui8px init -
 | Target | Result |
 |---|---|
 | `resources/views` (all public, admin, layouts) — CI gate, max 0 | **0 violations** |
-| rendered HTML of 26 pages (`scripts/ui8px.sh --rendered DIR`, report only) | 1060 findings, 76 unique classes, all from the kit's own recipes in `internal/ui8kit` |
+| rendered HTML (`scripts/ui8px.sh --rendered DIR`, report only) | findings come from the kit's own recipes in `internal/ui8kit`, not from app class lists |
 
 ### App-level deviations (`.ui8px/policy/allowed.json`)
 
