@@ -8,4 +8,4 @@ globs: resources/**,internal/site/render.go,bootstrap/app.go
 - Raw tags only where no primitive exists; list them in `docs/ui8kit.md`.
 - `make ui8px` must report 0 violations; app-level deltas go to `.ui8px/policy/allowed.json`
   with a reason in `docs/ui8kit.md`.
-- After class changes: `make css` (Tailwind v4.3.5) and commit `resources/public/site.css`.
+- After class changes: `make css` (Tailwind v4.3.5) and commit `resources/assets/ui8kit.css`.

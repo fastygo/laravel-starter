@@ -47,7 +47,7 @@ vet:
 	$(GO) vet ./...
 	staticcheck $(OURS)
 
-css: ## Rebuild resources/public/site.css (standalone Tailwind v4, pinned) after class changes
+css: ## Rebuild resources/assets/ui8kit.css (standalone Tailwind v4, pinned) after class changes
 	scripts/css.sh
 
 css-check: ## Fail if the committed CSS is stale (what CI checks)

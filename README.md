@@ -74,7 +74,7 @@ make verify       # gofmt + vet + staticcheck + race tests with coverage floors 
 make test
 make smoke PRESET=corporate   # curl end-to-end check against a fresh binary
 make postgres     # tests + smoke + schema parity on a real PostgreSQL (see PostgreSQL above)
-make css          # rebuild resources/public/site.css (standalone Tailwind v4)
+make css          # rebuild resources/assets/ui8kit.css (standalone Tailwind v4, pinned)
 make ui8px        # ui8px 0.5.0 lint of resources/views
 ```
 
@@ -96,7 +96,8 @@ internal/site/      shared site code: view rendering and helper funcs, content t
 internal/ui8kit/    installed UI8Kit Go kit (npx ui8kit add), never edited by hand
 database/           migrations and seeders
 resources/views/    html/template views (public, admin) on UI8Kit primitives
-resources/public/   built CSS, theme.js, ui.js (embedded, served at /vendor/site/…)
+resources/assets/   built ui8kit.css (embedded, served at /vendor/ui8kit/…)
+resources/public/   theme.js, ui.js (embedded, served at /vendor/ui/…)
 resources/css/      Tailwind v4 entry
 tests/feature/      feature tests (laraveltest)
 deploy/             systemd, Caddy, backups, deploy guide

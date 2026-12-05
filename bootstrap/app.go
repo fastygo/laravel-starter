@@ -73,8 +73,16 @@ func register(app *laravel.Registrar) error {
 		Settings: admin.Settings{Driver: s.AdminAuth, Production: s.Production, DataDir: s.DataDir},
 	}
 	app.Middleware(func(m *laravel.Middleware) { m.Proxies = s.TrustedProxies })
-	app.Assets("site", resources.Public)
+	app.Assets("ui8kit", resources.Assets)
+	app.Assets("ui", resources.Public)
 	app.ViewFuncs(site.Funcs)
+	// asset_path / ui_asset: root-relative asset URLs, prefixed with ASSET_URL when it is set.
+	app.ViewFuncs(func(context.Context) template.FuncMap {
+		return template.FuncMap{
+			"asset_path": func(namespace, file string) string { return resources.AssetPath(s.AssetURL, namespace, file) },
+			"ui_asset":   func(file string) string { return resources.UIAsset(s.AssetURL, file) },
+		}
+	})
 	app.Web(func(route *routing.Router, cfg *config.Config) {
 		admin.Routes(route, handlers)
 		presets.Routes(route, preset)

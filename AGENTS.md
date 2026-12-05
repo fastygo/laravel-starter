@@ -16,8 +16,11 @@ UI8Kit Go kit + a Filament-style admin. Five presets (`corporate`, `blog`, `shop
 - `internal/site/` — view rendering, template helpers, content types, boards.
 - `internal/ui8kit/` — installed UI8Kit kit. **Never edit by hand**; update with `npx ui8kit@3.7.1`.
 - `database/migrations`, `database/seeders` — schema (schema builder) and seed data (same as the Rust twin).
-- `resources/views/` — templates; `resources/css/` Tailwind entry; `resources/public/` built
-  CSS + `theme.js` + `ui.js` (embedded, served at `/vendor/site/…`).
+- `resources/views/` — templates; `resources/css/` Tailwind entry; `resources/assets/ui8kit.css`
+  built CSS (served at `/vendor/ui8kit/…`); `resources/public/` `theme.js` + `ui.js` (served at
+  `/vendor/ui/…`); all embedded. Link them with `asset_path "ui8kit" "ui8kit.css"` / `ui_asset
+  "ui.js"` (root-relative `/vendor/…?id=…`). If the app is served under a path prefix, set
+  `ASSET_URL` to that prefix with no trailing slash (for example `/p/abc`).
 - `tests/feature/` — laraveltest feature tests; unit tests sit next to the code.
 - `deploy/` — systemd, Caddy, journald, backup script, guide.
 

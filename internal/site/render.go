@@ -13,7 +13,6 @@ import (
 	"app/internal/text"
 	"app/internal/ui8kit/compose"
 	"app/internal/ui8kit/icons"
-	"app/resources"
 	"app/services"
 )
 
@@ -137,10 +136,9 @@ func InputType(kind string) string {
 }
 
 // Funcs are the app's view functions (added next to blocks.Funcs through Registrar.ViewFuncs):
-// asset, icon, rc (a kit recipe's classes), themeToggle, money, date, markdown, plus small helpers.
+// icon, rc (a kit recipe's classes), themeToggle, money, date, markdown, plus small helpers.
 func Funcs(ctx context.Context) template.FuncMap {
 	return template.FuncMap{
-		"asset": resources.Asset,
 		// t is the ui dictionary (resources/lang/en.json): {{t "shop.total_of" (money .Total)}}.
 		"t": text.T,
 		// locale is the dictionary's locale, the document's lang.

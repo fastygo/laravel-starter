@@ -7,10 +7,14 @@ import (
 	"embed"
 	"encoding/hex"
 	"io/fs"
+	"strings"
 )
 
 //go:embed views
 var views embed.FS
+
+//go:embed assets
+var assets embed.FS
 
 //go:embed public
 var public embed.FS
@@ -23,32 +27,45 @@ var Lang embed.FS
 // Views are the html/template views (resources/views).
 var Views, _ = fs.Sub(views, "views")
 
-// Public are the static assets, served at /vendor/site/ (resources/public).
+// Assets is the built UI8Kit stylesheet, served at /vendor/ui8kit/ (resources/assets).
+var Assets, _ = fs.Sub(assets, "assets")
+
+// Public are the scripts (ui.js, theme.js), served at /vendor/ui/ (resources/public).
 var Public, _ = fs.Sub(public, "public")
 
+// versions holds a content hash per "namespace/file" for cache busting.
 var versions = map[string]string{}
 
 func init() {
-	_ = fs.WalkDir(Public, ".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() {
-			return err
-		}
-		b, err := fs.ReadFile(Public, path)
-		if err != nil {
-			return err
-		}
-		sum := sha256.Sum256(b)
-		versions[path] = hex.EncodeToString(sum[:])[:12]
-		return nil
-	})
+	for namespace, files := range map[string]fs.FS{"ui8kit": Assets, "ui": Public} {
+		_ = fs.WalkDir(files, ".", func(path string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			b, err := fs.ReadFile(files, path)
+			if err != nil {
+				return err
+			}
+			sum := sha256.Sum256(b)
+			versions[namespace+"/"+path] = hex.EncodeToString(sum[:])[:16]
+			return nil
+		})
+	}
 }
 
-// Asset returns the root-relative URL of a public asset with a content hash for caching:
-// /vendor/site/site.css?v=0123abcd4567.
-func Asset(name string) string {
-	url := "/vendor/site/" + name
-	if v, ok := versions[name]; ok {
-		url += "?v=" + v
+// AssetPath returns the root-relative URL of an embedded asset with a content hash for caching,
+// such as /vendor/ui8kit/ui8kit.css?id=0123abcd4567ef89. When the site is served under a path
+// prefix, prefix (ASSET_URL, for example /p/abc) is prepended without a trailing slash:
+// /p/abc/vendor/ui8kit/ui8kit.css?id=…. The application still serves the un-prefixed path; the
+// proxy strips the prefix. Never an absolute URL with the request host, which breaks behind a
+// preview proxy.
+func AssetPath(prefix, namespace, file string) string {
+	url := "/vendor/" + namespace + "/" + file
+	if v, ok := versions[namespace+"/"+file]; ok {
+		url += "?id=" + v
 	}
-	return url
+	return strings.TrimRight(strings.TrimSpace(prefix), "/") + url
 }
+
+// UIAsset is AssetPath(prefix, "ui", file): the UI scripts.
+func UIAsset(prefix, file string) string { return AssetPath(prefix, "ui", file) }

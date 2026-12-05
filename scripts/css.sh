@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the kit stylesheet: resources/css/site.css -> resources/public/site.css with the
+# Build the kit stylesheet: resources/css/index.css -> resources/assets/ui8kit.css with the
 # standalone Tailwind v4 CLI (no Node). The output is committed and embedded in the binary, so
 # `go build` never needs Tailwind; rerun this after changing classes in any view or the kit.
 #
@@ -50,17 +50,17 @@ else
     exit 1
   fi
 fi
-OUT=resources/public/site.css
+OUT=resources/assets/ui8kit.css
 if [[ "${1:-}" == "--check" ]]; then
   tmp="$(mktemp)"
   trap 'rm -f "$tmp"' EXIT
-  "$BIN" -i resources/css/site.css -o "$tmp" --minify 2>/dev/null
+  "$BIN" -i resources/css/index.css -o "$tmp" --minify 2>/dev/null
   if ! cmp -s "$tmp" "$OUT"; then
     echo "$OUT is stale: run scripts/css.sh and commit the result" >&2
     exit 1
   fi
   echo "css: $OUT is up to date (tailwindcss $VERSION)"
 else
-  "$BIN" -i resources/css/site.css -o "$OUT" --minify
+  "$BIN" -i resources/css/index.css -o "$OUT" --minify
   echo "css: $OUT $(wc -c < "$OUT") bytes"
 fi

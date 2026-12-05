@@ -17,7 +17,7 @@ kit. The kit lives in `internal/ui8kit/` (installed with `npx ui8kit@3.7.1 add`,
   `ui8kit_cn`. Utilities outside the ui8kit preset need a reason and an entry below.
 - Never pass user input as `template.HTML`, `template.URL` or `template.JS`. The only HTML the
   app emits from data is Markdown rendered and sanitised on the server (`internal/admin/markdown.go`).
-- Tailwind v4 builds `resources/public/site.css` from `resources/css/` (`make css`, standalone
+- Tailwind v4 builds `resources/assets/ui8kit.css` from `resources/css/index.css` (`make css`, standalone
   `tailwindcss` v4.3.5 in CI; `scripts/css.sh --check` fails when the committed CSS is stale).
 - Dark mode follows the system until toggled; `theme.js` stores the choice and the toggle sets
   `aria-pressed`.

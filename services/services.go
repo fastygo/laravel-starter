@@ -30,6 +30,9 @@ type Services struct {
 	DataDir string
 	// TrustedProxies are the reverse proxies whose X-Forwarded-* headers are trusted.
 	TrustedProxies []string
+	// AssetURL is ASSET_URL: an optional path prefix for CSS/JS URLs when a proxy serves the app
+	// under a path (for example /p/abc), without a trailing slash. Empty at the domain root.
+	AssetURL string
 }
 
 // New reads the settings.
@@ -52,6 +55,7 @@ func Read(env *config.Env) *Services {
 	return &Services{
 		Preset:         strings.ToLower(strings.TrimSpace(env.String("APP_PRESET", "corporate"))),
 		SiteName:       strings.TrimSpace(env.String("SITE_NAME", "")),
+		AssetURL:       strings.TrimRight(strings.TrimSpace(env.String("ASSET_URL", "")), "/"),
 		AdminEmail:     strings.ToLower(strings.TrimSpace(env.String("ADMIN_EMAIL", "admin@example.com"))),
 		AdminPassword:  env.String("ADMIN_PASSWORD", "password"),
 		AdminAuth:      strings.ToLower(env.String("ADMIN_AUTH", "local")),
