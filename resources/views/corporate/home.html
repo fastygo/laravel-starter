@@ -8,5 +8,5 @@
 {{ui8kit_block "cta-simple" .D.CTA}}
 {{end}}
 
-{{define "corporate.home.pages"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-wrap items-center gap-4 text-sm" "Attrs" (ui8kit_dict "aria-label" (t "corporate.pages")) "Children" (render "corporate.home.pages.links" .))}}{{end}}
+{{define "corporate.home.pages"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" (ui8kit_cn (rc "group" "gap" "4" "align" "center") "flex-wrap text-sm") "Attrs" (ui8kit_dict "aria-label" (t "corporate.pages")) "Children" (render "corporate.home.pages.links" .))}}{{end}}
 {{define "corporate.home.pages.links"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "text-muted-foreground" "Children" (t "corporate.more_pages"))}}{{range .D.Pages}}{{ui8kit_render "link" (ui8kit_dict "Href" (printf "/p/%s" (str .slug)) "Class" (rc "link" "size" "sm") "Children" (str .title))}}{{end}}{{end}}

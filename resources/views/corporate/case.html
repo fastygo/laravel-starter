@@ -1,5 +1,5 @@
 {{template "layout" .}}
 {{define "content"}}{{template "layout.section" (render "corporate.case.body" .)}}{{end}}
 
-{{define "corporate.case.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-8" "Children" (render "corporate.case.stack" .))}}{{end}}
+{{define "corporate.case.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" (rc "stack" "gap" "8" "align" "stretch") "Children" (render "corporate.case.stack" .))}}{{end}}
 {{define "corporate.case.stack"}}{{$r := .D.Record}}{{template "layout.head" (dict "Title" (str $r.title) "Lead" (str $r.summary) "Back" "/cases" "BackLabel" (t "corporate.all_cases"))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-sm text-muted-foreground" "Children" (printf "%s · %s" (str $r.client) (day $r.completed_on)))}}{{with str $r.cover_image}}{{ui8kit_render "image" (ui8kit_dict "Src" . "Alt" (str $r.title) "Class" (ui8kit_cn (rc "image" "aspect" "video") "w-full rounded-lg"))}}{{end}}{{template "layout.prose" $r.body_md}}{{end}}

@@ -1,10 +1,10 @@
 {{template "layout" .}}
 {{define "content"}}{{template "layout.section" (render "blog.categories.body" .)}}{{end}}
 
-{{define "blog.categories.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-8" "Children" (render "blog.categories.stack" .))}}{{end}}
+{{define "blog.categories.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" (rc "stack" "gap" "8" "align" "stretch") "Children" (render "blog.categories.stack" .))}}{{end}}
 {{define "blog.categories.stack"}}{{template "layout.head" (dict "Title" (t "common.categories") "Lead" (t "blog.categories_lead"))}}
 {{ui8kit_render "box" (ui8kit_dict "Tag" "ul" "Class" "grid list-none grid-cols-1 gap-4 md:grid-cols-3" "Children" (render "blog.categories.list" .))}}
-{{if .D.Tags}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-2xl font-semibold" "Children" (t "blog.tags"))}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-wrap gap-2" "Children" (render "blog.categories.tags" .))}}{{end}}{{end}}
+{{if .D.Tags}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" (rc "title" "size" "2xl" "weight" "semibold") "Children" (t "blog.tags"))}}{{ui8kit_render "box" (ui8kit_dict "Class" (ui8kit_cn (rc "group" "gap" "2" "align" "stretch") "flex-wrap") "Children" (render "blog.categories.tags" .))}}{{end}}{{end}}
 {{define "blog.categories.list"}}{{range .D.Categories}}{{ui8kit_render "box" (ui8kit_dict "Tag" "li" "Class" (rc "card" "variant" "compact") "Children" (render "blog.categories.item" .))}}{{end}}{{end}}
 {{define "blog.categories.item"}}{{ui8kit_render "link" (ui8kit_dict "Href" (printf "/categories/%s" (str .slug)) "Class" (rc "link" "variant" "nav" "size" "md") "Children" (str .name))}}{{with str .description}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-sm text-muted-foreground" "Children" .)}}{{end}}{{end}}
 {{define "blog.categories.tags"}}{{range .D.Tags}}{{ui8kit_render "link" (ui8kit_dict "Href" (printf "/tags/%s" (str .slug)) "Class" (badgeClass "outline") "Children" (printf "#%s" (str .name)))}}{{end}}{{end}}

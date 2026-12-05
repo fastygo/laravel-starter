@@ -1,8 +1,8 @@
 {{template "layout" .}}
 {{define "content"}}{{template "layout.section" (render "content.index.body" .)}}{{end}}
 
-{{define "content.index.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-8" "Children" (render "content.index.stack" .))}}{{end}}
+{{define "content.index.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" (rc "stack" "gap" "8" "align" "stretch") "Children" (render "content.index.stack" .))}}{{end}}
 {{define "content.index.stack"}}{{template "layout.head" (dict "Title" .D.Type.Name "Lead" .D.Type.Description)}}
-{{if .D.Records}}{{ui8kit_render "box" (ui8kit_dict "Tag" "ul" "Class" "grid list-none grid-cols-1 gap-4 md:grid-cols-2" "Children" (render "content.index.list" .))}}{{else}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-muted-foreground" "Children" (t "content.nothing_published_yet"))}}{{end}}{{end}}
+{{if .D.Records}}{{ui8kit_render "box" (ui8kit_dict "Tag" "ul" "Class" (ui8kit_cn (rc "grid" "cols" "1-2") "list-none gap-4") "Children" (render "content.index.list" .))}}{{else}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-muted-foreground" "Children" (t "content.nothing_published_yet"))}}{{end}}{{end}}
 {{define "content.index.list"}}{{$slug := .D.Type.Slug}}{{range .D.Records}}{{ui8kit_render "box" (ui8kit_dict "Tag" "li" "Class" (rc "card" "variant" "compact") "Children" (render "content.index.item" (dict "R" . "Slug" $slug)))}}{{end}}{{end}}
 {{define "content.index.item"}}{{$key := or (str .R.slug) (str .R.id)}}{{ui8kit_render "link" (ui8kit_dict "Href" (printf "/c/%s/%s" .Slug $key) "Class" (rc "link" "variant" "nav" "size" "md") "Children" (or (str .R.title) (str .R.name) $key))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-xs text-muted-foreground" "Children" (day .R.created_at))}}{{end}}

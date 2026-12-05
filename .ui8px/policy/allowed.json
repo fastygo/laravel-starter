@@ -1,7 +1,7 @@
 {
   "extends": "ui8kit",
   "utilities": [
-    "app-table",
+    "border-b",
     "overflow-x-auto",
     "font-mono",
     "kanban",

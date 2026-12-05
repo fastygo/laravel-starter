@@ -1,8 +1,8 @@
 {{template "layout" .}}
 {{define "content"}}{{template "layout.section" (render "corporate.contact.body" .)}}{{end}}
 
-{{define "corporate.contact.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex max-w-2xl flex-col gap-8" "Children" (render "corporate.contact.stack" .))}}{{end}}
-{{define "corporate.contact.stack"}}{{template "layout.head" (dict "Title" (t "corporate.contact") "Lead" (t "corporate.contact_lead"))}}{{ui8kit_render "form" (ui8kit_dict "Action" "/contact" "Method" "post" "Class" "flex flex-col gap-6" "Children" (render "corporate.contact.fields" .))}}{{end}}
+{{define "corporate.contact.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" (ui8kit_cn (rc "stack" "gap" "8" "align" "stretch") "mx-auto max-w-2xl") "Children" (render "corporate.contact.stack" .))}}{{end}}
+{{define "corporate.contact.stack"}}{{template "layout.head" (dict "Title" (t "corporate.contact") "Lead" (t "corporate.contact_lead"))}}{{ui8kit_render "form" (ui8kit_dict "Action" "/contact" "Method" "post" "Class" (rc "stack" "gap" "6" "align" "stretch") "Children" (render "corporate.contact.fields" .))}}{{end}}
 {{define "corporate.contact.fields"}}{{csrfField}}
 {{template "form.field" (dict "Name" "name" "Label" (t "common.name") "Required" true "Autocomplete" "name")}}
 {{template "form.field" (dict "Name" "email" "Label" (t "common.email") "Type" "email" "Required" true "Autocomplete" "email")}}

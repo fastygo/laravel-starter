@@ -1,10 +1,10 @@
 {{template "layout" .}}
 {{define "content"}}{{template "layout.section" (render "shop.order.body" .)}}{{end}}
 
-{{define "shop.order.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex max-w-3xl flex-col gap-6" "Children" (render "shop.order.stack" .))}}{{end}}
+{{define "shop.order.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" (ui8kit_cn (rc "stack" "gap" "6" "align" "stretch") "mx-auto max-w-3xl") "Children" (render "shop.order.stack" .))}}{{end}}
 {{define "shop.order.stack"}}{{$o := .D.Order}}{{template "layout.head" (dict "Title" (t "shop.order_title" (str $o.number)) "Lead" (t "shop.order_status" (title (str $o.status)) (day $o.created_at)) "Back" "/" "BackLabel" (t "shop.catalog"))}}
 {{ui8kit_render "box" (ui8kit_dict "Tag" "ul" "Class" (ui8kit_cn (rc "card") "flex list-none flex-col gap-2") "Children" (render "shop.order.items" .))}}
 {{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-xl font-bold" "Children" (t "shop.total_of" (money $o.total_cents (str $o.currency))))}}
 {{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-muted-foreground" "Children" (t "shop.order_contact" (str $o.email)))}}{{end}}
-{{define "shop.order.items"}}{{$cur := str .D.Order.currency}}{{range .D.Items}}{{ui8kit_render "box" (ui8kit_dict "Tag" "li" "Class" "flex justify-between gap-4" "Children" (render "shop.order.item" (dict "I" . "Cur" $cur)))}}{{end}}{{end}}
+{{define "shop.order.items"}}{{$cur := str .D.Order.currency}}{{range .D.Items}}{{ui8kit_render "box" (ui8kit_dict "Tag" "li" "Class" (rc "group" "gap" "4" "align" "stretch" "justify" "between") "Children" (render "shop.order.item" (dict "I" . "Cur" $cur)))}}{{end}}{{end}}
 {{define "shop.order.item"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (printf "%s × %d" (str .I.name) (int .I.quantity)))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (money (mul .I.unit_price_cents .I.quantity) .Cur))}}{{end}}

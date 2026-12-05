@@ -88,7 +88,7 @@ Under the owner permission above (top application level only):
 
 | Class | Where | Why |
 |---|---|---|
-| `app-table` | admin tables, dashboard | one class in `resources/css/` styles cells, borders and hover of box-drawn tables instead of repeating utilities on every `th`/`td` |
+| `border-b` | admin table rows | row dividers; the kit's `table`, `table-cell` and `table-head-cell` recipes have no row border |
 | `overflow-x-auto` | table wrappers | wide admin tables scroll on phones |
 | `font-mono` | slugs, codes, Markdown editor | monospace for code-like values |
 | `kanban`, `kanban__col`, `kanban__head`, `kanban__list`, `kanban__card`, `kanban__move` | CRM pipeline, kanban board | hooks for the drag-and-drop board in `ui.js` and its layout CSS |
