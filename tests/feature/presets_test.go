@@ -6,14 +6,9 @@ import (
 	"app/tests"
 )
 
-// pages lists the public pages every preset must serve, with a text each must show.
-var pages = map[string][][2]string{
-	"corporate": {{"/", "Services"}, {"/services", "Web design"}, {"/services/web-design", "Web design"}, {"/cases", "Globex"}, {"/team", "Alex Morgan"}, {"/contact", "Contact"}, {"/p/about", "About"}},
-	"blog":      {{"/", "SQLite"}, {"/posts/sqlite-is-enough", "Comments"}, {"/categories", "Categories"}, {"/tags/go", "Tag: Go"}},
-	"shop":      {{"/", "Gopher T-shirt"}, {"/products/gopher-tshirt", "Add to cart"}, {"/cart", "Your cart is empty."}},
-	"crm":       {{"/", "Open pipeline"}},
-	"kanban":    {{"/", "Open boards"}},
-}
+// pages lists the public pages every compiled preset must serve, with a text each must show.
+// Each preset's test file (corporate_test.go, ...) adds its own entry.
+var pages = map[string][][2]string{}
 
 func TestPresetPages(t *testing.T) {
 	for preset, list := range pages {
@@ -32,23 +27,16 @@ func TestPresetPages(t *testing.T) {
 }
 
 func TestThemeToggleAndSecurityHeaders(t *testing.T) {
-	client := tests.New(t, "corporate")
+	client := tests.New(t, "")
 	client.Get("/").AssertOK().
 		AssertSee(`aria-pressed="false"`).
 		AssertHeader("X-Content-Type-Options", "nosniff")
 }
 
-func TestUnpublishedContentIsHidden(t *testing.T) {
-	client := tests.New(t, "shop")
-	client.Seed("database")
-	client.Get("/products/nope").AssertNotFound()
-	client.Get("/orders/FG-UNKNOWN").AssertNotFound()
-}
-
 // Error statuses render the starter's own pages (kit primitives, tokens, the ui dictionary),
 // not the framework's built-in page.
 func TestBrandedErrorPages(t *testing.T) {
-	client := tests.New(t, "corporate")
+	client := tests.New(t, "")
 	client.Get("/no-such-page").AssertNotFound().
 		AssertSee(`id="error-title"`).
 		AssertSee("Back to the home page").

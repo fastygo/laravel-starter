@@ -1,3 +1,5 @@
+//go:build shop || !(crm || kanban || blog || corporate || shop)
+
 package shop
 
 import (

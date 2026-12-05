@@ -61,6 +61,9 @@ func register(app *laravel.Registrar) error {
 	if err != nil {
 		return err
 	}
+	if _, err := presets.Get(preset); err != nil {
+		return err
+	}
 	name := s.SiteName
 	if name == "" {
 		name = preset.DefaultName()

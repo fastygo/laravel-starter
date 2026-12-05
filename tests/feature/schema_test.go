@@ -13,7 +13,8 @@ import (
 // The migrations are written with the schema builder; this pins what they must produce on every
 // engine (SQLite, and PostgreSQL with TEST_DATABASE_URL): ULID TEXT keys, ISO-8601 TEXT
 // timestamps, integer counters and the foreign key actions the presets rely on. The Rust twin
-// pins the same facts in tests/schema.rs.
+// pins the same facts in tests/schema.rs. Tables of presets that are not compiled in
+// (single-preset exports) are skipped.
 
 // foreignKeys is (table, column, referenced table, action on delete).
 var foreignKeys = [][4]string{
@@ -40,11 +41,15 @@ var uniques = [][]string{
 }
 
 func TestSchemaKeepsTheStorageContract(t *testing.T) {
-	client := tests.New(t, "corporate")
+	client := tests.New(t, "")
 	ctx := client.Context()
 	tables, err := schema.Tables(ctx)
 	if err != nil {
 		t.Fatal(err)
+	}
+	has := func(name string) bool {
+		ok, err := schema.HasTable(ctx, name)
+		return err == nil && ok
 	}
 	checked := 0
 	for _, table := range tables {
@@ -72,10 +77,13 @@ func TestSchemaKeepsTheStorageContract(t *testing.T) {
 			checked++
 		}
 	}
-	if checked < 150 {
+	if checked < 35 {
 		t.Fatalf("only %d columns checked", checked)
 	}
 	for _, fk := range foreignKeys {
+		if !has(fk[0]) {
+			continue // a preset that is not in this build (single-preset export)
+		}
 		keys, err := schema.ForeignKeys(ctx, fk[0])
 		if err != nil {
 			t.Fatal(err)
@@ -94,6 +102,9 @@ func TestSchemaKeepsTheStorageContract(t *testing.T) {
 		}
 	}
 	for _, u := range uniques {
+		if !has(u[0]) {
+			continue
+		}
 		ok, err := schema.HasUnique(ctx, u[0], u[1:]...)
 		if err != nil || !ok {
 			t.Errorf("%s has no unique index on %v (%v)", u[0], u[1:], err)

@@ -1,3 +1,5 @@
+//go:build crm || !(crm || kanban || blog || corporate || shop)
+
 // Package crm is the CRM preset: companies, contacts and a deals pipeline (drag deals between stages).
 package crm
 
@@ -15,6 +17,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/internal/admin"
+	"app/internal/presets/board"
 	"app/internal/site"
 )
 
@@ -173,8 +176,8 @@ func Routes(route *routing.Router) {
 }
 
 func home(r *web.Request) *web.Response {
-	return site.View(r, "app.landing", "/", "", site.Landing{
-		Features: []site.Feature{
+	return site.View(r, "app.landing", "/", "", board.Landing{
+		Features: []board.Feature{
 			{Icon: "building", Title: text.T("crm.feature_accounts"), Text: text.T("crm.feature_accounts_text")},
 			{Icon: "dollar", Title: text.T("crm.pipeline"), Text: text.T("crm.feature_pipeline_text")},
 			{Icon: "database", Title: text.T("crm.feature_data"), Text: text.T("crm.feature_data_text")},
@@ -196,14 +199,14 @@ func pipeline(r *web.Request) *web.Response {
 	for _, c := range companies {
 		names[site.Text(c, "id")] = site.Text(c, "name")
 	}
-	var cols []site.BoardColumn
+	var cols []board.BoardColumn
 	for _, stage := range Stages {
-		col := site.BoardColumn{ID: stage.Value, Name: stage.Label}
+		col := board.BoardColumn{ID: stage.Value, Name: stage.Label}
 		for _, d := range deals {
 			if site.Text(d, "stage") != stage.Value {
 				continue
 			}
-			col.Cards = append(col.Cards, site.Card{
+			col.Cards = append(col.Cards, board.Card{
 				ID: site.Text(d, "id"), Title: site.Text(d, "title"), Meta: names[site.Text(d, "company_id")],
 				Badge: admin.Currency(site.Int(d, "amount_cents"), site.Text(d, "currency")), Tone: "outline",
 				URL: "/admin/r/deals/" + site.Text(d, "id") + "/edit",
@@ -211,14 +214,14 @@ func pipeline(r *web.Request) *web.Response {
 		}
 		cols = append(cols, col)
 	}
-	return site.View(r, "app.board", "/app", text.T("crm.pipeline"), site.BoardPage{
-		Board:   site.BoardHead{Name: text.T("crm.pipeline"), Description: text.T("crm.pipeline_lead")},
+	return site.View(r, "app.board", "/app", text.T("crm.pipeline"), board.BoardPage{
+		Board:   board.BoardHead{Name: text.T("crm.pipeline"), Description: text.T("crm.pipeline_lead")},
 		Columns: cols, MoveURL: "/app/deals/move",
 	})
 }
 
 func moveDeal(r *web.Request) *web.Response {
-	in, err := r.Validate[site.MoveInput]()
+	in, err := r.Validate[board.MoveInput]()
 	if err != nil {
 		return web.Fail(err)
 	}

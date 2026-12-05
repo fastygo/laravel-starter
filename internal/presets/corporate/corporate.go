@@ -1,3 +1,5 @@
+//go:build corporate || !(crm || kanban || blog || corporate || shop)
+
 // Package corporate is the corporate preset: pages, services, team, cases and contact-form leads.
 package corporate
 

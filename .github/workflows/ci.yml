@@ -67,6 +67,31 @@ jobs:
       - run: CGO_ENABLED=0 go build -o site .
       - run: BIN=./site scripts/smoke.sh ${{ matrix.preset }}
 
+  presets:
+    name: preset ${{ matrix.preset }} alone
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [crm, kanban, blog, corporate, shop]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: go install honnef.co/go/tools/cmd/staticcheck@latest
+      - name: Export the preset as BuildY would
+        run: scripts/export-preset.sh ${{ matrix.preset }} "$RUNNER_TEMP/site"
+      - name: Build and test the export
+        working-directory: ${{ runner.temp }}/site
+        run: |
+          go vet ./...
+          staticcheck $(go list ./... | grep -v /internal/ui8kit)
+          go test -count=1 ./...
+          go build -o site .
+          BIN=./site scripts/smoke.sh ${{ matrix.preset }}
+
   postgres:
     name: PostgreSQL (tests, smoke, schema parity)
     runs-on: ubuntu-latest

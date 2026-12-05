@@ -1,4 +1,8 @@
-package site
+//go:build crm || kanban || !(crm || kanban || blog || corporate || shop)
+
+// Package board is the shared drag-and-drop board page (kanban boards and the CRM pipeline) and the
+// app landing page of both. A single-preset export keeps it only for crm and kanban.
+package board
 
 import (
 	"go.laravel.com/validation"

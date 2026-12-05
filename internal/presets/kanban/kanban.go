@@ -1,3 +1,5 @@
+//go:build kanban || !(crm || kanban || blog || corporate || shop)
+
 // Package kanban is the kanban preset: boards, columns and drag-and-drop tasks.
 package kanban
 
@@ -15,6 +17,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/internal/admin"
+	"app/internal/presets/board"
 	"app/internal/site"
 )
 
@@ -115,14 +118,14 @@ func Routes(route *routing.Router) {
 	route.Get("/", home).Name("home")
 	app := route.Prefix("/app").Name("app.").Middleware(admin.Signed()...)
 	app.Get("/", boards).Name("boards")
-	app.Get("/boards/{slug}", board).Name("boards.show")
+	app.Get("/boards/{slug}", showBoard).Name("boards.show")
 	app.Post("/boards/{slug}/tasks", quickAdd).Name("tasks.store")
 	app.Post("/tasks/move", moveTask).Name("tasks.move")
 }
 
 func home(r *web.Request) *web.Response {
-	return site.View(r, "app.landing", "/", "", site.Landing{
-		Features: []site.Feature{
+	return site.View(r, "app.landing", "/", "", board.Landing{
+		Features: []board.Feature{
 			{Icon: "kanban", Title: text.T("app.boards"), Text: text.T("kanban.feature_boards_text")},
 			{Icon: "check", Title: text.T("kanban.feature_drag"), Text: text.T("kanban.feature_drag_text")},
 			{Icon: "shield", Title: text.T("kanban.feature_private"), Text: text.T("kanban.feature_private_text")},
@@ -160,7 +163,7 @@ func findBoard(r *web.Request) (site.Record, *web.Response) {
 	return b, nil
 }
 
-func board(r *web.Request) *web.Response {
+func showBoard(r *web.Request) *web.Response {
 	b, fail := findBoard(r)
 	if fail != nil {
 		return fail
@@ -174,9 +177,9 @@ func board(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	var cols []site.BoardColumn
+	var cols []board.BoardColumn
 	for _, c := range columns {
-		col := site.BoardColumn{ID: site.Text(c, "id"), Name: site.Text(c, "name")}
+		col := board.BoardColumn{ID: site.Text(c, "id"), Name: site.Text(c, "name")}
 		for _, t := range tasks {
 			if site.Text(t, "column_id") != col.ID {
 				continue
@@ -195,7 +198,7 @@ func board(r *web.Request) *web.Response {
 			case "high":
 				tone = "warning"
 			}
-			col.Cards = append(col.Cards, site.Card{
+			col.Cards = append(col.Cards, board.Card{
 				ID: site.Text(t, "id"), Title: site.Text(t, "title"), Meta: strings.Join(meta, " · "),
 				Badge: p, Tone: tone, URL: "/admin/r/tasks/" + site.Text(t, "id") + "/edit",
 			})
@@ -203,8 +206,8 @@ func board(r *web.Request) *web.Response {
 		cols = append(cols, col)
 	}
 	slug := site.Text(b, "slug")
-	return site.View(r, "app.board", "/app", site.Text(b, "name"), site.BoardPage{
-		Board:   site.BoardHead{Name: site.Text(b, "name"), Description: site.Text(b, "description")},
+	return site.View(r, "app.board", "/app", site.Text(b, "name"), board.BoardPage{
+		Board:   board.BoardHead{Name: site.Text(b, "name"), Description: site.Text(b, "description")},
 		Columns: cols, MoveURL: "/app/tasks/move", AddURL: "/app/boards/" + slug + "/tasks",
 	})
 }
@@ -238,7 +241,7 @@ func quickAdd(r *web.Request) *web.Response {
 }
 
 func moveTask(r *web.Request) *web.Response {
-	in, err := r.Validate[site.MoveInput]()
+	in, err := r.Validate[board.MoveInput]()
 	if err != nil {
 		return web.Fail(err)
 	}

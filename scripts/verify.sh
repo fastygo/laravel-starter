@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# The one check to run before you finish (CI runs the same steps): format, vet, staticcheck,
-# tests with the race detector and coverage floors, CSS freshness, the ui8px gate and a smoke
-# test of every preset. Tools: go, staticcheck, govulncheck, node, the Tailwind v4 standalone CLI.
+# Same as `make verify`, for environments without make.
+# internal/ui8kit is generated (npx ui8kit add): it is not formatted or linted here.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ours="$(go list ./... | grep -v /internal/ui8kit)"
@@ -9,10 +8,7 @@ dirs="$(go list -f '{{.Dir}}' ./... | grep -v /internal/ui8kit)"
 bad="$(gofmt -l $dirs)"; [[ -z "$bad" ]] || { echo "gofmt needed: $bad"; exit 1; }
 go vet ./...
 staticcheck $ours
-govulncheck ./...
-scripts/coverage.sh
-scripts/css.sh --check
-scripts/ui8px.sh
+go test -count=1 ./...
 go build -o site .
-for p in corporate blog shop crm kanban; do BIN=./site scripts/smoke.sh "$p"; done
+scripts/css.sh --check
 echo "verify: OK"

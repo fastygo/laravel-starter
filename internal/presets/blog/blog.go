@@ -1,3 +1,5 @@
+//go:build blog || !(crm || kanban || blog || corporate || shop)
+
 // Package blog is the blog preset: posts, categories, tags and moderated comments.
 package blog
 

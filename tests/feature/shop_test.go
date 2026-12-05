@@ -1,3 +1,5 @@
+//go:build shop || !(crm || kanban || blog || corporate || shop)
+
 package feature_test
 
 import (
@@ -12,6 +14,10 @@ import (
 	"app/internal/site"
 	"app/tests"
 )
+
+func init() {
+	pages["shop"] = [][2]string{{"/", "Gopher T-shirt"}, {"/products/gopher-tshirt", "Add to cart"}, {"/cart", "Your cart is empty."}}
+}
 
 func productID(t *testing.T, c *laraveltest.Client, slug string) string {
 	t.Helper()
@@ -70,49 +76,9 @@ func TestShopRefusesOverselling(t *testing.T) {
 	client.AssertDatabaseHas("products", map[string]any{"id": id, "stock": 1})
 }
 
-func boardIDs(t *testing.T, body string) (task, column string) {
-	t.Helper()
-	at := func(attr string, n int) string {
-		parts := strings.Split(body, attr+`="`)
-		if len(parts) <= n {
-			t.Fatalf("no %s #%d", attr, n)
-		}
-		return parts[n][:strings.Index(parts[n], `"`)]
-	}
-	return at("data-id", 1), at("data-column", 2)
-}
-
-func TestKanbanBoard(t *testing.T) {
-	client := tests.New(t, "kanban")
+func TestUnpublishedContentIsHidden(t *testing.T) {
+	client := tests.New(t, "shop")
 	client.Seed("database")
-	client.Get("/app").AssertRedirect("/admin/login")
-	login(client, "admin@example.com", "password")
-	client.Get("/app").AssertOK().AssertSee("Product launch")
-	body := client.Get("/app/boards/product-launch").AssertOK().AssertSee("data-kanban").Body
-	task, column := boardIDs(t, body)
-	client.PostJSON("/app/tasks/move", map[string]any{"task": task, "column": column, "position": 0}).AssertOK()
-	client.AssertDatabaseHas("tasks", map[string]any{"id": task, "column_id": column, "position": 0})
-	client.PostJSON("/app/tasks/move", map[string]any{"task": "", "column": column}).AssertStatus(http.StatusUnprocessableEntity)
-	client.Post("/app/boards/product-launch/tasks", url.Values{"column_id": {column}, "title": {"Write docs"}}).
-		AssertRedirect("/app/boards/product-launch").AssertSee("Write docs")
-}
-
-func TestCRMPipeline(t *testing.T) {
-	client := tests.New(t, "crm")
-	client.Seed("database")
-	client.Get("/app").AssertRedirect("/admin/login")
-	login(client, "admin@example.com", "password")
-	body := client.Get("/app").AssertOK().AssertSee("Deals pipeline").Body
-	deal, stage := boardIDs(t, body)
-	client.PostJSON("/app/deals/move", map[string]any{"task": deal, "column": stage, "position": 0}).AssertOK()
-	client.AssertDatabaseHas("deals", map[string]any{"id": deal, "stage": stage})
-}
-
-func TestBlogComments(t *testing.T) {
-	client := tests.New(t, "blog")
-	client.Seed("database")
-	client.Post("/posts/sqlite-is-enough/comments", url.Values{"author_name": {"Ann"}, "body": {"<b>Nice</b>"}}).
-		AssertRedirectContains("/posts/sqlite-is-enough").AssertDontSee("<b>Nice</b>")
-	client.AssertDatabaseHas("comments", map[string]any{"author_name": "Ann", "status": "pending"})
-	client.Get("/posts/sqlite-is-enough").AssertDontSee("Buy now!!!")
+	client.Get("/products/nope").AssertNotFound()
+	client.Get("/orders/FG-UNKNOWN").AssertNotFound()
 }

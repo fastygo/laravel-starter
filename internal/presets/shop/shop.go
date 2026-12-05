@@ -1,3 +1,5 @@
+//go:build shop || !(crm || kanban || blog || corporate || shop)
+
 // Package shop is the shop preset: a catalog, a session cart and a checkout without payment.
 package shop
 

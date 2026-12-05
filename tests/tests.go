@@ -11,12 +11,14 @@ import (
 	"go.laravel.com/laraveltest"
 
 	"app/bootstrap"
+	"app/internal/presets"
 )
 
-// New returns a test client for preset (corporate when empty).
+// New returns a test client for preset (the first compiled preset when empty, like the Rust
+// twin's app::testing::configure()).
 func New(t testing.TB, preset string, with ...laraveltest.Option) *laraveltest.Client {
 	if preset == "" {
-		preset = "corporate"
+		preset = string(presets.First())
 	}
 	with = append([]laraveltest.Option{
 		laraveltest.Env(map[string]string{

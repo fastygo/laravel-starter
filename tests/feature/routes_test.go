@@ -9,6 +9,8 @@ import (
 	laravel "go.laravel.com"
 
 	"app/bootstrap"
+	"app/internal/presets"
+	"app/internal/site"
 	"app/tests"
 )
 
@@ -31,7 +33,11 @@ var param = regexp.MustCompile(`\{[^}]+\}`)
 // TestRouteGuard lists the application's routes and checks that every panel and app route
 // carries the auth middleware and turns a guest away.
 func TestRouteGuard(t *testing.T) {
-	for _, preset := range []string{"corporate", "blog", "shop", "crm", "kanban"} {
+	for _, p := range site.All {
+		if !presets.Compiled(p) {
+			continue // not in this build (go test -tags shop, or a single-preset export)
+		}
+		preset := string(p)
 		t.Run(preset, func(t *testing.T) {
 			t.Setenv("APP_ENV", "testing")
 			t.Setenv("APP_KEY", "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
