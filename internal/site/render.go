@@ -145,7 +145,9 @@ func Funcs(ctx context.Context) template.FuncMap {
 		"t": text.T,
 		// locale is the dictionary's locale, the document's lang.
 		"locale": func() string { return text.Locale },
-		"icon":   Icon,
+		// hasText reports whether the dictionary has a key (optional messages, such as error hints).
+		"hasText": text.Has,
+		"icon":    Icon,
 		"rc": func(id string, kv ...string) string {
 			values := map[string]string{}
 			for i := 0; i+1 < len(kv); i += 2 {

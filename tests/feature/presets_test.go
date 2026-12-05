@@ -44,3 +44,14 @@ func TestUnpublishedContentIsHidden(t *testing.T) {
 	client.Get("/products/nope").AssertNotFound()
 	client.Get("/orders/FG-UNKNOWN").AssertNotFound()
 }
+
+// Error statuses render the starter's own pages (kit primitives, tokens, the ui dictionary),
+// not the framework's built-in page.
+func TestBrandedErrorPages(t *testing.T) {
+	client := tests.New(t, "corporate")
+	client.Get("/no-such-page").AssertNotFound().
+		AssertSee(`id="error-title"`).
+		AssertSee("Back to the home page").
+		AssertSee("does not exist or was moved").
+		AssertDontSee("laravel-error")
+}
