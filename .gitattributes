@@ -1,6 +1,12 @@
 * text=auto eol=lf
-
-*.css diff=css
-*.go diff=golang
-*.html diff=html
-*.md diff=markdown
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
+*.sqlite binary
+tests/snapshots/*.html text eol=lf
+go.sum linguist-generated=true
+internal/ui8kit/** linguist-generated=true
