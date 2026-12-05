@@ -1,0 +1,18 @@
+# Dependabot for Go modules and GitHub Actions. The repository works on main only, without
+# pull requests, so version-update PRs are switched off (open-pull-requests-limit: 0); the
+# config still lets Dependabot track dependencies. govulncheck in CI reports advisories.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+    ignore:
+      # Laravel Go is raw and moves fast: upgrade it by hand (docs/laravel-go-gaps.md).
+      - dependency-name: go.laravel.com
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0

@@ -14,10 +14,11 @@
 /app.exe
 /dist/
 /coverage.out
-/storage/data/
+/storage/app/media/
 /storage/framework/air
 *.sqlite
 *.sqlite-*
 initial-admin-password
 app.key
 Thumbs.db
+/.tools/

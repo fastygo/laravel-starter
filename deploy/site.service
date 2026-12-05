@@ -1,0 +1,44 @@
+# /etc/systemd/system/site.service
+[Unit]
+Description=FastyGo site (Laravel Go, SQLite)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=site
+Group=site
+EnvironmentFile=/etc/site/site.env
+WorkingDirectory=/var/lib/site
+# Release step, separate from serving (12-factor "admin processes"): migrations and the
+# idempotent seed run as their own commands; a failure stops the start and shows in the
+# journal as that step. `serve` itself then never touches the schema.
+Environment=AUTO_MIGRATE=false
+ExecStartPre=/usr/local/bin/site migrate --force
+ExecStartPre=/usr/local/bin/site db:seed --force
+ExecStart=/usr/local/bin/site serve
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+LimitNOFILE=4096
+
+# hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+AmbientCapabilities=
+ReadWritePaths=/var/lib/site
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

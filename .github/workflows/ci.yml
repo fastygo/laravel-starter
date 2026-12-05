@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TAILWIND_VERSION: v4.3.5
+  UI8KIT_VERSION: 3.7.1
+
+jobs:
+  verify:
+    name: gofmt, vet, staticcheck, govulncheck, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - name: gofmt (internal/ui8kit is the installed kit and never edited)
+        run: |
+          bad="$(gofmt -l $(go list -f '{{.Dir}}' ./... | grep -v /internal/ui8kit))"
+          [ -z "$bad" ] || { echo "::error::gofmt needed: $bad"; exit 1; }
+      - run: go vet ./...
+      - name: staticcheck
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@latest
+          staticcheck $(go list ./... | grep -v /internal/ui8kit)
+      - name: govulncheck
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+      - run: go mod tidy -diff
+      - run: CGO_ENABLED=0 go build -trimpath -o site .
+      - run: ./site --version
+
+  test:
+    name: race tests + coverage floors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: scripts/coverage.sh
+
+  smoke:
+    name: smoke ${{ matrix.preset }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [corporate, blog, shop, crm, kanban]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: CGO_ENABLED=0 go build -o site .
+      - run: BIN=./site scripts/smoke.sh ${{ matrix.preset }}
+
+  ui8kit:
+    name: UI8Kit (kit check, CSS fresh, ui8px gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # The installed kit matches its lock (hashes of internal/ui8kit/**): nobody edited it by hand.
+      - run: npx -y ui8kit@${UI8KIT_VERSION} check
+      # The committed stylesheet is what the pinned Tailwind CLI builds from the current views.
+      - name: CSS is fresh
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/tailwindcss" "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-x64"
+          chmod +x "$RUNNER_TEMP/tailwindcss"
+          TAILWIND="$RUNNER_TEMP/tailwindcss" scripts/css.sh --check
+      # ui8px 0.5.0 built from its git tag; max 0 on resources/views.
+      - run: scripts/ui8px.sh
+
+  windows:
+    name: Windows build + smoke
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: go build -o site.exe .
+      - run: go test ./internal/... ./database/...
+      - name: Smoke (corporate)
+        shell: bash
+        env:
+          APP_PRESET: corporate
+          SERVER_PORT: "18700"
+          APP_ENV: local
+        run: |
+          export APP_DATA_DIR="$RUNNER_TEMP/site-data"
+          ./site.exe > "$RUNNER_TEMP/site.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 150); do curl -fsS http://localhost:18700/healthz >/dev/null 2>&1 && break; sleep 0.2; done
+          code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:18700$1"; }
+          fail=0
+          for want in "200 /healthz" "200 /" "200 /services" "200 /ui8kit" "302 /admin" "200 /admin/login" "404 /definitely-missing"; do
+            got="$(code "${want#* }")"
+            if [[ "$got" == "${want%% *}" ]]; then echo "ok   $want"; else echo "FAIL $want -> $got"; fail=1; fi
+          done
+          test -f "$APP_DATA_DIR/database.sqlite" || { echo "FAIL no database file"; fail=1; }
+          kill "$pid" 2>/dev/null || true
+          if [[ "$fail" != 0 ]]; then tail -n 60 "$RUNNER_TEMP/site.log"; exit 1; fi

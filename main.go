@@ -4,6 +4,7 @@
 //	site dev                  serve on 127.0.0.1 with APP_ENV=local and APP_DEBUG=true
 //	site --preset blog        any preset: corporate, blog, shop, crm, kanban
 //	site admin:user EMAIL     create or change a panel account (password from a prompt or stdin)
+//	site --version            print the starter version
 //	site <command>            any Laravel command: migrate, db:seed, key:generate, route:list...
 package main
 
@@ -19,6 +20,7 @@ import (
 
 	"app/bootstrap"
 	"app/internal/boot"
+	"app/internal/version"
 )
 
 func main() {
@@ -26,6 +28,10 @@ func main() {
 }
 
 func run() int {
+	if len(os.Args) == 2 && (os.Args[1] == "--version" || os.Args[1] == "version") {
+		fmt.Println("site", version.Version)
+		return 0
+	}
 	prepared, err := boot.Prepare(os.Args)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
