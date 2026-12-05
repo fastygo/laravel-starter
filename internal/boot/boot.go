@@ -204,7 +204,7 @@ func Prepare(args []string) (Result, error) {
 	}
 	_ = os.Setenv("APP_DATA_DIR", dir)
 	if e.get("DATABASE_URL") == "" {
-		_ = os.Setenv("DATABASE_URL", "sqlite:///"+strings.TrimPrefix(filepath.ToSlash(filepath.Join(dir, "database.sqlite")), "/"))
+		_ = os.Setenv("DATABASE_URL", sqliteURL(filepath.Join(dir, "database.sqlite")))
 	}
 	if err := e.ensureAppKey(dir); err != nil {
 		return Result{}, err
@@ -241,4 +241,12 @@ func Prepare(args []string) (Result, error) {
 		DataDir:     dir,
 		AutoMigrate: serving && auto != "false" && auto != "0",
 	}, nil
+}
+
+// sqliteURL turns an absolute file path into the sqlite: URL the framework's driver opens. The
+// driver strips "//" after the scheme, so a Unix path keeps its leading slash
+// (sqlite:///var/lib/site/database.sqlite) and a Windows path starts with its volume
+// (sqlite://D:/data/database.sqlite); "sqlite:///D:/…" would not open on Windows.
+func sqliteURL(path string) string {
+	return "sqlite://" + filepath.ToSlash(path)
 }

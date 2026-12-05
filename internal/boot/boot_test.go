@@ -82,3 +82,14 @@ func TestDevBindsLocally(t *testing.T) {
 		t.Errorf("dev: host %q env %q", os.Getenv("SERVER_HOST"), os.Getenv("APP_ENV"))
 	}
 }
+
+func TestSQLiteURL(t *testing.T) {
+	for in, want := range map[string]string{
+		"/var/lib/site/database.sqlite": "sqlite:///var/lib/site/database.sqlite",
+		"D:/a/_temp/database.sqlite":    "sqlite://D:/a/_temp/database.sqlite",
+	} {
+		if got := sqliteURL(in); got != want {
+			t.Errorf("sqliteURL(%q) = %q, want %q", in, got, want)
+		}
+	}
+}

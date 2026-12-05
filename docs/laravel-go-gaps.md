@@ -14,6 +14,7 @@ list on every framework upgrade.
 | OIDC / OAuth sign-in | no OIDC client package | `ADMIN_AUTH=oidc` answers 501; local accounts only |
 | Help flags | `serve --help` still boots the app | `internal/boot` skips auto-migrate when `-h/--help` is present (other commands still create `app.key` and `media/` in the data dir) |
 | Test client | `laraveltest` sends `Sec-Fetch-Site: same-origin`, which passes CSRF | CSRF tests send `Sec-Fetch-Site: cross-site` to assert 419 |
+| SQLite URL on Windows | the driver strips `//` after `sqlite:`, so `sqlite:///D:/…` becomes `/D:/…` and fails to open | `internal/boot` builds `sqlite://D:/…` on Windows and `sqlite:///var/…` on Unix |
 | Databases | SQLite, PostgreSQL and MySQL drivers exist | only SQLite (pure Go, modernc) is wired and tested; PostgreSQL is deferred |
 | Go toolchain advisories | GO-2026-6859 in `net/http` of Go 1.27.3 | CI uses `check-latest` so govulncheck runs on the newest 1.27.x |
 

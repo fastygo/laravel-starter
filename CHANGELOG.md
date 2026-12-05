@@ -36,4 +36,8 @@ any release may contain breaking changes.
 - Issues, wiki and projects are disabled; only private vulnerability reports are open.
 - `site serve --help` no longer migrates or seeds the data directory.
 
+### Fixed
+- The default SQLite URL opens on Windows (`sqlite://D:/…`).
+- Tailwind no longer scans docs and agent notes, so documentation edits do not change `site.css`.
+
 [Unreleased]: https://github.com/fastygo/laravel-starter/commits/main

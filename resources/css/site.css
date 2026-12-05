@@ -11,3 +11,11 @@
 @source "../views";
 @source "../public/ui.js";
 @source "../../internal";
+
+/* Tailwind also scans the project automatically; keep docs and agent notes out of the CSS so a
+   README edit never changes site.css. */
+@source not "../../docs";
+@source not "../../deploy";
+@source not "../../.cursor";
+@source not "../../.agents";
+@source not "../../**/*.md";
