@@ -1,0 +1,6 @@
+.tools
+.git
+.env
+storage/app/*
+dist
+site

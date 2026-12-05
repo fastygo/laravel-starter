@@ -173,6 +173,22 @@ gateway, and restrict port 8000 to the bridge (Incus network ACL or nftables). S
 before each deploy: `incus snapshot create site pre-$(date +%Y%m%d-%H%M)` (a snapshot is
 not a backup).
 
+## 7. Docker (optional)
+
+`Dockerfile` builds a static binary (`CGO_ENABLED=0`) and runs it as a non-root user with `/data` as the
+data directory:
+
+```sh
+docker build -t fastygo-site .
+# site.env: APP_URL, APP_PRESET, ADMIN_EMAIL, ADMIN_PASSWORD (12+ chars), TRUSTED_PROXIES
+docker run -d -p 127.0.0.1:8000:8000 -v site-data:/data --env-file /etc/site/site.env fastygo-site
+```
+
+The image does not trust any proxy by default (`TRUSTED_PROXIES` stays `127.0.0.1,::1`, which
+never matches the Docker bridge). Set it to your proxy's address as the container sees it,
+such as the bridge gateway `172.17.0.1`; never `*`. Pass secrets with `--env-file`, not `-e`
+on the command line.
+
 ## Checklist
 
 - [ ] `make verify` passes; binary built from a clean, pushed commit
