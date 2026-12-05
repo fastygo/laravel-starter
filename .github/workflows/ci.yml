@@ -10,7 +10,6 @@ permissions:
   contents: read
 
 env:
-  TAILWIND_VERSION: v4.3.5
   UI8KIT_VERSION: 3.7.1
 
 jobs:
@@ -131,11 +130,7 @@ jobs:
       # The installed kit matches its lock (hashes of internal/ui8kit/**): nobody edited it by hand.
       - run: npx -y ui8kit@${UI8KIT_VERSION} check
       # The committed stylesheet is what the pinned Tailwind CLI builds from the current views.
-      - name: CSS is fresh
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/tailwindcss" "https://github.com/tailwindlabs/tailwindcss/releases/download/${TAILWIND_VERSION}/tailwindcss-linux-x64"
-          chmod +x "$RUNNER_TEMP/tailwindcss"
-          TAILWIND="$RUNNER_TEMP/tailwindcss" scripts/css.sh --check
+      - run: scripts/css.sh --check
       # ui8px 0.5.0 built from commit 7e5eb9a (tag v0.5.0, checked); max 0 on resources/views.
       - run: scripts/ui8px.sh
 
