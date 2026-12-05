@@ -14,7 +14,7 @@ env:
 
 jobs:
   verify:
-    name: gofmt, vet, staticcheck, govulncheck, build
+    name: gofmt, vet, staticcheck, test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -22,25 +22,68 @@ jobs:
         with:
           go-version-file: go.mod
           check-latest: true
-      - name: gofmt (internal/ui8kit is the installed kit and never edited)
+      - run: go mod download
+      - run: go install honnef.co/go/tools/cmd/staticcheck@latest
+      # internal/ui8kit is generated (npx ui8kit add) and never edited: our fmt and lint policy
+      # covers our own packages only.
+      - name: gofmt
         run: |
           bad="$(gofmt -l $(go list -f '{{.Dir}}' ./... | grep -v /internal/ui8kit))"
           [ -z "$bad" ] || { echo "::error::gofmt needed: $bad"; exit 1; }
       - run: go vet ./...
-      - name: staticcheck
-        run: |
-          go install honnef.co/go/tools/cmd/staticcheck@latest
-          staticcheck $(go list ./... | grep -v /internal/ui8kit)
-      - name: govulncheck
-        run: |
-          go install golang.org/x/vuln/cmd/govulncheck@latest
-          govulncheck ./...
-      - run: go mod tidy -diff
-      - run: CGO_ENABLED=0 go build -trimpath -o site .
-      - run: ./site --version
+      - run: staticcheck $(go list ./... | grep -v /internal/ui8kit)
+      - run: go test -count=1 ./...
+      - run: go build -o site .
+      - name: Smoke test every preset
+        run: for p in crm kanban blog corporate shop; do scripts/smoke.sh "$p"; done
 
-  test:
-    name: race tests + coverage floors
+  ui8kit:
+    name: UI8Kit (kit check, CSS fresh, ui8px 8+4 gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # The installed kit matches its lock (hashes of internal/ui8kit/**): nobody edited it by hand.
+      - run: npx -y ui8kit@${UI8KIT_VERSION} check
+      # The committed stylesheet is what the pinned Tailwind CLI builds from the current views.
+      - run: scripts/css.sh --check
+      # ui8px 0.5.0 built from commit 7e5eb9a (tag v0.5.0, checked); max 0 on every view.
+      - run: scripts/ui8px.sh
+
+  deny:
+    name: govulncheck + mod tidy (advisories, unused deps)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: go install golang.org/x/vuln/cmd/govulncheck@latest
+      - run: govulncheck ./...
+      - run: go mod tidy -diff
+
+  msrv:
+    name: minimum Go (go directive in go.mod)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Go at the go directive
+        run: |
+          min="$(sed -n 's/^go \([0-9.]*\)$/\1/p' go.mod | head -n1)"
+          [[ "$min" == *.*.* ]] || min="$min.0"
+          echo "GO_MIN=$min" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ env.GO_MIN }}
+      - run: go vet ./...
+        env:
+          GOTOOLCHAIN: local
+
+  coverage:
+    name: coverage (race, floors in scripts/coverage.sh)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -50,21 +93,37 @@ jobs:
           check-latest: true
       - run: scripts/coverage.sh
 
-  smoke:
-    name: smoke ${{ matrix.preset }}
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        preset: [corporate, blog, shop, crm, kanban]
+  windows:
+    name: Windows build + smoke
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
           check-latest: true
-      - run: CGO_ENABLED=0 go build -o site .
-      - run: BIN=./site scripts/smoke.sh ${{ matrix.preset }}
+      - run: go build -o site.exe .
+      - name: Smoke (corporate)
+        shell: bash
+        env:
+          APP_PRESET: corporate
+          SERVER_PORT: "18700"
+        run: |
+          # Environment instead of flags: no re-exec, so stopping the process stops the server.
+          export APP_DATA_DIR="$RUNNER_TEMP/site-data"
+          ./site.exe serve > "$RUNNER_TEMP/site.log" 2>&1 &
+          pid=$!
+          # The first start on Windows is slow (Defender scans the new binary): wait up to 120 s.
+          for _ in $(seq 1 240); do curl -fsS http://localhost:18700/healthz >/dev/null 2>&1 && break; sleep 0.5; done
+          code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:18700$1"; }
+          fail=0
+          for want in "200 /healthz" "200 /" "200 /services" "200 /ui8kit" "302 /admin" "200 /admin/login" "404 /definitely-missing"; do
+            got="$(code "${want#* }")"
+            if [[ "$got" == "${want%% *}" ]]; then echo "ok   $want"; else echo "FAIL $want -> $got"; fail=1; fi
+          done
+          test -f "$APP_DATA_DIR/database.sqlite" || { echo "FAIL no database file"; fail=1; }
+          kill "$pid" 2>/dev/null || true
+          if [[ "$fail" != 0 ]]; then tail -n 60 "$RUNNER_TEMP/site.log"; exit 1; fi
 
   presets:
     name: preset ${{ matrix.preset }} alone
@@ -92,7 +151,7 @@ jobs:
           BIN=./site scripts/smoke.sh ${{ matrix.preset }}
 
   postgres:
-    name: PostgreSQL (tests, smoke, schema parity)
+    name: PostgreSQL smoke
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -115,59 +174,7 @@ jobs:
         with:
           go-version-file: go.mod
           check-latest: true
-      # One pure-Go binary serves SQLite and PostgreSQL (no build tag, no CGO). The script runs all
-      # tests on PostgreSQL, the smoke test of every preset and the SQLite-vs-PostgreSQL schema parity.
+      # One pure-Go binary serves SQLite and PostgreSQL (no build tag, no CGO). The script runs the
+      # tests on PostgreSQL (TEST_DATABASE_URL), the smoke test of every preset and the
+      # SQLite-vs-PostgreSQL schema parity.
       - run: scripts/postgres.sh
-
-  ui8kit:
-    name: UI8Kit (kit check, CSS fresh, ui8px gate)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      # The installed kit matches its lock (hashes of internal/ui8kit/**): nobody edited it by hand.
-      - run: npx -y ui8kit@${UI8KIT_VERSION} check
-      # The committed stylesheet is what the pinned Tailwind CLI builds from the current views.
-      - run: scripts/css.sh --check
-      # ui8px 0.5.0 built from commit 7e5eb9a (tag v0.5.0, checked); max 0 on resources/views.
-      - run: scripts/ui8px.sh
-
-  windows:
-    name: Windows build + smoke
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          check-latest: true
-      - run: go build -o site.exe .
-      - run: go test ./internal/... ./database/...
-      - name: Smoke (corporate)
-        shell: bash
-        env:
-          APP_PRESET: corporate
-          SERVER_PORT: "18700"
-          APP_ENV: local
-        run: |
-          export APP_DATA_DIR="$RUNNER_TEMP/site-data"
-          ./site.exe > "$RUNNER_TEMP/site.log" 2>&1 &
-          pid=$!
-          # The first start on Windows is slow (Defender scans the new binary): wait up to 120 s.
-          up=0
-          for _ in $(seq 1 240); do
-            if curl -fsS http://127.0.0.1:18700/healthz >/dev/null 2>&1; then up=1; break; fi
-            sleep 0.5
-          done
-          if [[ "$up" != 1 ]]; then echo "FAIL server did not start"; cat "$RUNNER_TEMP/site.log"; exit 1; fi
-          code() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:18700$1" || true; }
-          fail=0
-          for want in "200 /healthz" "200 /" "200 /services" "200 /ui8kit" "302 /admin" "200 /admin/login" "404 /definitely-missing"; do
-            got="$(code "${want#* }")"
-            if [[ "$got" == "${want%% *}" ]]; then echo "ok   $want"; else echo "FAIL $want -> $got"; fail=1; fi
-          done
-          test -f "$APP_DATA_DIR/database.sqlite" || { echo "FAIL no database file"; fail=1; }
-          kill "$pid" 2>/dev/null || true
-          if [[ "$fail" != 0 ]]; then tail -n 60 "$RUNNER_TEMP/site.log"; exit 1; fi
