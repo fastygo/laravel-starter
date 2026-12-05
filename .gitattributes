@@ -9,4 +9,3 @@
 *.sqlite binary
 tests/snapshots/*.html text eol=lf
 go.sum linguist-generated=true
-internal/ui8kit/** linguist-generated=true
