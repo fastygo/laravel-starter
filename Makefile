@@ -62,10 +62,10 @@ verify: fmt-check vet test build css-check ## fmt + vet + test + build + CSS fre
 	@echo "verify: OK"
 
 smoke: build ## curl end-to-end check of one preset: make smoke PRESET=shop
-	BIN=./site scripts/smoke.sh $(PRESET) $(SMOKE_PORT)
+	scripts/smoke.sh $(PRESET) $(SMOKE_PORT)
 
 smoke-all: build ## curl end-to-end check of every preset
-	@for p in crm kanban blog corporate shop; do BIN=./site scripts/smoke.sh $$p || exit 1; done
+	@for p in crm kanban blog corporate shop; do scripts/smoke.sh $$p || exit 1; done
 
 export: ## Single-preset copy for BuildY: make export PRESET=blog OUT=/tmp/blog-site
 	scripts/export-preset.sh $(PRESET) $(OUT)

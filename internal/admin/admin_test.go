@@ -35,6 +35,14 @@ func TestMoney(t *testing.T) {
 	if got := Currency(1250, "USD"); got != "$12.50" {
 		t.Errorf("Currency = %q", got)
 	}
+	for cents, want := range map[int64]string{125050: "$1,250.50", -100000000: "-$1,000,000.00", 5: "$0.05"} {
+		if got := Currency(cents, "USD"); got != want {
+			t.Fatalf("Currency(%d) = %q, want %q", cents, got, want)
+		}
+	}
+	if got := Currency(1250, "CHF"); got != "12.50 CHF" {
+		t.Fatalf("Currency CHF = %q", got)
+	}
 	if got := FormatMoney(5); got != "0.05" {
 		t.Errorf("FormatMoney(5) = %q", got)
 	}

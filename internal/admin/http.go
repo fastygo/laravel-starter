@@ -371,17 +371,27 @@ type IndexPage struct {
 	CanDelete  bool
 }
 
-// Currency shows cents in a currency, like "$12.50" or "12.50 EUR".
+// Currency formats minor units with thousands separators, like "$1,250.50" or "12.50 CHF"
+// (the same as ui::money in the Rust starter).
 func Currency(cents int64, currency string) string {
-	switch strings.ToUpper(currency) {
-	case "", "USD":
-		return "$" + FormatMoney(cents)
-	case "EUR":
-		return "€" + FormatMoney(cents)
-	case "GBP":
-		return "£" + FormatMoney(cents)
+	sign := ""
+	abs := uint64(cents)
+	if cents < 0 {
+		sign, abs = "-", uint64(-cents)
 	}
-	return FormatMoney(cents) + " " + strings.ToUpper(currency)
+	units := strconv.FormatUint(abs/100, 10)
+	var grouped strings.Builder
+	for i, ch := range units {
+		if i > 0 && (len(units)-i)%3 == 0 {
+			grouped.WriteByte(',')
+		}
+		grouped.WriteRune(ch)
+	}
+	symbol := map[string]string{"USD": "$", "EUR": "€", "GBP": "£", "RUB": "₽"}[currency]
+	if symbol == "" {
+		return fmt.Sprintf("%s%s.%02d %s", sign, grouped.String(), abs%100, currency)
+	}
+	return fmt.Sprintf("%s%s%s.%02d", sign, symbol, grouped.String(), abs%100)
 }
 
 func (h *Handlers) cells(r *web.Request, res Resource, rows []Record) ([]Row, error) {
