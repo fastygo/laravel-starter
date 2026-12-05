@@ -1,0 +1,25 @@
+{{template "layout" .}}
+{{define "content"}}{{template "layout.section" (render "blog.show.body" .)}}{{end}}
+
+{{define "blog.show.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex max-w-3xl flex-col gap-8" "Children" (render "blog.show.stack" .))}}{{end}}
+{{define "blog.show.stack"}}{{$p := .D.Post}}
+{{template "layout.head" (dict "Title" (str $p.title) "Lead" (str $p.excerpt) "Back" "/" "BackLabel" "All posts")}}
+{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-sm text-muted-foreground" "Children" (printf "%s · %s%s" (day $p.published_at) (or (str $p.author) "Admin") (or (and .D.Category (printf " · %s" (str (index .D.Category "name")))) "")))}}
+{{with str $p.cover_image}}{{ui8kit_render "image" (ui8kit_dict "Src" . "Alt" (str $p.title) "Class" (ui8kit_cn (rc "image" "aspect" "video") "w-full rounded-lg"))}}{{end}}
+{{template "layout.prose" $p.body_md}}
+{{if .D.Tags}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-wrap gap-2" "Children" (render "blog.show.tags" .))}}{{end}}
+{{ui8kit_render "separator" (ui8kit_dict "Class" (rc "separator"))}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "flex flex-col gap-6" "Attrs" (ui8kit_dict "id" "comments" "aria-labelledby" "comments-title") "Children" (render "blog.show.comments" .))}}{{end}}
+
+{{define "blog.show.tags"}}{{range .D.Tags}}{{ui8kit_render "link" (ui8kit_dict "Href" (printf "/tags/%s" (str .slug)) "Class" (badgeClass "outline") "Children" (printf "#%s" (str .name)))}}{{end}}{{end}}
+
+{{define "blog.show.comments"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-2xl font-semibold" "Attrs" (ui8kit_dict "id" "comments-title") "Children" (printf "Comments (%d)" (len .D.Comments)))}}
+{{range .D.Comments}}{{ui8kit_render "box" (ui8kit_dict "Tag" "article" "Class" (rc "card" "variant" "compact") "Children" (render "blog.show.comment" .))}}{{end}}
+{{ui8kit_render "form" (ui8kit_dict "Action" (printf "/posts/%s/comments" (str .D.Post.slug)) "Method" "post" "Class" "flex flex-col gap-4" "Children" (render "blog.show.form" .))}}{{end}}
+{{define "blog.show.comment"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-sm font-semibold" "Children" (printf "%s · %s" (str .author_name) (day .created_at)))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Children" (str .body))}}{{end}}
+{{define "blog.show.form"}}{{csrfField}}
+{{ui8kit_render "text" (ui8kit_dict "Tag" "h3" "Class" "text-lg font-semibold" "Children" "Leave a comment")}}
+{{template "form.field" (dict "Name" "author_name" "Label" "Name" "Required" true "Autocomplete" "name")}}
+{{template "form.field" (dict "Name" "author_email" "Label" "Email" "Type" "email" "Help" "Optional, never shown." "Autocomplete" "email")}}
+{{template "form.field" (dict "Name" "body" "Label" "Comment" "Kind" "textarea" "Required" true)}}
+{{ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (ui8kit_cn (rc "button") "self-start") "Children" "Post comment")}}{{end}}

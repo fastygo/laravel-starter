@@ -1,0 +1,20 @@
+{{- /* Content type editor: admin.TypeFormPage. The <template data-repeat> that ui.js clones for a
+   new field row is raw (no primitive draws <template>). */ -}}
+{{template "admin.layout" .}}
+{{define "content"}}{{ui8kit_render "button" (ui8kit_dict "Href" (printf "%s/types" .Path) "Class" (ui8kit_cn (rc "button" "variant" "ghost") "self-start") "Children" (render "admin.typeform.back" .))}}
+{{ui8kit_render "form" (ui8kit_dict "Method" "post" "Action" .Action "NoValidate" true "Class" "flex flex-col gap-6" "Children" (render "admin.typeform.form" .))}}
+{{if .Editing}}{{ui8kit_render "form" (ui8kit_dict "Method" "post" "Action" .DeleteURL "Attrs" (ui8kit_dict "data-confirm" "Delete this content type and ALL its records?") "Children" (render "admin.typeform.delete" .))}}{{end}}{{end}}
+
+{{define "admin.typeform.back"}}{{icon "chevron-left" 16}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" "All content types")}}{{end}}
+{{define "admin.typeform.form"}}{{csrfField}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" (ui8kit_cn (rc "card") "flex flex-col gap-4") "Attrs" (ui8kit_dict "aria-labelledby" "type-title") "Children" (render "admin.typeform.type" .))}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" (ui8kit_cn (rc "card") "flex flex-col gap-4") "Attrs" (ui8kit_dict "aria-labelledby" "fields-title") "Children" (render "admin.typeform.fields" .))}}
+<template data-repeat="fields">{{template "admin.types.row" (dict "I" "__INDEX__" "Row" (dict "Type" "text") "Types" .FieldTypes)}}</template>{{end}}
+{{define "admin.typeform.type"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-lg font-semibold" "Attrs" (ui8kit_dict "id" "type-title") "Children" "Type")}}{{ui8kit_render "box" (ui8kit_dict "Class" "grid grid-cols-1 gap-6 md:grid-cols-2" "Children" (render "admin.typeform.type.fields" .))}}{{end}}
+{{define "admin.typeform.type.fields"}}{{template "admin.field" (dict "F" (field "name" "Name" (old "name" .Type.Name) true "" "Testimonials"))}}{{template "admin.field" (dict "F" (field "slug" "Slug" (old "slug" .Type.Slug) true "URL: /admin/r/<slug>, public /c/<slug>" "" "slug" "name"))}}{{template "admin.field" (dict "F" (field "icon" "Icon" (old "icon" .Type.Icon) false "" "database"))}}{{template "admin.field" (dict "F" (field "description" "Description" (old "description" .Type.Description) false "" ""))}}{{end}}
+{{define "admin.typeform.fields"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-lg font-semibold" "Attrs" (ui8kit_dict "id" "fields-title") "Children" "Fields")}}{{with error "fields"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-sm text-destructive" "Attrs" (ui8kit_dict "role" "alert") "Children" .)}}{{end}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-4" "Attrs" (ui8kit_dict "data-repeat-list" "fields") "Children" (render "admin.typeform.rows" .))}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex justify-between gap-2" "Children" (render "admin.typeform.buttons" .))}}{{end}}
+{{define "admin.typeform.rows"}}{{$types := .FieldTypes}}{{range $i, $r := .Type.Fields}}{{template "admin.types.row" (dict "I" $i "Row" $r "Types" $types)}}{{end}}{{end}}
+{{define "admin.typeform.buttons"}}{{ui8kit_render "button" (ui8kit_dict "Type" "button" "Class" (ui8kit_cn (rc "button" "variant" "outline") "gap-2") "Attrs" (ui8kit_dict "data-repeat-add" "fields") "Children" (render "admin.typeform.add" .))}}{{ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (ui8kit_cn (rc "button") "gap-2") "Children" "Save content type")}}{{end}}
+{{define "admin.typeform.add"}}{{icon "plus" 16}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" "Add field")}}{{end}}
+{{define "admin.typeform.delete"}}{{csrfField}}{{ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (ui8kit_cn (rc "button" "variant" "destructive") "gap-2") "Children" (render "admin.typeform.deletelabel" .))}}{{end}}
+{{define "admin.typeform.deletelabel"}}{{icon "trash" 16}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" "Delete content type")}}{{end}}

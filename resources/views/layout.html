@@ -1,0 +1,54 @@
+{{- /* Public site layout. Every page passes site.Page: .Site (name, nav, tagline), .Active, .Title,
+   .Status and its own .D. Built from UI8Kit primitives; the document tags (html, head, meta, link,
+   script, body) are raw because no primitive draws them (docs/ui8kit.md lists them). */ -}}
+{{define "layout"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf-token" content="{{csrfToken}}">
+<meta name="description" content="{{.Description}}">
+<title>{{if .Title}}{{.Title}} · {{end}}{{.Site.Name}}</title>
+<script src="{{asset "theme.js"}}"></script>
+<link rel="stylesheet" href="{{asset "site.css"}}">
+<script src="{{asset "ui.js"}}" defer></script>
+</head>
+<body class="min-h-screen bg-background text-foreground">
+{{ui8kit_render "link" (ui8kit_dict "Href" "#main" "Class" "sr-only focus:not-sr-only" "Children" "Skip to content")}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "header" "Class" "bg-background" "Children" (render "layout.header" .))}}
+{{ui8kit_render "separator" (ui8kit_dict "Class" (rc "separator"))}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "main" "Attrs" (ui8kit_dict "id" "main" "tabindex" "-1") "Children" (render "layout.main" .))}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "footer" "Class" "mt-16 bg-muted py-8 text-sm text-muted-foreground" "Children" (render "layout.footer" .))}}
+</body>
+</html>
+{{end}}
+
+{{define "layout.header"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex h-16 w-full max-w-6xl items-center gap-6 px-4 md:px-8" "Children" (render "layout.header.row" .))}}{{end}}
+
+{{define "layout.header.row"}}
+{{ui8kit_render "link" (ui8kit_dict "Href" "/" "Class" "inline-flex items-center gap-2 text-lg font-bold" "Children" (render "layout.brand" .))}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-wrap items-center gap-4" "Attrs" (ui8kit_dict "aria-label" "Main") "Children" (render "layout.nav" .))}}
+{{ui8kit_render "box" (ui8kit_dict "Class" "ms-auto flex items-center gap-2" "Children" (render "layout.actions" .))}}
+{{end}}
+
+{{define "layout.brand"}}{{icon "layers" 20}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" .Site.Name)}}{{end}}
+
+{{define "layout.nav"}}{{$s := .Site}}{{range .Site.Nav}}{{ui8kit_render "link" (ui8kit_dict "Href" .URL "AriaCurrent" (or (and .Active "page") "") "Class" (ui8kit_cn (rc "link" "variant" "nav" "size" "sm") (or (and .Active "text-primary") "")) "Children" (or (and $s.Shop (eq .URL "/cart") $s.CartCount (printf "%s (%d)" .Label $s.CartCount)) .Label))}}{{end}}{{end}}
+
+{{define "layout.actions"}}{{themeToggle}}{{ui8kit_render "button" (ui8kit_dict "Href" .Site.AdminURL "Class" (rc "button" "variant" "outline" "size" "sm") "Children" "Admin")}}{{end}}
+
+{{define "layout.main"}}{{if .Status}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto mt-4 w-full max-w-6xl px-4 md:px-8" "Children" (ui8kit_render "box" (ui8kit_dict "Class" (rc "alert" "variant" "success") "Attrs" (ui8kit_dict "role" "status") "Children" .Status)))}}{{end}}{{render "content" .}}{{end}}
+
+{{define "layout.footer"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 md:px-8" "Children" (render "layout.footer.row" .))}}{{end}}
+
+{{define "layout.footer.row"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" (printf "© %d %s" .Site.Year .Site.Name))}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Children" "Built with FastyGo · Laravel Go")}}{{end}}
+
+{{- /* Page section helpers shared by the public pages. */ -}}
+{{define "layout.section"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "mx-auto w-full max-w-6xl px-4 py-12 md:px-8" "Children" .)}}{{end}}
+
+{{- /* The heading of a page: (dict "Title" "..." "Lead" "..." "Back" "/url" "BackLabel" "..."). */ -}}
+{{define "layout.head"}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-2" "Children" (render "layout.head.inner" .))}}{{end}}
+{{define "layout.head.inner"}}{{if .Back}}{{ui8kit_render "link" (ui8kit_dict "Href" .Back "Class" (rc "link" "variant" "muted" "size" "sm") "Children" (printf "← %s" .BackLabel))}}{{end}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h1" "Class" "text-3xl font-bold tracking-tight" "Children" .Title)}}{{if .Lead}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-lg text-muted-foreground" "Children" .Lead)}}{{end}}{{end}}
+
+{{- /* Markdown body: sanitized HTML from the markdown helper inside the kit's prose recipe. */ -}}
+{{define "layout.prose"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "article" "Class" (ui8kit_cn (rc "prose") "max-w-3xl") "Children" (markdown .))}}{{end}}

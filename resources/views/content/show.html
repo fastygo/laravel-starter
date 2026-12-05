@@ -1,0 +1,7 @@
+{{template "layout" .}}
+{{define "content"}}{{template "layout.section" (render "content.show.body" .)}}{{end}}
+
+{{define "content.show.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex max-w-3xl flex-col gap-6" "Children" (render "content.show.stack" .))}}{{end}}
+{{define "content.show.stack"}}{{template "layout.head" (dict "Title" .Title "Back" (printf "/c/%s" .D.Type.Slug) "BackLabel" .D.Type.Name)}}
+{{range .D.Fields}}{{ui8kit_render "box" (ui8kit_dict "Tag" "section" "Class" "flex flex-col gap-2" "Children" (render "content.show.field" .))}}{{end}}{{end}}
+{{define "content.show.field"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-sm font-semibold text-muted-foreground" "Children" .Label)}}{{if eq (str .Kind) "markdown"}}{{template "layout.prose" .Value}}{{else if eq (str .Kind) "image"}}{{with str .Value}}{{ui8kit_render "image" (ui8kit_dict "Src" . "Alt" "" "Class" (ui8kit_cn (rc "image") "w-full rounded-lg"))}}{{end}}{{else if eq (str .Kind) "boolean"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Children" (or (and (int .Value) "Yes") "No"))}}{{else}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Children" (str .Value))}}{{end}}{{end}}

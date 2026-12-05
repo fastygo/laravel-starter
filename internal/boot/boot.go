@@ -1,0 +1,239 @@
+// Package boot prepares the process before Laravel Go reads its configuration: starter flags
+// (--preset, --port, --host, --data-dir, dev) become environment variables, the data directory
+// and app key are created, and sensible single-binary defaults (SQLite in the data directory,
+// database sessions, memory cache) are filled in when neither the environment nor .env sets them.
+package boot
+
+import (
+	"crypto/rand"
+	"encoding/base64"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+)
+
+// DefaultSlug names the per-user data directory of an installed binary.
+const DefaultSlug = "fastygo-site"
+
+// Result is what Prepare decided.
+type Result struct {
+	// Args are the remaining command-line arguments for Laravel Go (os.Args[1:] without starter flags).
+	Args []string
+	// DataDir is the absolute data directory (database, media, app key).
+	DataDir string
+	// AutoMigrate reports whether migrate and db:seed should run before serving.
+	AutoMigrate bool
+}
+
+// dotenv reads KEY=value pairs from .env in the working directory (no expansion).
+func dotenv() map[string]string {
+	out := map[string]string{}
+	data, err := os.ReadFile(".env")
+	if err != nil {
+		return out
+	}
+	for line := range strings.Lines(string(data)) {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		v = strings.Trim(strings.TrimSpace(v), `"'`)
+		if v != "" {
+			out[strings.TrimSpace(k)] = v
+		}
+	}
+	return out
+}
+
+type env struct{ file map[string]string }
+
+// get returns the process value, else the .env value.
+func (e env) get(key string) string {
+	if v := os.Getenv(key); v != "" {
+		return v
+	}
+	return e.file[key]
+}
+
+// setDefault sets key unless the process environment or .env already has a value.
+func (e env) setDefault(key, value string) {
+	if e.get(key) == "" {
+		_ = os.Setenv(key, value)
+	}
+}
+
+// DataDir resolves the data directory: APP_DATA_DIR, else storage/app inside a checkout
+// (go.mod in the working directory), else the per-user application data directory.
+func DataDir() string { return env{dotenv()}.dataDir() }
+
+func (e env) dataDir() string {
+	if dir := e.get("APP_DATA_DIR"); dir != "" {
+		return dir
+	}
+	if _, err := os.Stat("go.mod"); err == nil {
+		return filepath.Join("storage", "app")
+	}
+	slug := e.get("APP_SLUG")
+	if slug == "" {
+		slug = DefaultSlug
+	}
+	home, _ := os.UserHomeDir()
+	switch runtime.GOOS {
+	case "windows":
+		if appData := os.Getenv("APPDATA"); appData != "" {
+			return filepath.Join(appData, slug)
+		}
+		return filepath.Join(home, slug)
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", slug)
+	default:
+		if xdg := os.Getenv("XDG_DATA_HOME"); xdg != "" {
+			return filepath.Join(xdg, slug)
+		}
+		return filepath.Join(home, ".local", "share", slug)
+	}
+}
+
+// WritePrivate writes contents to path readable only by the owner (0600 on Unix).
+func WritePrivate(path, contents string) error {
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	if err := f.Chmod(0o600); err != nil && runtime.GOOS != "windows" {
+		_ = f.Close()
+		return err
+	}
+	if _, err := f.WriteString(contents); err != nil {
+		_ = f.Close()
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		_ = f.Close()
+		return err
+	}
+	return f.Close()
+}
+
+// ensureAppKey keeps APP_KEY in $APP_DATA_DIR/app.key (0600) unless the environment sets one.
+func (e env) ensureAppKey(dir string) error {
+	if e.get("APP_KEY") != "" {
+		return nil
+	}
+	path := filepath.Join(dir, "app.key")
+	key := ""
+	if data, err := os.ReadFile(path); err == nil {
+		key = strings.TrimSpace(string(data))
+	}
+	if key == "" {
+		raw := make([]byte, 32)
+		if _, err := rand.Read(raw); err != nil {
+			return fmt.Errorf("could not generate an app key: %w", err)
+		}
+		key = "base64:" + base64.StdEncoding.EncodeToString(raw)
+		if err := WritePrivate(path, key); err != nil {
+			return fmt.Errorf("could not write %s: %w", path, err)
+		}
+	}
+	return os.Setenv("APP_KEY", key)
+}
+
+var flagEnv = map[string]string{
+	"--preset":   "APP_PRESET",
+	"--port":     "SERVER_PORT",
+	"--host":     "SERVER_HOST",
+	"--data-dir": "APP_DATA_DIR",
+}
+
+// Prepare turns starter flags into environment variables and fills single-binary defaults.
+// args is os.Args. It must run in main before laravel.New.
+func Prepare(args []string) (Result, error) {
+	var rest []string
+	dev := false
+	for i := 1; i < len(args); i++ {
+		arg := args[i]
+		flag, inline, hasInline := arg, "", false
+		if strings.HasPrefix(arg, "--") {
+			if f, v, ok := strings.Cut(arg, "="); ok {
+				flag, inline, hasInline = f, v, true
+			}
+		}
+		key, starter := flagEnv[flag]
+		switch {
+		case starter:
+			value := inline
+			if !hasInline {
+				if i+1 >= len(args) {
+					return Result{}, fmt.Errorf("%s needs a value", flag)
+				}
+				i++
+				value = args[i]
+			}
+			if err := os.Setenv(key, value); err != nil {
+				return Result{}, err
+			}
+		case arg == "dev" && len(rest) == 0:
+			dev = true
+		default:
+			rest = append(rest, arg)
+		}
+	}
+
+	e := env{dotenv()}
+	if port := os.Getenv("PORT"); port != "" {
+		e.setDefault("SERVER_PORT", port)
+	}
+	if dev {
+		e.setDefault("APP_ENV", "local")
+		e.setDefault("APP_DEBUG", "true")
+		_ = os.Setenv("SERVER_HOST", "127.0.0.1")
+	}
+
+	dir := e.dataDir()
+	if err := os.MkdirAll(filepath.Join(dir, "media"), 0o755); err != nil {
+		return Result{}, fmt.Errorf("could not create %s: %w", dir, err)
+	}
+	if abs, err := filepath.Abs(dir); err == nil {
+		dir = abs
+	}
+	_ = os.Setenv("APP_DATA_DIR", dir)
+	if e.get("DATABASE_URL") == "" {
+		_ = os.Setenv("DATABASE_URL", "sqlite:///"+strings.TrimPrefix(filepath.ToSlash(filepath.Join(dir, "database.sqlite")), "/"))
+	}
+	if err := e.ensureAppKey(dir); err != nil {
+		return Result{}, err
+	}
+	// Production answers only the APP_URL host; default it to the local address.
+	if e.get("APP_URL") == "" {
+		port := e.get("SERVER_PORT")
+		if port == "" {
+			port = "8000"
+		}
+		_ = os.Setenv("APP_URL", "http://localhost:"+port)
+	}
+	for _, kv := range [][2]string{
+		{"APP_NAME", "FastyGo"},
+		{"SERVER_HOST", "127.0.0.1"},
+		{"SESSION_DRIVER", "database"},
+		{"CACHE_STORE", "memory"},
+		{"QUEUE_CONNECTION", "sync"},
+		{"MAIL_MAILER", "log"},
+		{"LOG_CHANNEL", "stderr"},
+	} {
+		e.setDefault(kv[0], kv[1])
+	}
+
+	serving := len(rest) == 0 || rest[0] == "serve"
+	auto := e.get("AUTO_MIGRATE")
+	return Result{
+		Args:        rest,
+		DataDir:     dir,
+		AutoMigrate: serving && auto != "false" && auto != "0",
+	}, nil
+}

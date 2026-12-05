@@ -1,0 +1,15 @@
+{{template "layout" .}}
+{{define "content"}}{{template "layout.section" (render "shop.catalog.body" .)}}{{end}}
+
+{{define "shop.catalog.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex flex-col gap-8" "Children" (render "shop.catalog.stack" .))}}{{end}}
+{{define "shop.catalog.stack"}}{{template "layout.head" (dict "Title" .Site.Name "Lead" .Site.Tagline)}}
+{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-wrap gap-2" "Attrs" (ui8kit_dict "aria-label" "Categories") "Children" (render "shop.catalog.filters" .))}}
+{{if .D.Products}}{{ui8kit_render "box" (ui8kit_dict "Tag" "ul" "Class" "grid list-none grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3" "Children" (render "shop.catalog.products" .))}}{{else}}{{ui8kit_render "text" (ui8kit_dict "Tag" "p" "Class" "text-muted-foreground" "Children" "No products in this category yet.")}}{{end}}{{end}}
+
+{{define "shop.catalog.filters"}}{{$sel := .D.Selected}}{{ui8kit_render "button" (ui8kit_dict "Href" "/" "Class" (rc "button" "variant" (or (and (not $sel) "default") "outline") "size" "sm") "Children" "All")}}{{range .D.Categories}}{{$on := eq (str .slug) $sel}}{{ui8kit_render "button" (ui8kit_dict "Href" (printf "/?category=%s" (str .slug)) "AriaCurrent" (or (and $on "page") "") "Class" (rc "button" "variant" (or (and $on "default") "outline") "size" "sm") "Children" (str .name))}}{{end}}{{end}}
+
+{{define "shop.catalog.products"}}{{range .D.Products}}{{ui8kit_render "box" (ui8kit_dict "Tag" "li" "Class" (ui8kit_cn (rc "card") "flex flex-col gap-4") "Children" (render "shop.catalog.product" .))}}{{end}}{{end}}
+{{define "shop.catalog.product"}}{{with str .image}}{{ui8kit_render "image" (ui8kit_dict "Src" . "Alt" "" "Class" (ui8kit_cn (rc "image" "aspect" "video") "w-full rounded-md"))}}{{else}}{{ui8kit_render "box" (ui8kit_dict "Class" "flex aspect-video items-center justify-center rounded-md bg-muted text-muted-foreground" "Children" (icon "shopping-bag" 32))}}{{end}}
+{{ui8kit_render "text" (ui8kit_dict "Tag" "h2" "Class" "text-lg font-semibold" "Children" (ui8kit_render "link" (ui8kit_dict "Href" (printf "/products/%s" (str .slug)) "Class" (rc "link" "variant" "nav" "size" "md") "Children" (str .name))))}}
+{{ui8kit_render "box" (ui8kit_dict "Class" "flex items-center justify-between gap-4" "Children" (render "shop.catalog.price" .))}}{{end}}
+{{define "shop.catalog.price"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "text-lg font-bold" "Children" (money .price_cents (str .currency)))}}{{if gt (int .stock) 0}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" (badgeClass "success") "Children" (printf "%d in stock" (int .stock)))}}{{else}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" (badgeClass "danger") "Children" "Sold out")}}{{end}}{{end}}

@@ -1,0 +1,12 @@
+{{template "layout" .}}
+{{define "content"}}
+{{ui8kit_block "hero-simple" .D.Hero}}
+{{ui8kit_block "services-simple" .D.Services}}
+{{if .D.Cases.items}}{{ui8kit_block "cases-simple" .D.Cases}}{{end}}
+{{if .D.Team.members}}{{ui8kit_block "team-simple" .D.Team}}{{end}}
+{{if .D.Pages}}{{template "layout.section" (render "corporate.home.pages" .)}}{{end}}
+{{ui8kit_block "cta-simple" .D.CTA}}
+{{end}}
+
+{{define "corporate.home.pages"}}{{ui8kit_render "box" (ui8kit_dict "Tag" "nav" "Class" "flex flex-wrap items-center gap-4 text-sm" "Attrs" (ui8kit_dict "aria-label" "Pages") "Children" (render "corporate.home.pages.links" .))}}{{end}}
+{{define "corporate.home.pages.links"}}{{ui8kit_render "text" (ui8kit_dict "Tag" "span" "Class" "text-muted-foreground" "Children" "More:")}}{{range .D.Pages}}{{ui8kit_render "link" (ui8kit_dict "Href" (printf "/p/%s" (str .slug)) "Class" (rc "link" "size" "sm") "Children" (str .title))}}{{end}}{{end}}

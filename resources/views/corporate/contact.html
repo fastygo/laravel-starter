@@ -1,0 +1,12 @@
+{{template "layout" .}}
+{{define "content"}}{{template "layout.section" (render "corporate.contact.body" .)}}{{end}}
+
+{{define "corporate.contact.body"}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto flex max-w-2xl flex-col gap-8" "Children" (render "corporate.contact.stack" .))}}{{end}}
+{{define "corporate.contact.stack"}}{{template "layout.head" (dict "Title" "Contact" "Lead" "Tell us about your project. We answer within one business day.")}}{{ui8kit_render "form" (ui8kit_dict "Action" "/contact" "Method" "post" "Class" "flex flex-col gap-6" "Children" (render "corporate.contact.fields" .))}}{{end}}
+{{define "corporate.contact.fields"}}{{csrfField}}
+{{template "form.field" (dict "Name" "name" "Label" "Name" "Required" true "Autocomplete" "name")}}
+{{template "form.field" (dict "Name" "email" "Label" "Email" "Type" "email" "Required" true "Autocomplete" "email")}}
+{{template "form.field" (dict "Name" "phone" "Label" "Phone" "Type" "tel" "Autocomplete" "tel")}}
+{{template "form.field" (dict "Name" "company" "Label" "Company" "Autocomplete" "organization")}}
+{{template "form.field" (dict "Name" "message" "Label" "Message" "Kind" "textarea" "Required" true "Help" "At least 10 characters.")}}
+{{ui8kit_render "button" (ui8kit_dict "Type" "submit" "Class" (ui8kit_cn (rc "button") "self-start") "Children" "Send message")}}{{end}}

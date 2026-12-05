@@ -1,0 +1,68 @@
+// Package services holds the starter's own settings, read once from the environment (or .env).
+package services
+
+import (
+	"context"
+	"strings"
+
+	laravel "go.laravel.com"
+	"go.laravel.com/config"
+
+	"app/internal/boot"
+)
+
+// Services are the starter settings every handler and seeder reads with [From].
+type Services struct {
+	// Preset is APP_PRESET: corporate, blog, shop, crm or kanban.
+	Preset string
+	// SiteName is SITE_NAME; empty means the preset's default name.
+	SiteName string
+	// AdminEmail and AdminPassword are the first admin account, created by db:seed.
+	AdminEmail    string
+	AdminPassword string
+	// AdminAuth is ADMIN_AUTH: local (passwords) or oidc (not implemented, answers 501).
+	AdminAuth string
+	// SeedDemo seeds the preset's demo content (SEED_DEMO, default true).
+	SeedDemo bool
+	// Production is APP_ENV=production.
+	Production bool
+	// DataDir is APP_DATA_DIR: the database, app.key, media/ and initial-admin-password.
+	DataDir string
+	// TrustedProxies are the reverse proxies whose X-Forwarded-* headers are trusted.
+	TrustedProxies []string
+}
+
+// New reads the settings.
+func New(env *config.Env, app *laravel.App) Services {
+	return *Read(env)
+}
+
+// Read reads the settings from env (also used before the application exists).
+func Read(env *config.Env) *Services {
+	var proxies []string
+	for _, p := range strings.Split(env.String("TRUSTED_PROXIES", "127.0.0.1,::1"), ",") {
+		if p = strings.TrimSpace(p); p != "" {
+			proxies = append(proxies, p)
+		}
+	}
+	dataDir := env.String("APP_DATA_DIR", "")
+	if dataDir == "" {
+		dataDir = boot.DataDir()
+	}
+	return &Services{
+		Preset:         strings.ToLower(strings.TrimSpace(env.String("APP_PRESET", "corporate"))),
+		SiteName:       strings.TrimSpace(env.String("SITE_NAME", "")),
+		AdminEmail:     strings.ToLower(strings.TrimSpace(env.String("ADMIN_EMAIL", "admin@example.com"))),
+		AdminPassword:  env.String("ADMIN_PASSWORD", "password"),
+		AdminAuth:      strings.ToLower(env.String("ADMIN_AUTH", "local")),
+		SeedDemo:       env.Bool("SEED_DEMO", true),
+		Production:     env.String("APP_ENV", "production") == "production",
+		DataDir:        dataDir,
+		TrustedProxies: proxies,
+	}
+}
+
+// From returns the settings of the running application.
+func From(ctx context.Context) *Services {
+	return laravel.ServicesOf[*Services](ctx)
+}

@@ -1,0 +1,201 @@
+package admin
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+
+	"go.laravel.com/db"
+)
+
+// ContentType is a runtime type defined in the panel; its records live in content_records.
+type ContentType struct {
+	ID          string  `json:"id"`
+	Slug        string  `json:"slug"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	Icon        string  `json:"icon"`
+	Fields      []Field `json:"fields"`
+}
+
+func contentTypeOf(row Record) *ContentType {
+	if row == nil {
+		return nil
+	}
+	ct := &ContentType{
+		ID:          Display(row["id"]),
+		Slug:        Display(row["slug"]),
+		Name:        Display(row["name"]),
+		Description: Display(row["description"]),
+		Icon:        Display(row["icon"]),
+	}
+	if ct.Icon == "" {
+		ct.Icon = "database"
+	}
+	_ = json.Unmarshal([]byte(Display(row["fields_json"])), &ct.Fields)
+	return ct
+}
+
+// AllContentTypes lists the content types by name.
+func AllContentTypes(ctx context.Context) ([]ContentType, error) {
+	rows, err := Rows(ctx, db.Table("content_types").OrderBy("name"))
+	if err != nil {
+		return nil, err
+	}
+	out := make([]ContentType, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, *contentTypeOf(r))
+	}
+	return out, nil
+}
+
+// FindContentType returns the type with id, or nil.
+func FindContentType(ctx context.Context, id string) (*ContentType, error) {
+	row, err := First(ctx, db.Table("content_types").WhereEq("id", id))
+	return contentTypeOf(row), err
+}
+
+// FindContentTypeBySlug returns the type with slug, or nil.
+func FindContentTypeBySlug(ctx context.Context, slug string) (*ContentType, error) {
+	row, err := First(ctx, db.Table("content_types").WhereEq("slug", slug))
+	return contentTypeOf(row), err
+}
+
+// StatusChoices are the draft/published states of content records.
+var StatusChoices = Choices("draft", "Draft", "published", "Published")
+
+// Resource builds the admin resource of the type.
+func (ct ContentType) Resource() Resource {
+	fields := append([]Field(nil), ct.Fields...)
+	hasStatus := false
+	for _, f := range fields {
+		if f.Name == "status" {
+			hasStatus = true
+		}
+	}
+	if !hasStatus {
+		fields = append(fields, SelectField("status", StatusChoices).WithDefault("draft").Req())
+	}
+	title := "id"
+	for _, f := range fields {
+		if f.Kind == Text && (f.Name == "title" || f.Name == "name") {
+			title = f.Name
+			break
+		}
+	}
+	if title == "id" {
+		for _, f := range fields {
+			if f.Kind == Text {
+				title = f.Name
+				break
+			}
+		}
+	}
+	table := NewTable().SortBy("created_at", true)
+	n := 0
+	for _, f := range fields {
+		if f.Name == "status" || n == 3 {
+			continue
+		}
+		n++
+		var c Column
+		switch f.Kind {
+		case Boolean:
+			c = BooleanColumn(f.Name)
+		case Money:
+			c = MoneyColumn(f.Name)
+		case Image:
+			c = ImageColumn(f.Name)
+		case Date, Datetime:
+			c = DateColumn(f.Name)
+		case Number:
+			c = NumberColumn(f.Name)
+		case Select:
+			c = BadgeColumn(f.Name)
+		case Relation:
+			c = NewColumn(f.Name, ColRelation)
+			c.Relation = f.Relation
+		default:
+			c = TextColumn(f.Name)
+		}
+		c = c.WithLabel(f.Label).Sort()
+		switch f.Kind {
+		case Text, Email, Slug, Textarea, Markdown:
+			c = c.Search()
+		}
+		table.Columns = append(table.Columns, c)
+	}
+	table.Columns = append(table.Columns,
+		BadgeColumn("status").WithTones("published", "success", "draft", "warning").Sort(),
+		DateColumn("updated_at").WithLabel("Updated").Sort(),
+	)
+	table = table.WithFilters(SelectFilter("status", StatusChoices)).
+		WithBulk(SetAction("publish", "Publish", "status", "published"), SetAction("unpublish", "Move to draft", "status", "draft"))
+	r := NewResource("content_records").WithSlug(ct.Slug).Labels(ct.Name, ct.Name).WithIcon(ct.Icon).
+		InGroup("Content types").Fields(fields...).List(table).Title(title).Public("/c/" + ct.Slug + "/{id}")
+	r.Source = Source{TypeID: ct.ID}
+	r.ContentTypeID = ct.ID
+	return r
+}
+
+// ParseOptions reads "draft:Draft, published:Published" (comma or newline separated).
+func ParseOptions(text string) []Choice {
+	var out []Choice
+	for item := range strings.FieldsFuncSeq(text, func(r rune) bool { return r == ',' || r == '\n' }) {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		if v, l, ok := strings.Cut(item, ":"); ok {
+			out = append(out, Choice{Value: strings.TrimSpace(v), Label: strings.TrimSpace(l)})
+		} else {
+			out = append(out, Choice{Value: item, Label: item})
+		}
+	}
+	return out
+}
+
+// OptionsText writes options back as "value:Label, ...".
+func OptionsText(options []Choice) string {
+	parts := make([]string, 0, len(options))
+	for _, o := range options {
+		parts = append(parts, o.Value+":"+o.Label)
+	}
+	return strings.Join(parts, ", ")
+}
+
+// ParseRelation reads "companies.name" or "type:authors.title".
+func ParseRelation(text string) *RelationTarget {
+	text = strings.TrimSpace(text)
+	contentType := false
+	if rest, ok := strings.CutPrefix(text, "type:"); ok {
+		contentType, text = true, rest
+	}
+	target, label, ok := strings.Cut(text, ".")
+	if !ok {
+		label = "name"
+		if contentType {
+			label = "title"
+		}
+	}
+	valid := IsIdentifier(target)
+	if contentType {
+		valid = IsSlug(target)
+	}
+	if !valid || label == "" || !IsIdentifier(label) {
+		return nil
+	}
+	return &RelationTarget{Target: target, Label: label, ContentType: contentType}
+}
+
+// RelationText writes a relation back as text.
+func RelationText(r *RelationTarget) string {
+	switch {
+	case r == nil:
+		return ""
+	case r.ContentType:
+		return "type:" + r.Target + "." + r.Label
+	default:
+		return r.Target + "." + r.Label
+	}
+}

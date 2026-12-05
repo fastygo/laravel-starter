@@ -1,0 +1,3997 @@
+{
+  "lockVersion": 2,
+  "cli": "3.7.1",
+  "items": {
+    "registry.buildy.tw|htmltemplate|about-company": {
+      "name": "about-company",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/about-company.go": "e6e4fea947c44916d30a4359ba89c05222da81708f1e5470fd21492a7c7f3883"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|about-me": {
+      "name": "about-me",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/about-me.go": "51da7995e71f68998047f6b9015526cb1f230cc5827a1429c5443d950010d2f6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|action-group": {
+      "name": "action-group",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/action-group.go": "8af3aa95db43df53fcf8fefedd4070192d9b19f7936c583deed078066ccd8024"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|activity-feed": {
+      "name": "activity-feed",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/activity-feed.go": "f8f46206b31f19774a849660ed1ff66f139656ce8d369b0b5ef6be5859dfe4f5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|add-icon": {
+      "name": "add-icon",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/add-icon.go": "e94cba459ca7bac0068e74bd3da80f9b4425586229eca9992c7b74dbd2a3508d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|add-qty": {
+      "name": "add-qty",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/add-qty.go": "a3239a45f9c80620cf2281474cbc67227c196608de9ee3202875614c423f382e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|alert": {
+      "name": "alert",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/alert.go": "cc2bebfdf7b9c04c42ff2dcfd76a346de868eb37e00c1a1e1093de0b8260b6a5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|amenities-simple": {
+      "name": "amenities-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/amenities-simple.go": "15cf997ccf9fd0d70c8c9113c01eccd765c1b0bed2e39097b9e83623c75621fb"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|announcement-bar": {
+      "name": "announcement-bar",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/announcement-bar.go": "306fa7e79977664c51b48533cddfbed0f962924b20e2fb843e11b91f8d846855"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|app-main": {
+      "name": "app-main",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/app-main.go": "ff8a7e77b33e9bff83074d77b8afee78cdbae387b0ab2bcdaac29d19f0d9a8fa"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|app-shell": {
+      "name": "app-shell",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/app-shell.go": "f550c0452b73eb8d87f5428175968603512eab5dc3e3535e4d9f76a8a2a5b4dd"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|article-block": {
+      "name": "article-block",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/article-block.go": "1466e8d07acb1faec732c678c54f46249145d5c7f9cbaf043415d08efbbdf878"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|article-body": {
+      "name": "article-body",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/article-body.go": "858e8e34e3f6bb405b11cb510067223e4313f3d9d400c42857e5b375cb829fc5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|article-lead": {
+      "name": "article-lead",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/article-lead.go": "cfb767d757116ac89c9bda2316b4eedac561f7f13592a7b1836c722ae09fa836"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|article-simple": {
+      "name": "article-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/article-simple.go": "6e7738d5637f045ec97f0f5f801ccf2ce8efd4cf37d4228a053e975f941e36f6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|auth-card": {
+      "name": "auth-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/auth-card.go": "5691405194786d381553529ab3a2c727c178f50d6c35e040e2e082cc5e88b83b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|auth-form": {
+      "name": "auth-form",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/auth-form.go": "e9d7151e61ceda0856e75816f4372c3ec37e7f33daa7eb459c9d1f75a278c4de"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|auth-layout": {
+      "name": "auth-layout",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/auth-layout.go": "db50596e371e796c3421d4f281333e2361100675fd2ceac1f3915cc819a7fa03"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|avatar": {
+      "name": "avatar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/avatar.go": "79f92a38b1cc9943b11f4f0e2073a879e62cbbece152448e61c7e254039e6f2b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|backdrop": {
+      "name": "backdrop",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/backdrop.go": "01bf94c1940844abcdbf0a8a5e514c9c5b9235209669d6e7a0693237cc103d22"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|badge": {
+      "name": "badge",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/badge.go": "e301b9f1b016df5a2ca68087c37875efccedb161bd9ddd3bdd44fede38177321"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|badge-square": {
+      "name": "badge-square",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/badge-square.go": "abad0e86e6a4fdd0219e84191daca7b673c19ffe9c88f3e8fc0c111394508afe"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|bar-chart": {
+      "name": "bar-chart",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/bar-chart.go": "41591d963819958decc99e4f5aa303229a507f0e124e71ed27c19aaa2d86ed8d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|before-after": {
+      "name": "before-after",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/before-after.go": "c180cdd9b9e8e137f84977b26505aec0b293a720b3fc76d8698353b57e1ab8a1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|bento-grid": {
+      "name": "bento-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/bento-grid.go": "b8d55380c9a90bce082f98e0cd8ee9eae8b6a18bcb9948d5a7fe2c826afc107b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|block": {
+      "name": "block",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/block.go": "7f5991ff0043dc968ccc6bbb396d5d4d5652fa9ff87214d6b00945ca441462a5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|bottom-nav": {
+      "name": "bottom-nav",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/bottom-nav.go": "798d1987c58bddf90d681615b9f43cbae98cf475f1da4e8ec752cbe1f8211953"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|box": {
+      "name": "box",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/box.go": "c5951570141bf004a4f09640f9e1adf7eae3f5362af6bb863100ebeb8209cdf1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|breadcrumb": {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/breadcrumb.go": "81a5203fe40deb692da511467bbffd217860e7a0566f75607c55631d3d7a5733"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|bulk-bar": {
+      "name": "bulk-bar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/bulk-bar.go": "b8ce6dc0fe7c90c73c899cb2c76eb622e4f5f8be8ab846c93c5b976b537d02f4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|button": {
+      "name": "button",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/button.go": "60dbed55253db1d2cc6bea9b6f660036eba87ff69934f0b45e892e013a6e90e1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|button-plain": {
+      "name": "button-plain",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/button-plain.go": "0e1067a3e2da2c749141d73951535007a3741520b9699b2b8132931bf83680f7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|card": {
+      "name": "card",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/card.go": "7a877cfc052a5bef94ec9eaa1d07ade1cea04fda03cbe73e21fd3858622e7bea"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|card-content": {
+      "name": "card-content",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/card-content.go": "b1e5aaa6a6d6d723a002aa36accf4e08ee9433b7dedf73a732c5bcb453f4e84c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|card-description": {
+      "name": "card-description",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/card-description.go": "ca3d53cb18b381090684f2ae85efce95efe8ffc58ed793326fe47df4e30e0875"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|card-footer": {
+      "name": "card-footer",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/card-footer.go": "0b991efaa776adbded6477cb18f99c66cf6d89220538839b6983424189e323e5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|card-header": {
+      "name": "card-header",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/card-header.go": "2e82ad19f2a44c09979fe257e1699ed052b6cee1abd6f3ebac0763408d5192a3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|card-title": {
+      "name": "card-title",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/card-title.go": "2f5d3bd0d6ce6cc9676720e874b10b0ec0f95043b00503a34f91dbab97ef2b49"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cart-count": {
+      "name": "cart-count",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cart-count.go": "98805ef50563a111d11c3b19aa46f378f957f972dce51b5e17b9e659416e1b35"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cart-drawer": {
+      "name": "cart-drawer",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cart-drawer.go": "6e6953304c872107985b7d0153dd509c84f0fee1f7153bec21229955339ca542"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cart-list": {
+      "name": "cart-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cart-list.go": "7b0f9dcee4cac9554395f6b7d6fb6c8ee2afdd6c22a88b14857339b1a081d4d0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cart-summary-card": {
+      "name": "cart-summary-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cart-summary-card.go": "97ed3776af4aca20602cd7787f1ac0c955e2621d027769e583667f10dd157811"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cart-table": {
+      "name": "cart-table",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cart-table.go": "bbccb61fd15c946624fa528d95d576ba681b9626a35a2b475dbc6b1fb28b0e42"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cases-simple": {
+      "name": "cases-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cases-simple.go": "02b1b65b75c7517be60b99f906c5158ae9050f7a26711926834365af05ed586f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|category-nav": {
+      "name": "category-nav",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/category-nav.go": "b90b05feb32d0c26dc3b538785476787de1c3920a19e4390c356458a853e9736"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|chapters-simple": {
+      "name": "chapters-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/chapters-simple.go": "e93e8b5dc373e62f729888d955eeb5aade5c900bf53db0850e58cb0aef2b8b82"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|chart-panel": {
+      "name": "chart-panel",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/chart-panel.go": "8d736ebb3896478ca5bfd1350c72e903927c6613ea710db362bdf864e684144a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|checkbox": {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/checkbox.go": "29a9276d61f1b48eeba0a8abd998875f283585ec07c0ae7cf48584f647bc52f8"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|checklist": {
+      "name": "checklist",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/checklist.go": "7c83b764bc3824e469065bd358107119c0b42b76b20fe13f66e33137bd05f8e5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|checkout-form": {
+      "name": "checkout-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/checkout-form.go": "5c0979cce38c781b7f198531ea986f56b108e1701f3dba69ad3381acc76f1d8d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|checkout-step": {
+      "name": "checkout-step",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/checkout-step.go": "d9223cb644d90471aeacd4b87f78579ce79ef3453be4aad5281f7a9b870527ee"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|checkout-submit": {
+      "name": "checkout-submit",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/checkout-submit.go": "a4dd233d671c81bd5afe8ba020afa1d2a9070b6643d2a527a381f28e65268d74"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|choice-links": {
+      "name": "choice-links",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/choice-links.go": "e129d9eb009ddd873cc09ff046aed7be8846416b653be756df5071a748c92ab2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|code-window": {
+      "name": "code-window",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/code-window.go": "f19e4430e4ade83dcb044802778ed40f428d4494d6130f135e694098b577bbe8"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|collections-simple": {
+      "name": "collections-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/collections-simple.go": "b246b131b458a505e1f46d3c5f83651a5dd793ce1d4f31aef31220966751df03"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|combo-builder": {
+      "name": "combo-builder",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/combo-builder.go": "b2f880545b2443aaa8f43a6afcb074aa54578c8285df4f5d68b698cab7ffa605"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|compare-mark": {
+      "name": "compare-mark",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/compare-mark.go": "bc2e8be3af07f9f25d5c87c6b53edea6d01be3fe88afcae19a747bf261c628ce"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|compare-simple": {
+      "name": "compare-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/compare-simple.go": "b30b14600a7bc273d9b580b760fa4cb7569084f0ea3a51e3239e09bd370cf1f4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|comparison-table": {
+      "name": "comparison-table",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/comparison-table.go": "16b46cc1562b3000041743de03eb144b5cb19ab373ed1438f050777f80903e87"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|contact-form": {
+      "name": "contact-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/contact-form.go": "b7de4d389b6926e8ae1791db2f09b6e0f228a813218fad4aa6c0f28ee1a5c3df"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|contacts-simple": {
+      "name": "contacts-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/contacts-simple.go": "268958989a3c474768b726431f1f4a78d8c0d66774f8223f47c26548cda8ca59"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|container": {
+      "name": "container",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/container.go": "a4364c5ecc6a34b832129dc1f1fb1b5cb0d0bf3e7706d1c7705df197a911faea"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cookie-banner": {
+      "name": "cookie-banner",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cookie-banner.go": "dedfe178286c036e551568995e5caa2b25a5f335a3749d8d4f9bf4a809d723bb"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|course-outline": {
+      "name": "course-outline",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/course-outline.go": "343aeda2e4640cc2a121e780000db284e6b82d05fb2403b9af11c50a4aee5ea6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|credit-packs": {
+      "name": "credit-packs",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/credit-packs.go": "fcd445d7b77693542b3810403f020d06dfc0cb8e97f6a325c78512f134b3bb4a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cta-actions": {
+      "name": "cta-actions",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cta-actions.go": "568e0f1273014526211bf57a6f3531c9ba4d0eb30876e2aaa0d5f9c62d89c5a0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cta-band": {
+      "name": "cta-band",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cta-band.go": "b5e0cd9955b410e04f70b9760e9b61fab64a8b31b91ca524c0499f0fbfa776cf"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cta-banner": {
+      "name": "cta-banner",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cta-banner.go": "4e745153e5e2ed4ffda3c9e9aaa2a930cad6536b265ac3abc02fb2b2bb5e7467"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cta-proof": {
+      "name": "cta-proof",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cta-proof.go": "bb05cfa54f60c7144a0682965a5cba533adf707231d8f797b492b0be43d1a48c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cta-proof-items": {
+      "name": "cta-proof-items",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cta-proof-items.go": "7d81dc436f73dc9a6e601655e3e073d035e76667c6581a43e5e7153a603b0824"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cta-simple": {
+      "name": "cta-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cta-simple.go": "17601a8159e7b4c183d65c7afebba22e3276d4a61b84c45b0c96ca26dc9522be"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|cut-cards": {
+      "name": "cut-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/cut-cards.go": "5c7185cef804fb3719c2848193cd510c88c754a9b2e3f968b2e9a2baecf1e096"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dashboard-overview": {
+      "name": "dashboard-overview",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dashboard-overview.go": "692b72fcbddd52e10ba613ffae5868d905299f84446d583af3f2e1794ab15d50"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dashboard-shell": {
+      "name": "dashboard-shell",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dashboard-shell.go": "2d7a111f7f5eae1a7daa558b48a262922f0dbbb17b023b8259aa62fa83ea8c96"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|delivery-info": {
+      "name": "delivery-info",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/delivery-info.go": "530118eddd6d9da74436d0f16eee5921010c280d546bcc18525e8c5446d7e6b1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|delivery-simple": {
+      "name": "delivery-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/delivery-simple.go": "827d81e3a51ce134f0524b1508b8e45b99a7fc8000c0dc457529e5d2a8cdfa32"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dialog": {
+      "name": "dialog",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/dialog.go": "5f5f86fea0e964e55132af823b6a7493cbab5207a421d285c65155582587051a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|digital-simple": {
+      "name": "digital-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/digital-simple.go": "20e3d2298f38a0cd5cbc63a1c5a091c53c3b66deee06c22a0abc09a112965387"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|disclosure": {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/disclosure.go": "e2f5aa5da10467a16ab5fa631a4126abc5b40167c126aff3ba3d2d0ef5bc47e6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dish-bento": {
+      "name": "dish-bento",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dish-bento.go": "ae18d8bf523774b0d917d188f63558cd2999e9c22d5c85b52110b426cf3dbb6e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dish-card": {
+      "name": "dish-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dish-card.go": "d34f36a1d43e7e5c75cec245867b1ce17e0e68327ab02e8a3a508a1aaeaef478"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dish-cart-grid": {
+      "name": "dish-cart-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dish-cart-grid.go": "3ff1feb8ad8c773d40576394a10b3d16d298c9dea929ec828eccd6bb289482cc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dish-compare": {
+      "name": "dish-compare",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dish-compare.go": "c0d0788e464d696f4e9a1e44aeda21a3aec2c201fa7bff05bdf7e358f58d020e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dish-showcase": {
+      "name": "dish-showcase",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dish-showcase.go": "cde41f7aca06cc61fdd2b6c47de35ee807dc72c9e4c190902066330dc0672681"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dish-strip": {
+      "name": "dish-strip",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dish-strip.go": "1e5885cabb23c3a7be8ae3f023a7edd290cc5f3415a15cf8c4e05b5f36501101"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|drawer-lines": {
+      "name": "drawer-lines",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/drawer-lines.go": "7e50abd6e392fb1e81c28c58efd622bd5d66d5b2533d6f0fbeb5c9690eab1ed9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|dropdown-item": {
+      "name": "dropdown-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/dropdown-item.go": "7d75553b4293b80570feb8b24215dd36bd8fa501d8c5b52207569b6290c8721b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|editor-tab": {
+      "name": "editor-tab",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/editor-tab.go": "ff06d14390917c60d7ff722f47d2fba9cf2e7533b8a9c449051ca1c3ff6c3ed0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|empty-panel": {
+      "name": "empty-panel",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/empty-panel.go": "3fed6f9ba37bd392b209cb984b9bfbbe29918c327fb0d89ed1b26eaf6e7da9c0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|empty-state": {
+      "name": "empty-state",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/empty-state.go": "c2b69341baa96e3e070c991bfcc5a7821edc477283ff3122a99c56fbb1566455"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|error-page": {
+      "name": "error-page",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/error-page.go": "4bae5bc306a5cdb3b4b7365c49adbd663ee32b42b68167cfee1e408f351e5d33"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|error-simple": {
+      "name": "error-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/error-simple.go": "da7aca1e1bb2147b512b3b89364f7f60f0c5c9f0ac943f1b2de5cda80f988853"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|event-intro": {
+      "name": "event-intro",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/event-intro.go": "329ee48d5a8f968ad33047ad11888a9a511ede6a1f6d6ea7d878737176b3668a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|faq-cards": {
+      "name": "faq-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/faq-cards.go": "372dffec92117f4784cf2375fb39815f23179bc625103e8a5bea0a9bcea9f04b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|faq-disclosures": {
+      "name": "faq-disclosures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/faq-disclosures.go": "bb6a66791bfbbdae418b4f19af83b92ebff8e2b4a5a1d9bca825d16dfbf6d1bd"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|faq-finder": {
+      "name": "faq-finder",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/faq-finder.go": "346c4eef837f433343c89676f075df2da5ca55b11e297bf624c5e6be77116e6e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|faq-help": {
+      "name": "faq-help",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/faq-help.go": "bd7c49773c21460151246bbdd3ab16f55e90f361b0dd5e5d0eed1fa8091f7c8f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|faq-list": {
+      "name": "faq-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/faq-list.go": "5082784874957edc4b8ce0a7561d64fd680499363169c5e68840e609a12d99a1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|faq-simple": {
+      "name": "faq-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/faq-simple.go": "e5db1f22bb26edffa4a71e4221df9dc95e793e0280a04c6967dd74ef886bc211"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|faq-split": {
+      "name": "faq-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/faq-split.go": "63312c983a92c24c2848b19c126187e82e3881c404578c6982a3b8e9f41e1b3a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-accordion": {
+      "name": "feature-accordion",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-accordion.go": "c392db244c9710975ccac7fad260de2f69b3f5f1622d9cf474cf03588fce115e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-cards": {
+      "name": "feature-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-cards.go": "d24f7e54e583f0db89fc813fcc7d5a5d0894e8c877725904a6dcc1cecb96533b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-grid": {
+      "name": "feature-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-grid.go": "8c9d121a6c16879eff0061a4ed196b861fc5df6f8753f23052a282616c468698"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-metric-cards": {
+      "name": "feature-metric-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-metric-cards.go": "2ae0a3ce6d579591e1cd4dbd954deb6ae8879958bc878da432353ef91e9b7dbe"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-pairs": {
+      "name": "feature-pairs",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-pairs.go": "90d1f4ec88cbf39aef65c3f934677b2de33763a6917a8ea015adc6f4afa76043"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-rows": {
+      "name": "feature-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-rows.go": "9dd6c51a6b88b077708bfbf1b017b495dbef56cce7f73c8853e0356ec9641fed"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-showcase": {
+      "name": "feature-showcase",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-showcase.go": "6b5dffb3a5217e0d3b44b55c5ccb79c46a74e1676bb930cd7718e0ce1a92c50d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-showcase-simple": {
+      "name": "feature-showcase-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-showcase-simple.go": "273940aab1a11217f6fffd12fe37978427f810f9a9d00cd2ca2ca8d9307be656"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-split": {
+      "name": "feature-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-split.go": "8f1d9a7401388b86ddb86aa4ee4aaab8f990df0b0dcc6a3280142bfb21d8b62b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-stat-rows": {
+      "name": "feature-stat-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-stat-rows.go": "df778c77a74fcedc5f96860c733c5a81bb8bd322cadc6515743303f56e774676"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-sticky": {
+      "name": "feature-sticky",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-sticky.go": "ae054329c94cd576287bd80c09561617d9520d98617c6d745c469a3e0e9fc0b3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|feature-tabs": {
+      "name": "feature-tabs",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/feature-tabs.go": "97672811dcfa5b084bdde6199019198319dc32afdb0cbe02b55d5c216cef760a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|features-simple": {
+      "name": "features-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/features-simple.go": "e84846651b74851fcf5044053f31770bb8de31a91f74c66d26cdccba01bcf919"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|field": {
+      "name": "field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/field.go": "9e0ca8b99f1160d7687e04fff7818bc247c7377cbc3457a00293d5053129c84b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|fieldset": {
+      "name": "fieldset",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/fieldset.go": "e664be34704fd889f5cb5e3e735bbefb81ffc79e45da557ea2dc541ed805e83f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|figure-block": {
+      "name": "figure-block",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/figure-block.go": "4dadd34031d934aaf5f29215eb3509e252ff840f8575148806c41165b9b7c755"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|figure-simple": {
+      "name": "figure-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/figure-simple.go": "5eea4e29e2c53d91b077eb94c31281f32b7781071c645c6452087b6781b1ee6a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|file-tree": {
+      "name": "file-tree",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/file-tree.go": "a2d8e719d5db823198c880bbf694496eb7b3d5b0e218cbc9a783831361526d55"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|file-tree-item": {
+      "name": "file-tree-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/file-tree-item.go": "d98e91d08a3a4e3b6540d47309249992407583b36fbaccde5f98e2e84e3395da"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-brand": {
+      "name": "footer-brand",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-brand.go": "030d9a13bc23f9ccba3e7077c3b52209336a82ada2a9e9b1f2a5ea1040b60e36"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-card": {
+      "name": "footer-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-card.go": "7009d9cc62cae689ee5bbf14cb7853da7b7743e3dd680f01dc6e776f1f4523ac"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-channels": {
+      "name": "footer-channels",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-channels.go": "2ceed8f0df68e6c945ade0bc33fa8f0dd1985cd40cc1c101e2e99e6ef501570c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-columns": {
+      "name": "footer-columns",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-columns.go": "6ea7bc950ab7f2d97ddd694212924f145beb52b8cbccd688aa12a912a233b648"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-contacts": {
+      "name": "footer-contacts",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-contacts.go": "f47fb7df9695a8839b7966867c1881b681659118b78b1c28e6f8be06472ac328"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-figures": {
+      "name": "footer-figures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-figures.go": "5b54414afdac88e31001cca1387b308d8cc93eaa6d583f313a64a8f37e00eb84"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-group-cards": {
+      "name": "footer-group-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-group-cards.go": "06e2a214ffcd69ca198d34aa3317a705f1e70688a91950418262e251719627ba"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-link-columns": {
+      "name": "footer-link-columns",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-link-columns.go": "2cfb6a4c2fe7324565d2c91398c184672a5facc8a6aca909aa4e91b95fc87ba9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-points": {
+      "name": "footer-points",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-points.go": "08eac268e95b1550f58acae5a092a079307d31cbd5c10e4ce4443450bcedd914"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-signup-card": {
+      "name": "footer-signup-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-signup-card.go": "dda5a23ba00f3aea53926863277f0ed66a5765738b2a2373fdfa1423a86fd348"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-simple": {
+      "name": "footer-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-simple.go": "ba43a1e42bff8b151a72474690fa8022e0b26e04c6a9b97c2c1e0282f64c0cde"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-sitemap": {
+      "name": "footer-sitemap",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-sitemap.go": "9d2a5f0b6a07d3f6758392ff88be06f1fb27c906ee714cfbf1f7fe0251cee534"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|footer-split": {
+      "name": "footer-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/footer-split.go": "65afb9c47f15fdb518ef787b16728a57ef0415bc932045059a26433d048d0f9d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|form": {
+      "name": "form",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/form.go": "3d927afb5bd24b8e1a297743b5377695cb512404734b7e77dd85011b9fe51669"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|form-description": {
+      "name": "form-description",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/form-description.go": "13fa39480f564c26ae00313b314f01d29881002be7d6c2a943b516a01ed4e954"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|form-item": {
+      "name": "form-item",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/form-item.go": "5b394edbdcd68ab29e2f6a655ea2afe867857d18144c5f294caab9747e83d478"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|form-message": {
+      "name": "form-message",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/form-message.go": "36550ca5ff4d122519937d91b1a4095795fa6f6dc1a7a0155cf9d85443c3dd19"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|gallery-hero": {
+      "name": "gallery-hero",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/gallery-hero.go": "2ab5bcd77223c0aa23d4c0a0e6f34f4a1f4a1faa94712963b3fb09becf091ee9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|grid": {
+      "name": "grid",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/grid.go": "2273a5e690b16be91fc0cef79c0962e5300ea285bdba49ad5beb436b315b431d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|grid-col": {
+      "name": "grid-col",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/grid-col.go": "f038303878bb3066b7595e3b7b7893a0b1cd9a46bf9b1e6fe058528b725e726d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|grill-builder": {
+      "name": "grill-builder",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/grill-builder.go": "bbde99daad7c9148d56754fd3a1a0a6bede3c99a67cc414e6fde22a2f2e003d0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|grocery-list": {
+      "name": "grocery-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/grocery-list.go": "540da9e9fb15914d830800ce63e133afd1376558358049c6a93be75ec7e11bca"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|group": {
+      "name": "group",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/group.go": "70c3394c6ee17f3547480fb763adf7516b98c081ae8c573ba140bf379f846e25"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|guarantees-simple": {
+      "name": "guarantees-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/guarantees-simple.go": "c7d6662ca7e988c6b2dd163db837181cb697037ab92e44eac2d5ee171accab6d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|header-simple": {
+      "name": "header-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/header-simple.go": "4b90a4830797f98dc81d13f5d3a45f98c6b6f4db98070a29b607b978bcc3741b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-badge": {
+      "name": "hero-badge",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-badge.go": "971cc0e10f83bf2d3d29c00e9c8cd1c5338a8a17756faeb00547e6c4f349fc54"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-classic": {
+      "name": "hero-classic",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-classic.go": "5aa72324a854d5b0eb601b57254eefb298775053e678ac02a7ff20d129b0af32"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-head": {
+      "name": "hero-head",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-head.go": "37b132c2a8ce1e9cc249cfd25ab7e1374a6fd9aa35d080f93dcf473275323d49"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-prompt": {
+      "name": "hero-prompt",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-prompt.go": "2791bb01ce460eba12d96df26ac3f7546774456c65e21c7ef2c2cd1049af2f20"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-simple": {
+      "name": "hero-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-simple.go": "9078fa74f9b308edc02812f6c607fadffa1a4023d92717a8c36b13d06f417942"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-split": {
+      "name": "hero-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-split.go": "67799f855dc84f6a3ab7ad148a891c7aff04803c22d4b88d8ad02e3e1980df99"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-split-extras": {
+      "name": "hero-split-extras",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-split-extras.go": "52fae457a4dcf9efd256e9d9aad39f6c62c4d281bfbcf4726355ae23c80627ab"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hero-split-media": {
+      "name": "hero-split-media",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hero-split-media.go": "647d572b0e1496460e406a59339d67239d8434d2f8fc52a2900cc91668e47e0d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|hours-simple": {
+      "name": "hours-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/hours-simple.go": "87e0fda102f33005119b0a751c0c358666834b669f8bac04cf233011217322bb"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|icon": {
+      "name": "icon",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/icon.go": "ebb2922c39c71fb4ced2594bec69cefdb97f54bd29473ac73f8cdd75d3d01d03"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|icon-badge": {
+      "name": "icon-badge",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/icon-badge.go": "7d29dfd984921b1d8b8ce25f35d34f36e6456747c297c0f0b7393cfdcb26f4a2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|icon-tab": {
+      "name": "icon-tab",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/icon-tab.go": "e44cf9ea15523f05c787dae340d887280b8bcdf2081bd453dadd4f50001240d3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|icon-tabs": {
+      "name": "icon-tabs",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/icon-tabs.go": "cf949eeebe6234c8428d660b2e15e2501ef9ae333d700fc6202a9ee3223f5e59"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|icon-wall": {
+      "name": "icon-wall",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/icon-wall.go": "18582c30cfcabd909f887b95897ffc1eff98be11f8e35ee9fe4b2b0e1c2e1556"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|image": {
+      "name": "image",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/image.go": "13364bf3b6315dd7955196d05742cd46234082290f8832a46a803a37815f84db"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|inline": {
+      "name": "inline",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/inline.go": "028cecced2bb5e349a5731c48aa73718fe142c54bc1b36a57a7c621d656400dc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|input": {
+      "name": "input",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/input.go": "8253f0c260e1063a0a1b896aed8dabba6c34c41c17426e4a6e0c3732e98529f2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|intro-simple": {
+      "name": "intro-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/intro-simple.go": "939436d026c52fad195db7295e6f46e5fbcb8f6d2df8e9c91fc8e5d348bd220e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|job-board": {
+      "name": "job-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/job-board.go": "3410a51ce65216c93a650965a2ad3524a200e2bfc2a611a27744797b7895fc8b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|job-cards": {
+      "name": "job-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/job-cards.go": "8f08fb662966d103d7c1405945812f8be3eb780dbfeebcbdb464aba7c57aaec0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kanban-board": {
+      "name": "kanban-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/kanban-board.go": "465ee872bbf4be4abf8f6b45283017408002a13bef0c4c1e2481443456d2a2fb"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-box": {
+      "name": "kit-box",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/box.go": "aea95337f19469b50a6c6bf0fd33068be66654f2406c1423c66511964052471b",
+        "internal/ui8kit/ui/box/box.html": "013fa0f80e9b704ac06f7f60cb71ee862812e9136a7f0cf61d814bc4c8e22914"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-button": {
+      "name": "kit-button",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/button.go": "9e60a159bcf6b6935dfa97926877a994b541bbf49e7a22fe6385ee155792ad3c",
+        "internal/ui8kit/ui/button/button.html": "fd87307cfcefd0731061aa37e2f2a2a6a81ae474c4419075bd4bec197fa56b1e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-checkbox": {
+      "name": "kit-checkbox",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/checkbox.go": "3abb2aeb198228164da1b1aef99cdaf5aeaf1000431b240238c2e71eebb781ff",
+        "internal/ui8kit/ui/checkbox/checkbox.html": "ad5bc12efb2e9c1b385c573e2aa60e15eee1541fa3939f3e7637142e4234375f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-dialog": {
+      "name": "kit-dialog",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/dialog.go": "399702612f4f6c798a3233312794c3efd19fd468441bb3e5a69123015ed4b1ad",
+        "internal/ui8kit/ui/dialog/dialog.html": "03e8a65c18dc137f70f71a9ed91a03798511eb32951734bdbd37aa8a2386e1af"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-disclosure": {
+      "name": "kit-disclosure",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/disclosure.go": "54b8d9de84447ec3ae93ee7beed812adfb01c1030283bf8371d0afd120c87fe7",
+        "internal/ui8kit/ui/disclosure/disclosure.html": "700383e229d6e30eddd5cb3f7cc599a48899f6624df3b3a4ca14fbf123c4059a",
+        "internal/ui8kit/ui/disclosure/summary.html": "1a5743187b098f1a03f1fc1310e5185ce4d264462497bb14bb717626cc4ba55f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-form": {
+      "name": "kit-form",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/form.go": "febcc3511af5c1b2e51e55c7c3db685a452fb5ee9d622135c5fd15f2ebeda182",
+        "internal/ui8kit/ui/form/form.html": "99b455b7e064f04ae73a978dc77972e659f6991d06e281b79e7c63b55e8ca05e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-icon": {
+      "name": "kit-icon",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/icon.go": "f117cd519bebb23d143b6a4dbda119e385a2e7eae31cf6a243702047cb716a26",
+        "internal/ui8kit/ui/icon/icon.html": "ceef0290dba3097fbe78d32fbfc238a180ae85b169f1a4d93e3c29364cf27750",
+        "internal/ui8kit/ui/icon/icon.variants.json": "3411086ff914c3d68ed81fa575f1ae22b6b5202198d505de4c1abf1509d8904a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-image": {
+      "name": "kit-image",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/image.go": "371e1207edf9a84d95af771eedd855763b68f879545630caaa44036f8036a028",
+        "internal/ui8kit/ui/image/image.html": "85657ab13f398e01f18e3cb6796cdb54d0457e4debbe2f495523b3882f4fdd16",
+        "internal/ui8kit/ui/image/picture.html": "3db90c43cf3e440bdd4af4b28680a02e07b0a0e04235416e2d86c6a6e17c5b7c",
+        "internal/ui8kit/ui/image/source.html": "d57f48be964c114af165c0d226f2b3555ced28685c382b75933d76fdc14ca143"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-input": {
+      "name": "kit-input",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/input.go": "637092a1e92a7d285e16d2e400365e8356ff32776aeadb56694298c3bb8adb09",
+        "internal/ui8kit/ui/input/input.html": "f708afbea9a1400088360a9b387d0fb3d2b2ba6dd89b5edd0ffd46b0575bcbc3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-label": {
+      "name": "kit-label",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/label.go": "ddf903c94ce43c25472076a4dea53599856b3603dc47c239dcb6ecd1089951e6",
+        "internal/ui8kit/ui/label/label.html": "28d26a8f3a432e1a868ea29e2df73297b070d259854cfb63748f03378bc295b4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-link": {
+      "name": "kit-link",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/link.go": "7e1acacef5bc4445e23e166d01826c12e1107540ff7aac555cdffd7267f8aeca",
+        "internal/ui8kit/ui/link/link.html": "ae3451e88cbb5e28cb56374b70d92b0103969c0d4d91aa41c459bd74cbf09dd4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-meter": {
+      "name": "kit-meter",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/meter.go": "0defca0778b90a340d39701afc9827cde31c809c46489a2e85112992ff9c675e",
+        "internal/ui8kit/ui/meter/meter.html": "65eb22efe1d5bd7cd6fc7dc1f97c728d2fbb9479e33a1a756dfc31a0403b7cda"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-progress": {
+      "name": "kit-progress",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/progress.go": "bce26f3bf26a383ba131986f1aec15101eda40bde22ff14160e9b4f018818319",
+        "internal/ui8kit/ui/progress/progress.html": "743b3f13421f5baf42beb5050efa06e5ab11acd9dbb19a15b9ec679f65d523d7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-radio": {
+      "name": "kit-radio",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/radio.go": "e04bbb4a5067ce5d535350ea3583f99b116aaab31eb304b183850f720ec25b71",
+        "internal/ui8kit/ui/radio/radio.html": "5906f4b738339889f86138afb5f2d06bead9c802569a5e34c337d1797aacddd0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-select": {
+      "name": "kit-select",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/select.go": "fde5a25d0b344a7eef8a3460389c688d18e8adde8d156d018c827108684b2ace",
+        "internal/ui8kit/ui/select/select-opt-group.html": "a73a2aab878193829d76c724ca53114db85b2e9d2f737dd623dadf8dd3c3bb1d",
+        "internal/ui8kit/ui/select/select-option.html": "d8b302d171cf2f5635b869c8e8ef6b1ac5bc327781bf68fc45dbeff9dd58881f",
+        "internal/ui8kit/ui/select/select.html": "ed06fac6721d5f8fecd8d92b2614bb94b8cd685857a712a0bab5d43a358d747a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-separator": {
+      "name": "kit-separator",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/separator.go": "d5e373447e03a1c37ff99eec8949a637263f2b8f02c5219337fe6daa2cbc323d",
+        "internal/ui8kit/ui/separator/separator.html": "b64a1ec64a958d4450e00f0856986f38cf0d3e517aec0bafd010f9b6b6ba49ed"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-switch": {
+      "name": "kit-switch",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/switch.go": "c2d1081f1f6cb931b512e51816c15950a7ba48a9688724eaad06fc4b91d07a7d",
+        "internal/ui8kit/ui/switch/switch.html": "d394605c2e856f89ec840ff9317cfb628d4305456007cb90fe002334a6fbf21e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-text": {
+      "name": "kit-text",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/text.go": "9866616c13e627401aa707d1f3e6ee3e3d16606f692e1779913d84f983ab326a",
+        "internal/ui8kit/ui/text/text.html": "1b52cc1be43bb1bdf669ea63eaaf532520da6008d23a3286ec05433229a58898"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|kit-textarea": {
+      "name": "kit-textarea",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/ui/textarea.go": "aad786740b38b62da44b6585c910260c093b80d69609e172f2682d91b930a6f5",
+        "internal/ui8kit/ui/textarea/textarea.html": "62e8931e4f018cc2473f7f8742911ddc3ff70ff3b973a508a13d3f86a0df438b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|label": {
+      "name": "label",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/label.go": "9b46f147a6d189a67c8d990e1ae10da2026da3c102ad8f93bd5f57d8255fd280"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|legend": {
+      "name": "legend",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/legend.go": "bc663ef349809ec665d92ff03e493779061ab81906aa03c45c78ef3c32e97b09"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|lightbox-gallery": {
+      "name": "lightbox-gallery",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/lightbox-gallery.go": "2ae1b80d050c1a48d0ae8963dfdf7c5a0ccce5f2b94dcb572217559ceff828d0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|lightbox-stage": {
+      "name": "lightbox-stage",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/lightbox-stage.go": "d9080ce621d532d9013e6c64fad487686b310d1d78e8b7e162721b401939bdac"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|link": {
+      "name": "link",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/link.go": "bf3cd112fe75ed7dce3b4c042a98c8dab7bf112606823affa48ec3ffd9630659"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|link-button": {
+      "name": "link-button",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/link-button.go": "ed9a560377b76a0daa98493256ffed1d0926b0a8cec0a3d63bc7efa313e8f4a3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|link-plain": {
+      "name": "link-plain",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/link-plain.go": "617093d8beafe9f0a43b7d8ad5ed75cfefa718f1649d5f7c603034db75253630"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|list": {
+      "name": "list",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/list.go": "f94ed865e699267b2622b1c7e1159d2e01865c4b30c7fb0936eb0252899b34bd"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|list-item": {
+      "name": "list-item",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/list-item.go": "acac914616b5f1f6dee7570fc3db46836c587e140ba74f74c96d131f9ea56480"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|locations-simple": {
+      "name": "locations-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/locations-simple.go": "5a54630901f44e6124a8cf161f56eaf1a1c20d902c3d12d147bf803194568a27"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|logo-cloud": {
+      "name": "logo-cloud",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/logo-cloud.go": "82f7d5425e1d1ed35f596ed79a7e6bbcbd49b617bda6ff5b3df6587877317ea2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|logo-ribbon": {
+      "name": "logo-ribbon",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/logo-ribbon.go": "60cf6e51fd3ad1e284692da49c6c4bc44dd57b67088bce4a2ff4046e187b648e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|logo-sidebar": {
+      "name": "logo-sidebar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/logo-sidebar.go": "6e780b5ab1c3b228efccb08fe15a3f076a220e64cc6e97d4cf5777e461ad1f39"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|logo-slot": {
+      "name": "logo-slot",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/logo-slot.go": "fcc2c675b3259e0c1a80fdad8d39af039edc1cb2a9acc84b1c4ca65d11af1c11"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|logos-simple": {
+      "name": "logos-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/logos-simple.go": "252c7364afd4aa80a03a7bf3b15943462681cef761a14749b49b8089babb3f51"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|lucide-icon": {
+      "name": "lucide-icon",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/lucide-icon.go": "20bc637b2a3fc859150ce5dea91245679e2252453cb60c0d6ea659657aa87590",
+        "internal/ui8kit/icons/lucide_icon.go": "03b1911c334b1c5467a7de272f50fb9cda8500c540dc739d2c64bfce2f783b21",
+        "internal/ui8kit/icons/lucide_icons.go": "ca78a1f913a819219e13ebd1ccb29cd14265ca6f58deef4cb4f8cd75dab83e4c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|meat-cards": {
+      "name": "meat-cards",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/meat-cards.go": "f37ed8e3139f0fcd708f90e8e0bec897d9ecb7e01af1ad6e8b5cfa6e42dcb500"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-contacts": {
+      "name": "media-contacts",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-contacts.go": "f6be1b30e6066b932d41f54119ff0aa6ee44a7733ae41a806f7645b725f41e34"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-figures": {
+      "name": "media-figures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-figures.go": "7939d3912a72ee5314133e8d22bb1cd4b9e557494254faca851818ee8d7742b7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-frame": {
+      "name": "media-frame",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-frame.go": "8b17db13fbc2b470b70973eae0c8be6e98e4108a7068df107d7d6ed4a9cf3cfa"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-list": {
+      "name": "media-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-list.go": "89089a6f7ba6d82d70088223986f91a93a1a6107df5b8fce7b65230e2e48176c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-posts": {
+      "name": "media-posts",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-posts.go": "bbded2ba277a7eec99b6da51e6e0a817b797b093a458c586eddfbc2b036abea2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-review": {
+      "name": "media-review",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-review.go": "096f3e759ee2ad1a8869ab358bc862f0249fbf5db5bb718187fdf084ff0869f3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-steps": {
+      "name": "media-steps",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-steps.go": "b25acb37dc0f7ce0386cae3dbebfaa501838ef3fca6728ae2a606076305fcc56"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|media-topics": {
+      "name": "media-topics",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/media-topics.go": "d8c31a9959be4a0e38e09cd50efd277f2bc7ec435dd04472491c53a7d5a626f4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|mega-menu": {
+      "name": "mega-menu",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/mega-menu.go": "a587d7f55b86725cca8fa16a0f7b52700616b31a4a9c414e040c298cad529543"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|member-row": {
+      "name": "member-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/member-row.go": "4410d309203332c53aa7c934d82fa80866a379663d66fd82085ae41c489e84b7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|menu-board": {
+      "name": "menu-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/menu-board.go": "c17d3ff251e01dcca01572d853b6c6c4c7871aac20e91cbb101862b305ba84fc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|menu-entry": {
+      "name": "menu-entry",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/menu-entry.go": "c46a69e159fe923f1e09a8cc8c7aa63de73d0f048e176655a33481ec25bfdcb4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|menu-row": {
+      "name": "menu-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/menu-row.go": "913d830a31695789776988eeb14b4c0ed6622aec439540e7ab0d3c6ad08134f9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|menu-section-nav": {
+      "name": "menu-section-nav",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/menu-section-nav.go": "7a737f9c9835d5510a4137ecbc9fbe0b7897d6b9d5bfd110ae08e0a91850b8da"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|menu-simple": {
+      "name": "menu-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/menu-simple.go": "6ed890d60c66b8ca92f83076dbc3c4b82639e6d61ceb9fbe9cf9132648b7e9c3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|meter": {
+      "name": "meter",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/meter.go": "5aab7ed4378368e744e551bb89ca6d72fae7685e39f4602f0f75b3a14520ccab"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|meter-row": {
+      "name": "meter-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/meter-row.go": "7cc2c1a875e1b8a48a338796e16ea7cf12bb750fa2a0924d28255ccae63f3490"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|metric-row": {
+      "name": "metric-row",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/metric-row.go": "1896d1261b6e1729c2be2fa84a0d06582d24ff986583de35fbb3a9688fbb7c92"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|milestone-timeline": {
+      "name": "milestone-timeline",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/milestone-timeline.go": "1a1b0ca31995899ad9341ede7047628b294e3615bdec3594f2cf6cae7dd1e802"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|nav-actions": {
+      "name": "nav-actions",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/nav-actions.go": "2ef8b431cb27228af4c675ac72ae19a58aa59a36cabfbc25d0c84215d5964499"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|nav-bar": {
+      "name": "nav-bar",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/nav-bar.go": "6a0dbe69fdd7fb0d133f67b764c8fdcb8f3b9155c2f6108ecc2894269f44f4b4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|nav-bar-menu": {
+      "name": "nav-bar-menu",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/nav-bar-menu.go": "89ece482ddb7e1ddbdce02a51b9aae76429d234643a420f533e14f21fbfd0e92"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|nav-block": {
+      "name": "nav-block",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/nav-block.go": "e511d0c8d4545d32cc0b9fd58ba78946c1f2aad3822b49b63f4fca16be0d18f9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|nav-item": {
+      "name": "nav-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/nav-item.go": "bddba1f333433ffa1d2a27a75bfc45fb8a95395a11959b04f7a0951265dc2cd7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|nav-item-row": {
+      "name": "nav-item-row",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/nav-item-row.go": "f3be790d6c3f17719c0983a26619b2c1e4711ef392a4d15ac103f6576f9d6f4d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|nav-links": {
+      "name": "nav-links",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/nav-links.go": "456a9ebfb72a692c2c0940685763e80cca989adfda2ed0ef86c14845cee58d19"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|newsletter-form": {
+      "name": "newsletter-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/newsletter-form.go": "d62710a1c47c18f67a9841a51d6e2063618c3e6e68ce006e36f32a0e0a8a2de4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|notice": {
+      "name": "notice",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/notice.go": "22d8bb68f72b5f9defc61ccd96e8e461d31884ae89e71865249cb6f4deb12f28"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|number-field": {
+      "name": "number-field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/number-field.go": "cd405a7e2d96cdec2ee3311a144e2bda531be6d889f4d4e2138bbf272529f46d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|offer-media": {
+      "name": "offer-media",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/offer-media.go": "77857caede23c333fc7d698223755ecab175c7f9b5311b7dcaf84a715c835619"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|offers-simple": {
+      "name": "offers-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/offers-simple.go": "6dc5cb8f0154dc24508e87a1ccf49f7f96bf98a9107f121df692c845f9fa8dca"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|option-chips": {
+      "name": "option-chips",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/option-chips.go": "2b7edda7f9b2dce374f4e78de882f81b686a9ea2699c4d73929037d2e72a8fd7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|order-rows": {
+      "name": "order-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/order-rows.go": "8bd68c0769039fa41809433cc8a27c7315d682438f766805c9e361db9a59acf7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|order-summary": {
+      "name": "order-summary",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/order-summary.go": "f558f69e26c8e4094277028af92caa528a0f7300a158c13f24c7f4e6455fce3a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|order-table": {
+      "name": "order-table",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/order-table.go": "f5fe97d65029813f388addaa460cebe9c24d594360c9463bcdeee167f3d6d81d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|over-media": {
+      "name": "over-media",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/over-media.go": "a59d53eae690ce7ee96491d7d4bf6a25b8a97e763d7f7c737607a5d46b6d93a1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|page-aside": {
+      "name": "page-aside",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/page-aside.go": "0daaeaa993c44ce5580b2d4e2738510b79956e5f98767a83da88cb725b84f6b6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|page-crumbs": {
+      "name": "page-crumbs",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/page-crumbs.go": "09b07efcc75b4d146366658362d415ff71a159f723f6a3de103ce0cb5d3aee5c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|page-header": {
+      "name": "page-header",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/page-header.go": "4b487d8587c1a4ef70966618cb1b2c5bc31fb4c1f3e581f8e0e467f96703f0f6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|page-intro": {
+      "name": "page-intro",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/page-intro.go": "30a5073fc98fcbd1d1d3cb488fa7d0ea06fc81f3cfa642efcc9d6469682d8c62"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|page-trail": {
+      "name": "page-trail",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/page-trail.go": "1ab6071710bb634c2f1a1b03fe6047a807a48b4a1103db4e4303407b8fb6ebe8"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|pager": {
+      "name": "pager",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/pager.go": "dd4d771756e88a52618119a6e5b61c0322ab7d725d7bcac5a186472deb9d96a3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|panel": {
+      "name": "panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/panel.go": "f831ff0694cfc94e4d800001d2f0541ce419358816911707f6f3f1cff3001b72"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|payment-options": {
+      "name": "payment-options",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/payment-options.go": "23a26f7b1ac2fefc921e7624465a6150f6d308bab63a5edd0ad162b46413f646"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|photo-gallery": {
+      "name": "photo-gallery",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/photo-gallery.go": "147f9bff9d40e3e5a1dbd0c059a4acfde059cc0817f29cc5172243357e0804d2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|photos-simple": {
+      "name": "photos-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/photos-simple.go": "1c020127c6c83d1035d7694be57166b4aa39253e6b702b34a2ce33fe6e0e3cca"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|pill": {
+      "name": "pill",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/pill.go": "55d5824f50cc8e82f69f9631a74a4c1373ea651dfd592f662e86bc63315aee66"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|pizza-picker": {
+      "name": "pizza-picker",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/pizza-picker.go": "5fcb8d23da11720f0c222958eec3683558287d2a123829b9c6024201d59173cd"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-actions": {
+      "name": "post-actions",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-actions.go": "a0825a22cf0ff672081a25d9b9c5b707bc77389a6c24315adb938781f1421e4d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-author": {
+      "name": "post-author",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-author.go": "17ba8732c0e779e4d00129a799453c0930f4e09f5ee2559b2d62afec3f1fec2b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-card": {
+      "name": "post-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-card.go": "dc7835acde824f3dbb3647dd406e95e6a4b058897425ca6f1662c84e4da8f3e1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-feature": {
+      "name": "post-feature",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-feature.go": "135cb3e0fb377bf77592b71a7d95bd1222305d18cc59336b7774ccef77bc1a83"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-grid": {
+      "name": "post-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-grid.go": "8d0857c9f423aa4d5ed3e93da0c69ec38dfa3f1ed989c36f56f0b085104cf8f2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-header": {
+      "name": "post-header",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-header.go": "46735441b5e3200766a620fab996d70404818d58bc9aae010f973057538e08ec"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-mini-card": {
+      "name": "post-mini-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-mini-card.go": "b968b7ad068dcd111ca4db7fe1a5b63e9a7bdb4ab712498ad9659cf0dfb402e9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-outline": {
+      "name": "post-outline",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-outline.go": "d7d1691957454e959a0ecb2be3ac2bfa99fc8b304675dfa59437dbe7f65192ab"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-overlay-card": {
+      "name": "post-overlay-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-overlay-card.go": "0d44c362570e37014f394910647288e20a28cca8a831cb235819ae78130cb961"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-showcase": {
+      "name": "post-showcase",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-showcase.go": "b8459842ca1313f7303da0e2c54a66187796b758a07563eb66cdcca1f1636389"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-split": {
+      "name": "post-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-split.go": "ce9084f59adc99bb9d50c749be101d831c0b7075dbb55b181594c0784b8804b3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-stats": {
+      "name": "post-stats",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-stats.go": "5c857400f7a80da23ab1c08a6d4ff4f40480689683baba87d4b542bea36b24f3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|post-tags": {
+      "name": "post-tags",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/post-tags.go": "aea96a8ba955f6d993c5a604241be60ba6d691293bc3241ec0edf8b6a77ba38f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|presets": {
+      "name": "presets",
+      "type": "registry:lib",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/embed.go": "9a7ba38a1fc37df6c7d9c39122aafac01de4d80118081c1057d46b85dcc97164",
+        "internal/ui8kit/blocks/presets/defaults.json": "eb1fbc364e4219e4adde7908a859e1e2153665d01a9acb7de5b116b703a4df9f",
+        "internal/ui8kit/blocks/recipes/avatar.variants.json": "9590951af31740cda35d23d3b7af1cff0920a8e177766c49fcfa85602b0e8d2e",
+        "internal/ui8kit/blocks/recipes/badge-square.variants.json": "d9eaa4b55c6710affcd1101199321c9920940bab02dea5c6d78b4a2b43da5bab",
+        "internal/ui8kit/blocks/recipes/file-tree-item.variants.json": "1f554cf622646e0cba5188535de6beaa0a24cbf06469b8ed67cb6c54ac21684d",
+        "internal/ui8kit/blocks/recipes/icon-tab.variants.json": "084415b96337485086cc0d175c68361638a3b5361129bab471641d7f9b662005",
+        "internal/ui8kit/blocks/recipes/logo-sidebar.variants.json": "76d46d56dcf5012a1a814faf9c978896c6ebec477de58edd18a4c462c10c4831",
+        "internal/ui8kit/blocks/recipes/media-frame.variants.json": "66e806756d1c685e9dddf21f559884ede9d0824dc9e9258bc35434adba22a7f7",
+        "internal/ui8kit/blocks/recipes/nav-item-content.variants.json": "7918ca7821cd00827d2191f8863b3689cb97759620e62651070f220b0afd0d7f",
+        "internal/ui8kit/blocks/recipes/nav-item.variants.json": "4cd0ca1c66fd3d7095c1fc77f0ddde08509dc4ca01b05763f3033e647e53e956",
+        "internal/ui8kit/blocks/recipes/section-column.variants.json": "fa6e3feda495df5ec7ad0ad34fac9b9adec8e19fe6a0f8b356f68fbcbe3bb50b",
+        "internal/ui8kit/blocks/recipes/section-frame.variants.json": "a1d839c9637be8deb1aa264c6231e1b2322fdef2003efecb09459d5a5dbcf569",
+        "internal/ui8kit/blocks/recipes/section-head.variants.json": "c5ab7e927ea7a95d6067591e0e8c2abf2d5103e766b7cf3371cec68f868ad2d8",
+        "internal/ui8kit/blocks/recipes/sidebar-panel.variants.json": "cd7b7497c9b0559c667a97682ff90e22d5cfebe69a888ce99ece133907e01a48",
+        "internal/ui8kit/blocks/recipes/switcher-item.variants.json": "6d07b0f5aad4e0bef04b2787d9572bf3e6fcf916193642df9a05194f8b5831da",
+        "internal/ui8kit/blocks/recipes/switcher.variants.json": "379e3b44e3e4dcb9dc7078122f48d340f79209e626ccc2703d17fd863f48922d",
+        "internal/ui8kit/blocks/registry.go": "70a9736bbebc78a74d8fbb3f5726efe44d0e7195437e6164d680d76c5a374409"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|pricing-card": {
+      "name": "pricing-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/pricing-card.go": "8a32b43e840e923e786a7c51b3cbc398e05305672b5fba2f3ada5d949a51ee8a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|pricing-simple": {
+      "name": "pricing-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/pricing-simple.go": "d0893b022c583d337b8aa14c963f31cb62fb6b772fa01bacdae8c2cd3b61e7d3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|pricing-tiers": {
+      "name": "pricing-tiers",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/pricing-tiers.go": "affee6b231f871d76b88dfc4e6ae948ad8a7d7d79f1761648d7d12c353be9823"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-card": {
+      "name": "product-card",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-card.go": "0f34385148792e5f1775c82a984e61b231a62ebc12b55d8856942f2478e76b2a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-detail": {
+      "name": "product-detail",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-detail.go": "ce176f523af5dc150818d666eeecb93147d0f31a3955ea776e0ddebc048b3385"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-gallery": {
+      "name": "product-gallery",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-gallery.go": "4dd0c387653627ea6eef63480ec40006e35e98dc084ed193692930f05ba26185"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-grid": {
+      "name": "product-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-grid.go": "154dfe347d98dcbf5d2ad3f2246cd18600dfaa64806f223b5710ccece2179b71"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-info": {
+      "name": "product-info",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-info.go": "ee848457b575e935fe664f4c0675028dcc8d3dedb8f3e561e2b30f57a2d5e3c0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-price": {
+      "name": "product-price",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-price.go": "aaa3668794f3e8b38c7ab4cf446e45a2a0310132367da890e08d86f6640a6f24"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-reviews": {
+      "name": "product-reviews",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-reviews.go": "e577ca33773945853eb44079729ec292697b579736b879b243cbf98438b5f11f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|product-simple": {
+      "name": "product-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/product-simple.go": "cbe35143c0dcb8b437de2ddbf61d79d1c139505c5771392c77e5ea8224f95eb7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|products-simple": {
+      "name": "products-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/products-simple.go": "4b2468f59b52428d48973e96165b7eb77d554a8bfa2b2f92b06125ebaa1402b6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|profile-form": {
+      "name": "profile-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/profile-form.go": "155fef299e66023fc1ab1068fc145da657b8c479ae56fb82ce8582a242b4c9d1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|profile-intro": {
+      "name": "profile-intro",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/profile-intro.go": "4e98402a0e01ec0b0f073648c742be89ba0f85fc825e1000a40c37c8b55e5c4e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|progress": {
+      "name": "progress",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/progress.go": "e4f4bcd4d03150798f6fd1add6c56831c066531eee1678249a53bda939fd4fdc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|project-grid": {
+      "name": "project-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/project-grid.go": "ea6c034ee7c8c64378d845e0240373975bb01a3f97e012582b378068f721cc93"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|project-tiles": {
+      "name": "project-tiles",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/project-tiles.go": "4db093e2efd66fd88928084f37713e79dd4e13f867d7b55ae75a4c53a135df55"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|promo-simple": {
+      "name": "promo-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/promo-simple.go": "c1839d0c0dc06b6193706e9b2e67bd831654b4f28df92143ac4c8170a3d79146"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|prompt-composer": {
+      "name": "prompt-composer",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/prompt-composer.go": "e7166fcaa6db427012379ba60ca869a1d3cc16792c3eef3159b3e94c7a4429d8"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|proof-band": {
+      "name": "proof-band",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/proof-band.go": "99d1ecb26ecdffff0be659a42324af235a8acd045ff8dc51cff1fb4551bccf01"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|prose": {
+      "name": "prose",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/prose.go": "6f3a91e77cad2c5b3df2e7866496aae1e53bbbec5ce35148e8456c2207a30615"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|pull-quote-simple": {
+      "name": "pull-quote-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/pull-quote-simple.go": "66a87fcdc9f39e6898c14b2ac01b88c3c43ddfdc636ddc4602aec0da23eeea71"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|purchase-simple": {
+      "name": "purchase-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/purchase-simple.go": "feefdc80628cb85230f58eaaf861bbd43c81914bdb324bc219ca5142ecc8c2a1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quick-order": {
+      "name": "quick-order",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quick-order.go": "cd91a4e86c93985f2e42fcc4b944fe5092c7477ee09ca07f606851f2fc25923f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quote-card": {
+      "name": "quote-card",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quote-card.go": "411d1445e24047b21e95f30fa9b17b5df84127583584e625f781043e9d72499d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quote-figures": {
+      "name": "quote-figures",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quote-figures.go": "4839c95ea208df88e3fa5c2439d07161676d9298bf86a55a644421ea4465f0e6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quote-logo-tiles": {
+      "name": "quote-logo-tiles",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quote-logo-tiles.go": "1bea8e54e9e1895822f6b7f5d2f0a9cee557fa307d703a77e3ca47c633e174bd"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quote-proof": {
+      "name": "quote-proof",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quote-proof.go": "78daf6f5e27413879644029599f5694b147faff3786690250d3f246ae7f56491"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quote-rating-panel": {
+      "name": "quote-rating-panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quote-rating-panel.go": "6146e57f43924f5f5c555da4d8863d3733c853ab5abc8b1eeaedd3584d02915c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quote-slot": {
+      "name": "quote-slot",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quote-slot.go": "2f1538d6477b7e8f0b14ee5f962b472aec29cd0ab5be49d5ca1baa4007b95329"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|quote-split": {
+      "name": "quote-split",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/quote-split.go": "2a759af14a5771218219fdfb89326b78741dfe572e96a17b32ca90191f8c3f42"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|radio": {
+      "name": "radio",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/radio.go": "1e29b4ea02928ef97d20b9ee56f6ce59f8a3a7cc4178a33c367f04fcf9ddf7b5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|range": {
+      "name": "range",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/range.go": "90caa904a3baccd9d99246fc8d4c7a230b0e2ecca1d4f5194edef25de9a51366"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|range-field": {
+      "name": "range-field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/range-field.go": "c250371cbc74812c72f76976361c2755cd32c297853bbb54c56528eebf69e55e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|rating": {
+      "name": "rating",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/rating.go": "6db50f074f83f06fc6f1464cfc3eb8b11a318e120304dfe65375d99bf18b7d87"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|rating-simple": {
+      "name": "rating-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/rating-simple.go": "e8dfa37fdd264cf83d3e49b5e6504b5880349392961e6769ce3a97e60c9236a4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|recipe-kits": {
+      "name": "recipe-kits",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/recipe-kits.go": "d628009631ecc0365a256f59361744119b50017b1585ce1f6fbff72f62dc715b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|recipes": {
+      "name": "recipes",
+      "type": "registry:lib",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/compose.go": "306a071ed0d97246c73d9046bfb26bfc72f91dea682241e1e7ec5ff55617448b",
+        "internal/ui8kit/compose/compose.json": "0b2da150013e08566bcac895c9e44686d3c2c80ca65e7b4dc5234c53b74dda2d",
+        "internal/ui8kit/compose/lucide.go": "d8498479dd0731a93d27d75a7085129aa355743c4cda60f28965d79097857b02"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|region": {
+      "name": "region",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/region.go": "4482ab0248dd347f3d4c817483aabfa56c3b44a97cceca79edf29de3c8c7e77f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|reservation-form": {
+      "name": "reservation-form",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/reservation-form.go": "f697879a7fafc1feedd56a7c1da14e2e8139caa1d6518f66db7028147038270a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|restaurant-menu": {
+      "name": "restaurant-menu",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/restaurant-menu.go": "522ae486372b344ea5dabf7138d71b73f5eb190319753471784e0f9e55849b99"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|review-list": {
+      "name": "review-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/review-list.go": "72d988e880099abfecc9a33cb3ad0e58aaf317ebb61470e6c1407492cbef44e2"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|rooms-simple": {
+      "name": "rooms-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/rooms-simple.go": "b7ab9acab99c360fc786d98db3018dca6da89b7c0555b3a837d860d0c50b17e7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|search-field": {
+      "name": "search-field",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/search-field.go": "581fd0195e4c11f0838bc665d8700db347ba69b69ad950a022d33eb3aaa3fa02"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|search-palette": {
+      "name": "search-palette",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/search-palette.go": "873fe665bf2aa2dc4b92119736709463a6d5592449cf139945212a7723b44508"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|section-box": {
+      "name": "section-box",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/section-box.go": "e00b5e3ff770a94ac5c2eb571f6528ded77d5c60e8ad23874a9b47818db52f99"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|section-column": {
+      "name": "section-column",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/section-column.go": "c441313283eff658d8aba58806b5d95614b15a3b7d49e7722f97fa715f3d44a7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|section-frame": {
+      "name": "section-frame",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/section-frame.go": "004d5e5554102e5ce3112c2aca80cf3dafb24d5d22d838183a3487d50655f798"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|section-head": {
+      "name": "section-head",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/section-head.go": "4819d376890b445f93a100b04782cbe929ad8a3493cdbdca6de71aab84b6f733"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|section-header": {
+      "name": "section-header",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/section-header.go": "a5fdbf5d11f02851e9d35f8202e850cdbd3385b62f53a2a8e8ddcb169acd6d97"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|select": {
+      "name": "select",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/select.go": "dde0647ef9c4a9a46b8daec9af63fe2c5a84ba8d193b78f9333aa08975f7f9f4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|separator": {
+      "name": "separator",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/separator.go": "ae609b7a1690deb5a46139fbaf536240bc7d7c455e04e772fb9f5665c8dfd012"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|services-simple": {
+      "name": "services-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/services-simple.go": "234010afed4465a671c493321048184f96043f96cc6bc3b5603e99aa5d9d2e2b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|sheet": {
+      "name": "sheet",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/sheet.go": "83a66d97b4d70afc0f201ec4e6fb2cdd6a17454febbbdcc3ab47c96c36a4450a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|sheet-close": {
+      "name": "sheet-close",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/sheet-close.go": "5c4df5009398c8eaf140f7d6e7c96e022ce8ab2f4e78b9594166568a0108acfc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|sheet-trigger": {
+      "name": "sheet-trigger",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/sheet-trigger.go": "f2258ea34128e7da36b09bf39a87f0aabd0f71e5d939c42c1d7e1a54c3d7a135"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|shell-content": {
+      "name": "shell-content",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/shell-content.go": "eefc70ccb897deeffb55dd34646117ae98359f2194ccca9a737d63c0cb5c55ac"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|shell-footer": {
+      "name": "shell-footer",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/shell-footer.go": "5c9a3721ec6a8af4a862425a35a87f9cece2a66f1af4b079e201e7543525e241"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|shell-sidebar": {
+      "name": "shell-sidebar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/shell-sidebar.go": "7d293d47432fe90b6edce27b345e2fb1eca75dfac216aa0c693c027cdb768ec9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|shell-topbar": {
+      "name": "shell-topbar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/shell-topbar.go": "b14c52dbbbc6bdac7275093564144b05c10ef42f17295ca2ecebac96a7b74c7f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|shopping-cart": {
+      "name": "shopping-cart",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/shopping-cart.go": "aac52e242b64954fe1e9a13847e377494ace2874c8defab1aae66d5838ff465b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|side-checks": {
+      "name": "side-checks",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/side-checks.go": "58ef469a2029ee45842cdfbd6122a7383f7e93dece42399f5bf9fefc783da246"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|sidebar-nav": {
+      "name": "sidebar-nav",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/sidebar-nav.go": "516f892fbc051e8b63e17eaecbefb3a36ed61805456bd47d20f514483e14800e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|sidebar-panel": {
+      "name": "sidebar-panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/sidebar-panel.go": "8c47a06868102e9baf199d88aa68da857269ea9032ee9d44e65eeb38fc4f319d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|signup-wizard": {
+      "name": "signup-wizard",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/signup-wizard.go": "3b8a317c43621eb0621dc8c1e0e180f8e8aa6e1e599d40bbe08f8d9d647d3b7a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|site-footer": {
+      "name": "site-footer",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/site-footer.go": "200a2fa761b162206d21bcd04cf693f3365d66485eb1fcb93cff27501c30e42c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|site-header": {
+      "name": "site-header",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/site-header.go": "58138f4c980fdaafd57cd618129a7055ab01c38ef2cac0482dda7a1c60d83ca6"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|sitemap-footer": {
+      "name": "sitemap-footer",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/sitemap-footer.go": "401acc90d53f10cebee5ead05180c6f5322f8787ea124fb4ff618febd78226dc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|skeleton": {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/skeleton.go": "3f7c68e6b9553b47e810b26eb4b74b44a5ed740a66b9a9de35aabad048e2a764"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|skeleton-layout": {
+      "name": "skeleton-layout",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/skeleton-layout.go": "754f6c43266d86d5bbfda841b10abe84207c3cd72f942f31cc0ec4a8e4fbb5ce"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|slot-board": {
+      "name": "slot-board",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/slot-board.go": "aac89235741696af4dc2c1de7f12a842ecfe66cc32fd8983e60f861361173532"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|slot-grid": {
+      "name": "slot-grid",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/slot-grid.go": "2399a545a479e05d65e4497212cc043b24776c53e008cdb1b7dc455047ab60b4"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|specs-simple": {
+      "name": "specs-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/specs-simple.go": "8cf8a117d95507a62eacd019175966c396275240037e7aed86893981da843a64"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|split-simple": {
+      "name": "split-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/split-simple.go": "40e61e18427ef341a89d436d114a8274918bba2e01c7f17a63dc4af852815866"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|stack": {
+      "name": "stack",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/stack.go": "0c2a91b42380d5736505f0344daeaf151e430030e6d02367a95ed6e6508a5b99"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|stat-figure": {
+      "name": "stat-figure",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/stat-figure.go": "313de04bafae9d8e5498bbf999f5d1b9d277cde63392c5e6ac95903c04aeaa0c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|stat-tile": {
+      "name": "stat-tile",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/stat-tile.go": "0f39734840c37d62a934604de843b7fdf2382136c3abd9f68d1ae1625b6b724c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|stats-band": {
+      "name": "stats-band",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/stats-band.go": "286a180f44f95f69679ac539077e4f7effe31cc72f051644580642fc63af8b47"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|stats-simple": {
+      "name": "stats-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/stats-simple.go": "4bf4eea1624058480f1ce1eccfc2f262350c8b1dda74706068e6e9eaf23f22a8"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|stepper": {
+      "name": "stepper",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/stepper.go": "170d32700383e16cbc0e9708cc98688eb7a1643b190e411ee83b4807a9489f93"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|steps-list": {
+      "name": "steps-list",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/steps-list.go": "c18f2b76c0a1fe1796c27c8bb44ee05730b851f8d02939cd7209c510e8750486"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|steps-simple": {
+      "name": "steps-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/steps-simple.go": "a185f4b579bbc4338e673feb376329aaf9d4a48262dce9271d6cdb76aebe13fe"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|store-hero": {
+      "name": "store-hero",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/store-hero.go": "6e55960d77a76c7bf7b75062993a69a457f98a5be22e505968d6e0228636b43f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|store-locations": {
+      "name": "store-locations",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/store-locations.go": "f35e326c60688307a09054900e85bd42fb2e5ad94b6b5876d94a74c626393a31"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|store-policies": {
+      "name": "store-policies",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/store-policies.go": "4484da1746965e54f8094fd2524a99e3ca10ebd919c160de52a5cffdb7bcf113"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|stories-simple": {
+      "name": "stories-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/stories-simple.go": "8f65e4fe75991c90e055d9475173f54b3203bf8fb1ac2fdf5d258ce1670dece3"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|story-dots": {
+      "name": "story-dots",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/story-dots.go": "be3260d621391bca974f7f6412dfd6900773666347ea2d3f8e0d6d6dddfd4cb9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|story-panel": {
+      "name": "story-panel",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/story-panel.go": "d006174ddd9db954ab37edde26dea124746c708783b2a52df5a23e1ca2abb58c"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|story-tabs": {
+      "name": "story-tabs",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/story-tabs.go": "74e58e70bfcad72d1dd490fa9a5197f22bfa18a972a515d279e8d5938c704be9"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|summary": {
+      "name": "summary",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/summary.go": "412022cc82230761603db6f1e8b7a25fcb4cf80b9c6bb9725a065ca6a7926b5b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|support-channels": {
+      "name": "support-channels",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/support-channels.go": "dd5ae911d0ab484440f0bba7a154c9897bf14af8718006b6768eeea94d297a0a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|sushi-sets": {
+      "name": "sushi-sets",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/sushi-sets.go": "dee0d30de6ec371861871e18098a311b196bb0808ab5293bbf6ba5b44e88a440"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|switch": {
+      "name": "switch",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/switch.go": "b5dd02f48d044ba82ba2538c7e4c5c0c3f9758ae45458d8f0cfe4fe00790cb7a"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|switcher": {
+      "name": "switcher",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/switcher.go": "0545472271305db8355673293028a71f3f6c6b0a09bd85b4adafa5aed50aad78"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|switcher-item": {
+      "name": "switcher-item",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/switcher-item.go": "69a037442ec17c16eddd598e833ac8025ad991a29413612a9b0b0bd0ff7fbd86"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table": {
+      "name": "table",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table.go": "f6b5ee8757c727f128ae4e0fec83f3c90aaff51b215e93daa1b7de1b08055296"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-body": {
+      "name": "table-body",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-body.go": "f41049d0694952dd59ca55e99854123c3c001fdfda27ee7d539056e71b8f96c5"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-caption": {
+      "name": "table-caption",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-caption.go": "8b8e844b3ad471f8a214b85d8f095b2b3fa4c7687c886282e437e1ef0c541f83"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-cell": {
+      "name": "table-cell",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-cell.go": "99ff17a95f0dfb50691b4d7b562b1a347fd9f56cf40f9a3a7273f39de8e90cb7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-col": {
+      "name": "table-col",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-col.go": "6ffde98c09a595d9671dcfe634e569376044014764ba4fa55f4a4aab1da4579e"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-col-group": {
+      "name": "table-col-group",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-col-group.go": "2256cc4a77ea5258c1588c7309f27a68d9a03086bcf8bcf4ea82eec0b7792bed"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-foot": {
+      "name": "table-foot",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-foot.go": "b1f04a61aaf6957e8db0c97b90496c3fd7c81f891dcf7ae85471772985e5ee5f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-head": {
+      "name": "table-head",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-head.go": "e645f5d521d2f6280a8d312eaa82abd48e85ce2380ddc715a33c5a61b3bb1078"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-head-cell": {
+      "name": "table-head-cell",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-head-cell.go": "b605cbc9c1aafddb57a18b07a88ce7c98b148bf816d9d6c3fc9d3488bbc157aa"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-row": {
+      "name": "table-row",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/table-row.go": "14c6ca92d0a5ab1be6508588c7937193b4ad02576f08931681bd5399402aeccc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|table-toolbar": {
+      "name": "table-toolbar",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/table-toolbar.go": "1f017e205238e89dc6533c29473da5fc1a4f9016408185456d070d8e0ddc1edf"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|team-grid": {
+      "name": "team-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/team-grid.go": "2bea385ada2cf5c974908f4e1b6e828b806c71a7b86368f1c97ad8624bdcc3ef"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|team-simple": {
+      "name": "team-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/team-simple.go": "3e2e46697621848ce7b1190d5a5874e330fc20a27611b91e53dc2184f77610da"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|template-grid": {
+      "name": "template-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/template-grid.go": "b885c262bc7250535ef3203a12b5a36e1b1ca7f00fad14bef49576c33757ed65"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|testimonial-grid": {
+      "name": "testimonial-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/testimonial-grid.go": "03d963786a47634e041b6a4e80fdcbaf2675203e0ea846a71683aeface8183ba"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|testimonials-simple": {
+      "name": "testimonials-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/testimonials-simple.go": "caef55f8a94aad1b12a564a2da17f7086807df9d35da90243aa1907c1691235f"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|text": {
+      "name": "text",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/text.go": "8c4b9d8e2f382f1f258f50f37b8a3b64bbd8ac87e5dde00b559e3fca0544b724"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|textarea": {
+      "name": "textarea",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/textarea.go": "26b4ded5fe9ea09a3458a0a4fb14b1edd4b757986d7309bf487ad7cd1cb51225"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|theme-toggle": {
+      "name": "theme-toggle",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/theme-toggle.go": "191b8660db207708185760d1e61a27f79bb28da08a33e6b23549b735386c0a8d"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|timeline": {
+      "name": "timeline",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/timeline.go": "a08406cc921365024697bc44fed80cc93785c2fd0665dad8d4d1c4a4643d1297"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|timeline-simple": {
+      "name": "timeline-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/timeline-simple.go": "97735d876a306c9969a40e3ba3bce95291ff6d70501f2bde083c79504325f114"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|title": {
+      "name": "title",
+      "type": "registry:ui",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/compose/title.go": "3b2f488f40504874accf42e234296a6300a0ec71d9879132daf7e03df82cdafd"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|topic-chips": {
+      "name": "topic-chips",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/topic-chips.go": "ed0166beab174422b7f204174985e7b102a5d473f23d6d7b59b7c2dd45d3f359"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|topics-simple": {
+      "name": "topics-simple",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/topics-simple.go": "ba77dbcd318ced5aad4c921fd8e276834dc7816b3690e2647f87bd4ebff0afa7"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|tour-callout": {
+      "name": "tour-callout",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/tour-callout.go": "648330ad4305faa614016748e1dde442cdab5a49960382ae338fdd83716bd586"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|usage-calculator": {
+      "name": "usage-calculator",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/usage-calculator.go": "fc3a7a6ce18d3a0947d898c48230316d20395279eacbe9ae09b47404302d7519"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|usp-strip": {
+      "name": "usp-strip",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/usp-strip.go": "16c7e8b8dc8e8842639e5510018f3b165d1fb82e7a785a68f51cb737bb2e5c79"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|utils": {
+      "name": "utils",
+      "type": "registry:utils",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/orgutils/cn_merge.go": "b442cf7fa2f792fec5bee0432336d124ff2a5eb5dc5db1fd08f234b006a46585",
+        "internal/ui8kit/orgutils/dyn.go": "63f344c2e51bceec79fe0db822e1499f7ef544338356f22bf3098499b31de892",
+        "internal/ui8kit/orgutils/expr.go": "6e5b7ddb22fd5a051ac2064f5d14740f6e7110f3b57151df3c83852ac3a66a4a",
+        "internal/ui8kit/orgutils/heading.go": "f07d9704431ac6dfbc86a9c54d08abcd5556ead910b94bc3771c926000352677",
+        "internal/ui8kit/orgutils/html.go": "e09c5dbce4bb0ddb24f47308cd4e252d5ecf6a4ddb3fecec6d99c7b21a24e62e",
+        "internal/ui8kit/orgutils/safe.go": "6dd0606ca97ed74ca748892ca7c68d093be724ef6deb60a520f0812644beb037",
+        "internal/ui8kit/orgutils/tags.go": "193338a004b4c980e291cc9cb8272224ade438413f975ab1c6daed1c4dea4501",
+        "internal/ui8kit/orgutils/utils.go": "9e353d6ffd916fb23a1180158d782825d9b00b4030dbdbab01e0c8c9946a5d93",
+        "internal/ui8kit/orgutils/variants_json.go": "3c7d4470074379084c398a8943b93c385efb6da8d8aed7d9e07af734c140f301",
+        "internal/ui8kit/ui/funcs.go": "4c6653d31c5a98f862f9ee531bd632ee045f1b5e91e5a84e6daba81ad788c064",
+        "internal/ui8kit/utils/cn_merge.go": "2761e3565f991314e133f670776bfd342eecf1da2c4b52f72f880e05d3e957b7",
+        "internal/ui8kit/utils/expr.go": "7ba271048a998099aa7be5257b421efc6683e1502e6c08fb20d9914b9dca7fc0",
+        "internal/ui8kit/utils/htmltemplate_attrs.go": "7fbf48b631a59de9f1db80c21bedbc8d9b045504cd5f25e77958083375e3ae99",
+        "internal/ui8kit/utils/render.go": "b9cb1ab209ddfdc33533bb45c13442f2f445ba1bb2873b6abfb25c696ce07779",
+        "internal/ui8kit/utils/tags.go": "6008315e81150bb75b3b907ac412f048b38d2e4e548d240733a06b83369bf66a",
+        "internal/ui8kit/utils/utils.go": "883771cc751e601980375f2a62c3c1bcd0eb52d2c8bd86cfef4652d4b26cdd07",
+        "internal/ui8kit/utils/variants_json.go": "0d0d1343368b25ff1a901b99c81e06908ade9babcf61fe17b6c685abfab251cd"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|veggie-box": {
+      "name": "veggie-box",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/veggie-box.go": "882453217c0f597a46e61c61a882e04377c16c57eb94983585f99edffaef56bc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|video-grid": {
+      "name": "video-grid",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/video-grid.go": "2e7b1ed3a4a9197875d685141dac048dfd8620b6b29bf70865d36883528c71e1"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|video-modal": {
+      "name": "video-modal",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/video-modal.go": "bb64889d845f33cc7ea33b2d96445f7a721f3b3dd376d7254e555d8a422c129b"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|week-menu": {
+      "name": "week-menu",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/week-menu.go": "177d2d5c83ccdcac755ed6dd69f4752e461e9c78cd0cdf7126d9635cc03960cc"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|weighted-title": {
+      "name": "weighted-title",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/weighted-title.go": "7cd8e863c607867802e8b939ea584b2b67f8f80c856b73f47f4527d890809daf"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|zone-rows": {
+      "name": "zone-rows",
+      "type": "registry:component",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/zone-rows.go": "f3c42c43cddafd8d589febc58b14de437eeccbafb2100e12d8aba8d5f77873d0"
+      }
+    },
+    "registry.buildy.tw|htmltemplate|zone-table": {
+      "name": "zone-table",
+      "type": "registry:block",
+      "source": "https://registry.buildy.tw/htmltemplate",
+      "version": "0.1.0",
+      "runtime": "htmltemplate",
+      "files": {
+        "internal/ui8kit/blocks/zone-table.go": "0ee691a4380c617058b715cdbb4a8b7e718dac33113a741bcc0a59b8426ad9c6"
+      }
+    }
+  }
+}

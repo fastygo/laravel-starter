@@ -1,0 +1,4 @@
+{{template "layout" .}}
+{{define "content"}}{{template "layout.section" (render "corporate.page.body" .)}}{{end}}
+
+{{define "corporate.page.body"}}{{template "layout.prose" .D.Record.body_md}}{{end}}
