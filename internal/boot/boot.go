@@ -230,6 +230,11 @@ func Prepare(args []string) (Result, error) {
 	}
 
 	serving := len(rest) == 0 || rest[0] == "serve"
+	for _, a := range rest {
+		if a == "-h" || a == "--help" {
+			serving = false // `serve --help` prints help; it must not migrate or seed
+		}
+	}
 	auto := e.get("AUTO_MIGRATE")
 	return Result{
 		Args:        rest,

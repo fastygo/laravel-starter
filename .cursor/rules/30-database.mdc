@@ -1,0 +1,9 @@
+---
+description: Migrations, seeders and SQLite
+globs: database/**,internal/**/store.go
+---
+- Migrations only add (tables, columns); never drop or rename in place.
+- Seed data matches the Rust twin (fastyrusty/starter) per preset; demo content only with
+  `SEED_DEMO=true`. The first admin comes from `ADMIN_EMAIL`/`ADMIN_PASSWORD`.
+- SQLite is pure Go (modernc), WAL mode; keep `CGO_ENABLED=0` builds working.
+- Back up with `deploy/backup.sh` (online backup), never `cp` a live database.

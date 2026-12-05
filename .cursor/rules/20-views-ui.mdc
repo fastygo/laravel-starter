@@ -1,0 +1,11 @@
+---
+description: Views on UI8Kit primitives, Tailwind v4 and the ui8px gate
+globs: resources/**,internal/site/render.go,bootstrap/app.go
+---
+- `Options.ViewFuncs` is exactly `blocks.Funcs()`; app helpers come from `site.Funcs` only.
+- Use `ui8kit_render` primitives/blocks and `rc` recipes with `ui8kit_cn`. No custom `ui-*` macros.
+- Never edit `internal/ui8kit/**` (installed kit; `npx ui8kit@3.7.1 check` in CI).
+- Raw tags only where no primitive exists; list them in `docs/ui8kit.md`.
+- `make ui8px` must report 0 violations; app-level deltas go to `.ui8px/policy/allowed.json`
+  with a reason in `docs/ui8kit.md`.
+- After class changes: `make css` (Tailwind v4.3.5) and commit `resources/public/site.css`.

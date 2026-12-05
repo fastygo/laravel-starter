@@ -1,0 +1,11 @@
+---
+description: Admin panel resources, fields, policies and content types
+globs: internal/admin/**,internal/presets/**,resources/views/admin/**
+---
+- Resources: `admin.NewResource(slug)` + fields from `internal/admin/schema.go`, added in the
+  preset's `Panel` with `p.Add`. Content types are data, not code (`/admin/types`).
+- Every action goes through `internal/admin/policy.go` (`admin` all, `editor` content only).
+- Every POST is CSRF protected; login is throttled; production rejects the default password and
+  writes a generated one to `<data dir>/initial-admin-password` (0600, never logged).
+- Markdown is rendered and sanitised on the server; never mark user input as `template.HTML`.
+- Add a feature test in `tests/feature/admin_test.go` for each new resource or action.

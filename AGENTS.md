@@ -1,48 +1,68 @@
-# Laravel for Go Application
+# AGENTS.md — FastyGo Laravel starter
 
-This is a full-stack Laravel for Go application with an Inertia + React + TypeScript + Tailwind frontend.
+One Go binary: Laravel for Go (`go.laravel.com` v0.2.0) + SQLite + `html/template` views on the
+UI8Kit Go kit + a Filament-style admin. Five presets (`corporate`, `blog`, `shop`, `crm`,
+`kanban`) share the code. Raw, pre-release: it evolves with laravel/go.
 
-## Project Layout
+## Layout
 
-- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services.
-- `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
-- `handlers/` — Request handler packages organized by resource.
-- `models/` — Database models (and `CurrentUser`).
-- `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
-- `commands/` — Console commands and scheduled tasks.
-- `jobs/` — Queued jobs.
-- `events/` & `listeners/` — Application events and listeners.
-- `database/` — Migrations, seeders, and factories.
-- `resources/js/pages/` — Inertia React page components.
-- `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
+- `main.go` — `boot.Prepare` (flags, data dir, app key, preset env), then `laravel.Run`.
+- `bootstrap/app.go` — `Options()` (ViewFuncs = exactly `blocks.Funcs()`, assets, web) and
+  `Register` (routes per preset, `app.ViewFuncs(site.Funcs)`, middleware, commands).
+- `internal/boot/` — everything before the framework starts (`--preset/--port/--host/--data-dir`,
+  `dev`, `AUTO_MIGRATE` only for `serve`).
+- `internal/presets/<name>/` — public handlers, routes and admin resources of one preset.
+- `internal/admin/` — resources, fields, tables, policies, content types, media, users, Markdown.
+- `internal/site/` — view rendering, template helpers, content types, boards.
+- `internal/ui8kit/` — installed UI8Kit kit. **Never edit by hand**; update with `npx ui8kit@3.7.1`.
+- `database/migrations`, `database/seeders` — schema and seed data (same as the Rust twin).
+- `resources/views/` — templates; `resources/css/` Tailwind entry; `resources/public/` built
+  CSS + `theme.js` + `ui.js` (embedded, served at `/vendor/site/…`).
+- `tests/feature/` — laraveltest feature tests; unit tests sit next to the code.
+- `deploy/` — systemd, Caddy, journald, backup script, guide.
 
 ## Commands
 
-- Run tests: `go test ./...` (filter by name, e.g. `go test ./tests/feature -run Posts`)
-- Run app commands: `laravel <command>` (e.g. `laravel route:list`, `laravel list`, `laravel migrate`), or `go run . <command>` if the `laravel` CLI is not installed
-- Vet Go: `go vet ./...`
-- Format Go: `gofmt -w .`
-- Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+```sh
+make dev PRESET=shop     # dev server, data in storage/app
+make verify              # what CI runs: fmt, vet, staticcheck, race+coverage floors, build, smoke
+make test | race | coverage | smoke PRESET=blog | smoke-all | css | ui8px
+go run . list            # framework + app commands (migrate, db:seed, admin:user, …)
+```
 
-## Conventions
+## Rules
 
-- Check the installed framework docs first. Never guess Laravel for Go APIs from Laravel PHP or other Go frameworks—use the `writing-laravel-go-apps` skill to locate and read the exact Markdown docs for the installed `go.laravel.com` version.
-- Check sibling files before adding new code and match the application's existing patterns. Be disciplined about creating new folders—organize cleanly by domain, keep a model's authorization policy alongside the model (or in `policies/` if the project uses one), and group small sets of events or listeners together rather than splitting every type into its own file.
-- Keep handlers lean and resource-oriented, using standard CRUD actions (`Index`, `Show`, `Create`, `Store`, `Edit`, `Update`, `Destroy`). When an operation doesn't fit those verbs, create a focused sub-resource handler package rather than adding custom verb functions to an existing resource.
-- Write expressive, direct, idiomatic Go. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
-- Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`client.Get`, `client.Post`, etc.) with subsystem fakes (`queuetest.New`, `mailtest.New`, etc.), and test jobs, listeners, and scheduled logic directly in their own test files. Verify changes with real tests rather than throwaway scripts, and do not test framework behavior itself.
+1. Never invent APIs. Use only what `go.laravel.com` v0.2.0 and the installed kit export; read
+   the module source under `$(go env GOMODCACHE)/go.laravel.com@v0.2.0`. Record framework gaps in
+   `docs/laravel-go-gaps.md`.
+2. Views: kit primitives and blocks through `ui8kit_render`, classes through `rc` recipes and
+   `ui8kit_cn`. No custom `ui-*` macros. Raw tags only where no primitive exists; add each to the
+   table in `docs/ui8kit.md`.
+3. ui8px: `make ui8px` must stay at 0 violations. App-level deviations go into
+   `.ui8px/policy/allowed.json` and `docs/ui8kit.md` with a reason; never in blocks or layouts.
+4. Security: never turn user input into `template.HTML`, `template.URL` or `template.JS`.
+   Markdown is rendered and sanitised in `internal/admin/markdown.go`. Every POST is CSRF
+   protected; public forms and login are throttled. Production answers only the `APP_URL` host
+   and never accepts the default password.
+5. Admin access goes through policies (`internal/admin/policy.go`): `admin` everything,
+   `editor` content only. Add a test when you add a resource or an action.
+6. Migrations only add (tables, columns), so a rolled-back binary keeps working.
+7. Run `gofmt -w` on changed files, then `make verify` before every commit. Commit to `main` only.
+8. After changing views or CSS classes run `make css` (Tailwind v4.3.5) and commit the CSS.
 
-## Skills
+## Recipes
 
-Load the relevant skill under `.agents/skills/` when working on these areas:
+- **Page**: handler in the preset package → route in its `Routes` → view in
+  `resources/views/<preset>/` → feature test in `tests/feature/presets_test.go`.
+- **Admin resource**: build it with `admin.NewResource("slug")…` (fields, columns, filters,
+  group, icon) and add it in the preset's `Panel(p *admin.Panel)` with `p.Add(...)` → test create/validate/permissions in
+  `tests/feature/admin_test.go`.
+- **Field type**: add it to `internal/admin/schema.go` (`FieldType`, `ParseFieldType`) and its
+  validation/storage in `internal/admin/values.go` and
+  `resources/views/admin/field.html` (input) → unit test in `internal/admin/admin_test.go`.
+- **Content type**: no code; define it in `/admin/types`. Records publish at `/c/<slug>`.
+- **Upgrade laravel/go**: bump `go.mod`, `go mod tidy`, read the framework changelog, run
+  `make verify`, update `docs/laravel-go-gaps.md` and `CHANGELOG.md`.
 
-- `writing-laravel-go-apps` — Locating version-matched framework docs, application structure, resource handlers, action functions, and Go style.
-- `database-and-models` — Models, queries, relationships, forward-only migrations, schema builder, and factories.
-- `validation-and-input` — Typed request bodies (`r.Validate`), query structs (`r.Query`), `validation.For` rules, and custom rules.
-- `auth-and-authorization` — Session/request authentication, `models.CurrentUser`, `auth.Ability` policies, and permission checks.
-- `queues-and-workflows` — Queued jobs, durable workflows, events, listeners, and scheduled tasks.
-- `testing-laravel-go-apps` — Writing feature tests, database/factory/seeder setup, faking subsystems, and testing jobs and scheduled code directly.
-- `inertia-frontend` — Building Inertia v3 + React + TypeScript pages, forms, shared props, and Vite Plus assets.
-- `upgrading-laravel-go` — Upgrading `go.laravel.com` to the latest release and applying applicable changes from the bundled `docs/upgrade.md`.
+More: `.cursor/rules/`, `.cursor/skills/` (starter recipes), `.agents/skills/` (generic laravel/go
+skills from the skeleton: this app renders `html/template` views, not Inertia), `docs/`.

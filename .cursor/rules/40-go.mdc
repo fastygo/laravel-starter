@@ -1,0 +1,9 @@
+---
+description: Go style, tests and CI expectations
+globs: "**/*.go"
+---
+- `gofmt`, `go vet`, `staticcheck`, `govulncheck` and `go mod tidy -diff` must be clean.
+- Tests run with `-race`; coverage floors are in `scripts/coverage.sh`.
+- Feature tests use `go.laravel.com/laraveltest` (`tests.New(t, …)`), unit tests sit next to code.
+- `services.New` returns a value (read with `laravel.ServicesOf[*Services]`).
+- The version lives in `internal/version`; a release tag must equal it.

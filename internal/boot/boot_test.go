@@ -64,6 +64,9 @@ func TestPrepareKeepsTheKeyAndSkipsMigrateForCommands(t *testing.T) {
 	if res.AutoMigrate {
 		t.Error("a console command auto-migrates")
 	}
+	if res, _ := Prepare([]string{"site", "--data-dir", dir, "serve", "--help"}); res.AutoMigrate {
+		t.Error("serve --help auto-migrates")
+	}
 	if _, err := Prepare([]string{"site", "--port"}); err == nil {
 		t.Error("--port without a value passed")
 	}

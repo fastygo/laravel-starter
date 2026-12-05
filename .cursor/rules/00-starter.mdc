@@ -1,0 +1,10 @@
+---
+description: FastyGo Laravel starter — core rules for every change
+alwaysApply: true
+---
+- Read `AGENTS.md` first. Go + Laravel for Go v0.2.0 + SQLite + html/template + UI8Kit.
+- Never invent APIs: check the module source in `$(go env GOMODCACHE)/go.laravel.com@v0.2.0`
+  and `internal/ui8kit`. Record framework gaps in `docs/laravel-go-gaps.md`.
+- Commit to `main` only, after `gofmt` and `make verify`. No branches, PRs, tags or releases
+  without the owner's OK (see `docs/RELEASING.md`).
+- Keep `CHANGELOG.md` `[Unreleased]` current.

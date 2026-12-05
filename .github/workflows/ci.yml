@@ -107,8 +107,14 @@ jobs:
           export APP_DATA_DIR="$RUNNER_TEMP/site-data"
           ./site.exe > "$RUNNER_TEMP/site.log" 2>&1 &
           pid=$!
-          for _ in $(seq 1 150); do curl -fsS http://localhost:18700/healthz >/dev/null 2>&1 && break; sleep 0.2; done
-          code() { curl -s -o /dev/null -w '%{http_code}' "http://localhost:18700$1"; }
+          # The first start on Windows is slow (Defender scans the new binary): wait up to 120 s.
+          up=0
+          for _ in $(seq 1 240); do
+            if curl -fsS http://127.0.0.1:18700/healthz >/dev/null 2>&1; then up=1; break; fi
+            sleep 0.5
+          done
+          if [[ "$up" != 1 ]]; then echo "FAIL server did not start"; cat "$RUNNER_TEMP/site.log"; exit 1; fi
+          code() { curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:18700$1" || true; }
           fail=0
           for want in "200 /healthz" "200 /" "200 /services" "200 /ui8kit" "302 /admin" "200 /admin/login" "404 /definitely-missing"; do
             got="$(code "${want#* }")"
