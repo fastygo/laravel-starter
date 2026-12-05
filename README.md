@@ -70,18 +70,23 @@ not sign in there, and the app answers only the host in `APP_URL`. Set `ADMIN_PA
 ## Develop
 
 ```sh
-make verify       # gofmt + vet + staticcheck + race tests with coverage floors + build + smoke
+make check PRESET=shop        # vet one preset (build tag) while editing
+make verify       # gofmt check + vet/staticcheck + tests + build + CSS check
 make test
+make snapshots    # re-record the HTML snapshots after an intended change
 make smoke PRESET=corporate   # curl end-to-end check against a fresh binary
+make export PRESET=shop OUT=/tmp/shop.zip   # single-preset project (scripts/export-preset.sh)
 make postgres     # tests + smoke + schema parity on a real PostgreSQL (see PostgreSQL above)
 make css          # rebuild resources/assets/ui8kit.css (standalone Tailwind v4, pinned)
-make ui8px        # ui8px 0.5.0 lint of resources/views
+make ui8px        # ui8px 0.5.0 lint of every view
 ```
 
 Start with [`AGENTS.md`](AGENTS.md): layout, rules and recipes (also for AI agents).
-More: [`docs/ui8kit.md`](docs/ui8kit.md) (kit usage, raw tags, ui8px deviations),
+More: [`docs/architecture.md`](docs/architecture.md), [`docs/admin.md`](docs/admin.md),
+[`docs/auth.md`](docs/auth.md), [`docs/presets/`](docs/presets/),
+[`docs/ui8kit.md`](docs/ui8kit.md) (kit usage, raw tags, ui8px deviations),
 [`docs/contracts.md`](docs/contracts.md) (portable SQL, PostgreSQL),
-[`docs/parity.md`](docs/parity.md) (same features as the Rust twin),
+[`docs/parity.md`](docs/parity.md) (the Rust reference and every difference),
 [`docs/laravel-go-gaps.md`](docs/laravel-go-gaps.md), [`deploy/README.md`](deploy/README.md).
 
 ## Repository
@@ -90,17 +95,18 @@ More: [`docs/ui8kit.md`](docs/ui8kit.md) (kit usage, raw tags, ui8px deviations)
 main.go             entry point: boot (data dir, env, flags), then laravel.Run
 bootstrap/          Laravel options: routes, middleware, view funcs (exactly blocks.Funcs()), assets
 internal/boot/      data dir, app key, presets and flags before the framework starts
-internal/presets/   one package per preset (handlers, routes, admin resources)
+internal/presets/   one package per preset (handlers, routes, admin resources; build tag per preset), board/
 internal/admin/     admin panel: resources, fields, tables, policies, content types, media
-internal/site/      shared site code: view rendering and helper funcs, content types, boards
+internal/site/      shared site code: view rendering and helper funcs, content types, data helpers
 internal/ui8kit/    installed UI8Kit Go kit (npx ui8kit add), never edited by hand
 database/           migrations and seeders
 resources/views/    html/template views (public, admin) on UI8Kit primitives
 resources/assets/   built ui8kit.css (embedded, served at /vendor/ui8kit/…)
 resources/public/   theme.js, ui.js (embedded, served at /vendor/ui/…)
 resources/css/      Tailwind v4 entry
-tests/feature/      feature tests (laraveltest)
-deploy/             systemd, Caddy, backups, deploy guide
+tests/feature/      feature tests (laraveltest), permission matrix, route guard, snapshots
+tests/snapshots/    HTML snapshots of key pages
+deploy/             systemd, Caddy, backups, deploy guide (Dockerfile at the root, optional)
 ```
 
 ## Deploy

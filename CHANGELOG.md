@@ -10,6 +10,22 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+- The Rust starter is the reference: rule in `AGENTS.md`; `docs/parity.md` is one file shared by
+  both repositories (what is the same, and every difference with its reason).
+- Presets as build tags (`-tags blog`), `make check PRESET=…`, `make test-preset`; single-preset
+  export `scripts/export-preset.sh <preset> <dir|.zip>` / `make export`, `buildy.template.json`,
+  CI job `preset <p> alone` (all as in Rust).
+- HTML snapshots of the same 11 pages as Rust (`tests/snapshots/*.html`, `make snapshots`).
+- Permission matrix test (`tests/feature/permissions_test.go`), asset URL tests
+  (`tests/feature/assets_test.go`).
+- `ASSET_URL` path prefix for CSS/JS; assets at `/vendor/ui8kit/ui8kit.css` and `/vendor/ui/*.js`
+  with `?id=` hashes, as in Rust.
+- Optional `Dockerfile` and `.dockerignore`, deploy guide section 7 "Docker (optional)".
+- Docs: `docs/admin.md`, `docs/architecture.md`, `docs/auth.md`, `docs/presets/*.md`.
+- Skills: `skills/fastygo-laravel-starter/SKILL.md`, `.cursor/skills/add-component`,
+  `add-content-type`, `add-field-type`; `.editorconfig`.
+- Tailwind CLI 4.3.5 pinned with its official SHA256 and downloaded by `scripts/css.sh` into
+  `.tools/` (CI uses the script); `make css-check`, part of `make verify`.
 - Go port of fastyrusty/starter on Laravel for Go v0.2.0: one binary with embedded views, CSS,
   JS and migrations; pure-Go SQLite.
 - Five presets (`corporate`, `blog`, `shop`, `crm`, `kanban`) with the same routes and seed data
@@ -55,6 +71,16 @@ any release may contain breaking changes.
   (`.cursor/UI8KIT-CONTRACT.md`).
 
 ### Changed
+- Migrations: one file per migration with the Rust names; `admin_users.password_hash`, no
+  `remember_token` column (remember-me removed), no cache tables, unquoted numeric defaults: the
+  schema is now identical to Rust's. `scripts/schema-parity.py` is Rust's file unchanged.
+- `scripts/smoke.sh` is Rust's script (admin record create, markdown preview, generated
+  first-admin password); `make smoke` uses `./site`.
+- Money shows thousands separators (`$1,250.50`) and `₽` like Rust's `ui::money`.
+- Makefile targets, `scripts/verify.sh` and CI job names follow Rust (`verify`, `ui8kit`, `deny`,
+  `msrv`, `coverage`, `windows`, `presets`, `postgres`); `.env.example` and
+  `deploy/site.env.example` mirror Rust's.
+- `resources/css/site.css` → `resources/css/index.css`, built CSS at `resources/assets/ui8kit.css`.
 - Migrations: string columns are `text` (keys, timestamps, slugs…) like the Rust twin instead of
   sized `varchar`; the `sessions` table is created by the starter with a text `user_id` (the
   framework's `BIGINT` rejects ULID ids on PostgreSQL). Still the schema builder only, no

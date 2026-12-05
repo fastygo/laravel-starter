@@ -1,48 +1,54 @@
-# Parity with the Rust twin
+# Parity between the Rust and Go starters
 
-[fastyrusty/starter](https://github.com/fastyrusty/starter) is this starter on Laravel for Rust.
-**Both starters keep the same features and the same storage contract**; a change that lands in
-one is either made in the other or recorded below as a difference. The framework gaps of each side
-live in `docs/laravel-go-gaps.md` and the Rust repository's `docs/laravel-rust-gaps.md`.
+[fastyrusty/starter](https://github.com/fastyrusty/starter) (Laravel for Rust) is the
+**reference**; [fastygo/laravel-starter](https://github.com/fastygo/laravel-starter) (Laravel for
+Go) repeats it. Every change lands in the Rust starter first and is mirrored in the Go starter in
+the same session; this file is the same in both repositories and changes in the same commit as
+the change it describes. A difference is allowed only when the language or the framework forces
+it, and then it has a row below with the reason. Framework workarounds of each side live in
+`docs/laravel-rust-gaps.md` (Rust) and `docs/laravel-go-gaps.md` (Go).
 
-## What stays the same
+## What is the same
 
-| Area | Contract |
+| Area | Both starters |
 |---|---|
-| Presets | `corporate`, `blog`, `shop`, `crm`, `kanban`, same data model and demo seeds |
-| Admin | Filament-style panel with resources, forms, tables, runtime content types, media library, roles `admin` and `editor` |
+| Presets | `corporate`, `blog`, `shop`, `crm`, `kanban`; same routes, data model, demo seeds and snapshot pages |
+| Admin | Filament-style panel: resources, forms, tables, runtime content types, media library, roles `admin` and `editor`, the same permission matrix (`docs/auth.md`) |
 | Storage | ULID `TEXT` keys, ISO-8601 UTC `TEXT` timestamps, integer money in `*_cents`, JSON as `TEXT` (`docs/contracts.md`) |
-| Schema | The **schema builder** of each framework, never hand-written DDL: `tx.schema().create(..)` in Rust (laravel-rust 0.2.0), `schema.Create(..)` with `schema.Blueprint` in Go (laravel/go v0.2.0). Same tables, columns, defaults, uniques, indexes and foreign keys (cascade for children, set null for optional references) on SQLite and PostgreSQL |
-| Databases | SQLite by default, PostgreSQL by `DB_CONNECTION=postgres` and `DATABASE_URL`; every preset smoke-tested on both in CI |
-| UI | UI8Kit primitives, shadcn tokens, Tailwind v4, ui8px gate |
-| Repository | CHANGELOG, security policy, releasing notes, agent rules and skills |
+| Schema | the framework's schema builder, never hand-written DDL; one file per migration with the same names (`database/migrations/2026_12_04_00000N_create_*`); identical tables, columns, defaults, uniques, indexes and foreign keys on SQLite and PostgreSQL (`scripts/schema-parity.py` is the same file) |
+| Admin accounts | `admin_users.password_hash` (bcrypt), no remember-me, generated first-admin password in production, `site admin:user` |
+| Databases | SQLite by default; PostgreSQL opt-in with `DB_CONNECTION=postgres` + `DATABASE_URL`; every preset smoke-tested on both in CI |
+| Assets | `/vendor/ui8kit/ui8kit.css?id=…` and `/vendor/ui/{theme,ui}.js?id=…`, `ASSET_URL` path prefix, Tailwind 4.3.5 standalone pinned with SHA256 (`scripts/css.sh`), ui8px 0.5.0 from commit `7e5eb9a` (`scripts/ui8px.sh`) |
+| Scripts and targets | `scripts/{smoke,export-preset,css,ui8px,verify,coverage,schema-parity}`, `make help dev build release check test test-preset snapshots coverage fmt fmt-check lint verify smoke smoke-all export css css-check ui8px clean-data` |
+| Export | `scripts/export-preset.sh <preset> <dir|.zip>` / `make export`, `buildy.template.json`, CI job `preset <p> alone` |
+| Tests | feature tests per preset, permission matrix, route guard, schema contract, asset URLs, HTML snapshots of the same 11 pages (`make snapshots`) |
+| Deploy | `deploy/` (systemd, Caddy, journald, `backup.sh` with `pg_dump`, `site.env.example`), optional `Dockerfile`, the same `deploy/README.md` sections |
+| CI | jobs `verify`, `ui8kit`, `deny`, `msrv`, `coverage`, `windows`, `presets`, `postgres`; `release.yml` builds five targets on a `v*` tag |
+| OIDC | not implemented in either: `ADMIN_AUTH=oidc` answers 501 |
+| Repository | `AGENTS.md`, `.cursor/rules` and `.cursor/skills` (same recipes, plus the vendored UI8Kit contract v0.6.0 files), `skills/<name>/SKILL.md`, `docs/`, CHANGELOG, SECURITY, RELEASING, `.editorconfig` |
 
-## How the schema is kept equal
+## Differences and why
 
-- Column conventions are the same names in both: `id` (text primary key), `created_at`,
-  `updated_at` (text), counters `BigInteger`. In Go they are two helpers
-  (`database/migrations`: `key`, `stamps`, plus `ref` and `owned` for foreign keys); do not use
-  the builder's typed `ULID`/`Timestamps`/`ID`/`String`, which would change the types.
-- A schema change is a new migration in both repositories, in the same commit window.
-- `scripts/schema-parity.py` (the same script as the Rust twin, adapted to skip the Go
-  framework's `cache` tables) compares a fresh SQLite file with a fresh PostgreSQL database; the
-  `postgres` CI job runs it. `tests/feature/schema_test.go` pins the same facts as Rust's
-  `tests/schema.rs` (types, foreign key actions, unique indexes) on whichever engine the tests run.
-- The Go and Rust schemas were compared directly (same migrations run by both binaries on
-  PostgreSQL 17 and on SQLite): identical tables, column order, types, NOT NULL, primary keys,
-  uniques, indexes and foreign keys, apart from the rows in the table below.
+| Topic | Rust (reference) | Go | Why |
+|---|---|---|---|
+| Preset selection at build time | Cargo features (`--no-default-features --features blog`) | build tags (`-tags blog`; files carry `//go:build blog \|\| !(crm \|\| kanban \|\| blog \|\| corporate \|\| shop)`) | language: Go has no features; tags are its conditional compilation |
+| PostgreSQL driver | optional Cargo features `laravel-rust/database-postgres,fasty-admin/postgres` | always compiled in (pure-Go pgx), chosen at run time | framework: laravel-rust gates drivers behind features; laravel/go registers driver packages in `Options.Drivers` and both are pure Go |
+| Test suite on PostgreSQL | tests run on in-memory SQLite (`src/testing.rs`); PostgreSQL is covered by smoke + schema parity | also `TEST_DATABASE_URL=postgres://…` (`make postgres`, `scripts/postgres.sh`, CI `postgres` job) | framework: `laraveltest.RefreshDatabase` can derive per-test PostgreSQL copies; the Rust test harness has no such option |
+| `sessions` table | the framework's sessions migration | created by the starter's migration with the same name and a `TEXT` `user_id` | framework: laravel/go's `session.CreateTable` declares `user_id BIGINT`, which ULID ids do not fit (`docs/laravel-go-gaps.md`) |
+| Auth model fields | panel's own `AdminUser` in the session | `models.AdminUser` keeps `Password` (`db:"password_hash"`) and `RememberToken` (`db:"-"`) fields | framework: the Go auth guard reads those struct fields by name; the columns stay identical |
+| Migrate before serve | `boot.rs` re-runs the binary (`migrate --force`, `db:seed --force`) and re-execs with flags as env vars | `main.go` calls the commands in process (`app.Call`) and sets env vars directly | framework + language: laravel-rust has no in-process command call and setting env vars in a running multi-threaded Rust process is unsafe |
+| Framework routes | `route:list` also shows laravel-rust's `/_workflow/resume`; `/healthz` is served outside the route table | `/healthz` is a registered route | framework: built-in routes of each framework; the app routes are identical (`route:list`, every preset) |
+| Templates | MiniJinja (`{% %}`), `crates/ui` macros | Go `html/template`, the UI8Kit Go kit in `internal/ui8kit` | framework: each framework's view engine |
+| Admin builder names | `label()`, `required()`, `sortable()`, `Resource::table()` | `WithLabel()`, `Req()`, `Sort()`, `admin.NewResource()` | language: a Go struct cannot have a method and a field with the same name |
+| Markdown pipeline | pulldown-cmark + ammonia | goldmark + bluemonday | language: the standard libraries of each ecosystem; same output rules (raw HTML as text, unsafe schemes removed, `rel`/`target` on links) |
+| Code layout | `src/`, `crates/admin`, `crates/ui`, `crates/ui8kit` | `main.go`, `bootstrap/`, `internal/{admin,site,presets,ui8kit,boot}`, `resources/` | language: Cargo workspace crates vs Go packages |
+| Tool cache | `target/tools/` | `.tools/` | language: `target/` is Cargo's output directory |
+| Lint and test tools | rustfmt, clippy, nextest, llvm-cov, cargo-deny + machete, MSRV from `rust-version` | gofmt, vet, staticcheck, `go test` (race in coverage), govulncheck + `go mod tidy -diff`, minimum Go from the `go` directive | language |
+| Snapshot files | insta `tests/snapshots/*.snap`, `INSTA_UPDATE=always` | golden `tests/snapshots/*.html`, `UPDATE_SNAPSHOTS=1` | language: insta is Rust-only; same pages and redactions |
+| Docker build stage | `rust:1.100.1-bookworm`, `strip` | `golang:1.27-bookworm`, `CGO_ENABLED=0 -ldflags "-s -w"` | language |
+| Version source | `Cargo.toml` `version` | `internal/version/version.go` | language: Go modules carry no package version |
+| Windows smoke wait | 30 s | 120 s | the first start of a new Go binary on the Windows runner is held by Defender scanning |
+| Starter name in data | `FR-` order numbers, "FastyRusty", Rust tag and code sample in the blog seed | `FG-`, "FastyGo", Go tag and code sample | name of each starter, nothing else differs in the seeds |
+| **Pending in Rust** | app screens keep their own HTML with token classes; texts are written in the templates (`crates/ui/src/text.rs` covers only kit macros); kit `ui8kit_minijinja` 3.6.1 | every app screen is drawn with kit primitives, every text comes from the `DictionaryV04` dictionary `resources/lang/en.json` (checked by `internal/text` tests); `ui.js` reads its strings from data attributes; Go kit 3.7.1 | not a necessity: the Go starter did this before the Rust-first rule. It needs a rewrite of every MiniJinja screen, so it is the one item left to port to Rust |
 
-## Known differences
-
-| Topic | Go | Rust |
-|---|---|---|
-| Admin password column | `password` (the Go auth guard reads that name) | `password_hash` |
-| Remember-me token | `admin_users.remember_token` (the Go auth guard writes it) | no column |
-| Session and cache tables | `sessions` (text `user_id`, created by the starter) and the framework's `cache`, `cache_locks` | `sessions` from the framework migration |
-| Numeric default literal | the builder writes `DEFAULT '0'` | `DEFAULT 0` (same value, PostgreSQL casts it) |
-| Order number prefix | `FG-` | `FR-` |
-| Single-preset export, Dockerfile, HTML snapshot tests | not yet | yes |
-| OIDC sign-in | not yet (`ADMIN_AUTH=oidc` answers 501) | not yet (501) |
-| PostgreSQL switch | one binary: both drivers compiled in, no build tag | opt-in Cargo feature (`database-postgres`, `fasty-admin/postgres`) |
-
-Update this file whenever one of these changes.
+Update this file in the same commit as any change to either starter.

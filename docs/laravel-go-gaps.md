@@ -21,10 +21,8 @@ list on every framework upgrade.
 | Tests on PostgreSQL | `RefreshDatabase` runs each client in a transaction on a derived `<db>_test_N` copy; a second client in one test blocks on the first one's uncommitted unique rows | `tests.New` honours `TEST_DATABASE_URL`; tests use one client per test (the oversell race is a second cart in the same client) |
 | Go toolchain advisories | GO-2026-6859 in `net/http` of Go 1.27.3 | CI uses `check-latest` so govulncheck runs on the newest 1.27.x |
 
-## Differences from the Rust twin
+## Differences from the Rust reference
 
-- Order numbers start with `FG-` (Rust: `FR-`).
-- No single-preset export script and no Dockerfile yet (deferred).
-- HTML snapshot tests are replaced by feature tests that assert on rendered content.
-- Coverage floors (scripts/coverage.sh): total 55 %, internal/admin 45 %, presets 60 %,
-  site 60 %, boot 60 %.
+Every difference from fastyrusty/starter, with its reason, is in [`docs/parity.md`](parity.md)
+(the same file in both repositories). Coverage floors (`scripts/coverage.sh`): total 55 %,
+internal/admin 45 %, presets 60 %, site 60 %, boot 60 %.
