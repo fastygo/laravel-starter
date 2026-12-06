@@ -167,6 +167,8 @@ func (a *api) revision(r *web.Request) *web.Response {
 	return answer(a.getRevision(r, r.PathValue("id")))
 }
 
+func (a *api) media(r *web.Request) *web.Response { return answer(a.listMedia(r, queryOf(r))) }
+
 // storeMedia takes multipart (file, alt) or JSON {filename, data (base64), alt}.
 func (a *api) storeMedia(r *web.Request) *web.Response {
 	r.Body = http.MaxBytesReader(nil, r.Body, MaxImageBytes*2)

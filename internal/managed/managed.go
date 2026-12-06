@@ -116,6 +116,7 @@ func (a *api) routes(route *routing.Router) {
 	route.Get("/dictionary", auth(a.dictionary)).Name("api.dictionary")
 	route.Get("/revisions", require("revisions:read", a.revisions)).Name("api.revisions")
 	route.Get("/revisions/{id}", require("revisions:read", a.revision)).Name("api.revisions.show")
+	route.Get("/media", require("entries:read", a.media)).Name("api.media")
 	route.Post("/media", require("media:write", a.storeMedia)).Name("api.media.store")
 	route.Get("/tokens", require("tokens:write", a.listTokens)).Name("api.tokens")
 	route.Post("/tokens", require("tokens:write", a.createToken)).Name("api.tokens.store")

@@ -198,6 +198,7 @@ func (a *api) openapi(r *web.Request) *web.Response {
 	op("/menus/{id}", "put", "Set the primary menu (menus:write): items[].entry_id in order", "200")
 	op("/settings", "put", "Update settings (settings:write): description", "200")
 	op("/media", "post", "Upload an image (media:write): multipart file+alt or JSON {filename, data (base64), alt}; PNG, JPEG or WebP, at most 5 MB; answers {id, url, mime, size, alt, markdown}", "201")
+	paths["/media"].(map[string]any)["get"] = get("Uploaded images, newest first (entries:read)", map[string]any{"type": "object"}, append([]string{"q"}, paging...)...)["get"]
 	paths["/revisions"] = get("Revisions, newest first (revisions:read)", list("revision"), append([]string{"entry_id"}, paging...)...)
 	paths["/revisions/{id}"] = get("One revision (revisions:read)", schemaRef("revision"), "id")
 	return web.JSON(doc)

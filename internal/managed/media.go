@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -113,4 +114,28 @@ func decodeBase64(s string) ([]byte, error) {
 		}
 	}
 	return nil, invalid("data", "data must be base64")
+}
+
+// listMedia answers the uploaded images, newest first (filter q: file name or alt contains).
+func (a *api) listMedia(ctx context.Context, q Query) (List[Media], error) {
+	rows, err := admin.Rows(ctx, db.Table("media").OrderByDesc("created_at").OrderByDesc("id"))
+	if err != nil {
+		return List[Media]{}, err
+	}
+	needle := strings.ToLower(strings.TrimSpace(q.Q))
+	out := make([]Media, 0, len(rows))
+	for _, r := range rows {
+		url := text(r, "path")
+		if !strings.HasPrefix(url, "/media/") {
+			continue
+		}
+		alt, name, mime := text(r, "alt"), text(r, "original_name"), text(r, "mime")
+		size, _ := strconv.Atoi(text(r, "size"))
+		if needle != "" && !strings.Contains(strings.ToLower(name+" "+alt), needle) {
+			continue
+		}
+		out = append(out, Media{ID: text(r, "id"), URL: url, Mime: mime, Size: size, Alt: alt,
+			Markdown: "![" + strings.ReplaceAll(alt, "]", "") + "](" + url + ")"})
+	}
+	return pageOf(q, out), nil
 }

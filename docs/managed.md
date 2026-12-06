@@ -97,7 +97,7 @@ current}`). Responses say which policy runs in `X-Buildy-Conflict-Policy` and ca
 | `PUT/DELETE /api/v1/comments/{id}` (status, content) | `comments:write` |
 | `PUT /api/v1/menus/primary` (`items[].entry_id` in order) | `menus:write` |
 | `PUT /api/v1/settings` (`description`; the title is `SITE_NAME`) | `settings:write` |
-| `POST /api/v1/media` | `media:write` |
+| `POST /api/v1/media` (`GET` lists them: `entries:read`) | `media:write` |
 | `GET /api/v1/revisions?entry_id=`, `/revisions/{id}` | `revisions:read` |
 
 Bodies are Codex fields; unknown fields and bad values answer `422` with `field`. A missing slug
@@ -119,7 +119,7 @@ a browser `Origin` other than the site's own is refused (403). `GET`/`DELETE /mc
 (`structuredContent` plus the JSON as text):
 
 `manifest`, `list_entries`, `get_entry`, `create_entry`, `update_entry`, `delete_entry`,
-`upload_media`, `list_terms`, `get_term`, `list_taxonomies`, `create_term`, `update_term`,
+`upload_media`, `list_media`, `list_terms`, `get_term`, `list_taxonomies`, `create_term`, `update_term`,
 `delete_term`, `list_comments`, `get_comment`, `update_comment`, `delete_comment`, `list_menus`,
 `get_menu`, `update_menu`, `get_settings`, `update_settings`, `get_dictionary`,
 `list_revisions`, `get_revision`.

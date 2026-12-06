@@ -78,6 +78,10 @@ func TestManagedWritesAreLastWriteWinsWithRevisions(t *testing.T) {
 	client.Get(url).AssertOK().AssertHeaderContains("Content-Type", "image/png")
 	ed.PostJSON("/api/v1/media", map[string]any{"data": base64.StdEncoding.EncodeToString([]byte("<svg onload=alert(1)>"))}).AssertUnsupportedMediaType()
 	ed.PostJSON("/api/v1/media", map[string]any{"data": base64.StdEncoding.EncodeToString(append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 6<<20)...))}).AssertStatus(http.StatusRequestEntityTooLarge)
+	listed := ed.Get("/api/v1/media?q=cover").AssertOK().JSON[map[string]any]()
+	if items, _ := listed["data"].([]any); len(items) != 1 || items[0].(map[string]any)["url"] != url {
+		t.Fatalf("media list: %v", listed)
+	}
 	client.WithToken(reader).PostJSON("/api/v1/media", map[string]any{"data": base64.StdEncoding.EncodeToString(pngBytes(t))}).AssertForbidden()
 
 	// Create: a published post with a category, a cover and an inline image.

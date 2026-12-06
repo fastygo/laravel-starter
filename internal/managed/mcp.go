@@ -140,6 +140,12 @@ var tools = []Tool{
 			}
 			return a.uploadMedia(ctx, mcpActor(tok), data, argStr(args, "filename"), argStr(args, "alt"))
 		}},
+	{Name: "list_media", Title: "List images", scope: "entries:read",
+		Description: "The uploaded images, newest first (q: file name or alt contains), with their /media/... URL and Markdown snippet.",
+		InputSchema: obj(withPaging(map[string]any{"q": strProp("File name or alt contains")})),
+		run: func(ctx context.Context, a *api, _ *Token, args map[string]any) (any, error) {
+			return a.listMedia(ctx, queryArgs(args))
+		}},
 	{Name: "list_terms", Title: "List terms", Description: "Categories and tags (filter: taxonomy = category or tag).",
 		InputSchema: obj(withPaging(map[string]any{"taxonomy": strProp("category or tag")})),
 		run: func(ctx context.Context, a *api, _ *Token, args map[string]any) (any, error) {
