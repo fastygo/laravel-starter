@@ -33,7 +33,37 @@ tables stay the storage; the adapter maps them:
 Lists answer `{"data": [...], "page", "per_page", "total"}` and take `page`, `per_page` (max 100),
 `kind`, `status`, `locale`, `q` (title) on entries, `taxonomy` on terms, `entry_id` on comments.
 
-Phase 1 has no tokens: only published records, approved comments and the public settings fields
-are served; asking for drafts, another locale or held comments answers an empty list. Every record
-has the site's one locale (`BUILDY_LOCALE`, default `en`) and `version: 1` until the writes phase
-adds a real column. Writes, tokens, `/mcp` and the graph come in later phases.
+Without a token only published records, approved comments and the public settings fields are
+served; asking for drafts, another locale or held comments answers an empty list. Every record has
+the site's one locale (`BUILDY_LOCALE`, default `en`).
+
+## Phase 2: tokens
+
+Tokens are per site, in the site database (`api_tokens`, an add-on table created only on a
+managed project's database: `Register` adds the add-on's migrations). Only the SHA-256 of the
+secret is stored, with a 10-character lookup prefix, the scopes, the expiry, `revoked_at` and
+`last_used_at` (written at most once a minute). A secret is `bty_<prefix>_<40 characters>` and is
+shown once.
+
+`Authorization: Bearer <secret>` on any `/api/v1` route (never a query string). A malformed,
+unknown, revoked or expired token is `401` (not the public surface); a missing scope is `403`.
+
+| Scope | Allows |
+| --- | --- |
+| `entries:read` / `entries:write` | entries of every status (drafts) |
+| `terms:read` / `terms:write` | terms and taxonomies |
+| `comments:read` / `comments:write` | comments of every status (`hold` = starter `pending`, `spam`) |
+| `menus:read` / `menus:write` | menus |
+| `settings:read` / `settings:write` | settings and dictionary |
+| `media:write` | `upload_media` |
+| `graph:read` | the content graph |
+| `revisions:read` | revisions |
+| `tokens:write` | issue, list and revoke tokens (operator only) |
+
+A `:write` scope implies the matching `:read`. Default expiry 90 days, at most 365.
+
+- `GET /api/v1/tokens`, `POST /api/v1/tokens` (`{name, scopes, days}` → `{token, record}`, once),
+  `DELETE /api/v1/tokens/{id}` (immediate): `tokens:write`.
+- The host issues tokens with the console commands (they exist only on a managed project):
+  `site managed:token-create --name N --scopes a,b --days 90` (prints `{token, record}` JSON),
+  `site managed:token-list` (JSON, no secrets), `site managed:token-revoke ID`.

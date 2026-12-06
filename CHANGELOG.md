@@ -10,6 +10,11 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+- Managed mode, phase 2: per-site API tokens (`api_tokens`, SHA-256 hashes only; scopes, expiry,
+  immediate revoke, `last_used_at`), Bearer auth on `/api/v1` (bad token 401, missing scope 403),
+  `entries:read` sees drafts and `comments:read` held comments, `/api/v1/tokens` and the
+  `managed:token-create|list|revoke` commands. The add-on's migrations and commands are registered
+  only on a managed project.
 - BuildY managed-mode add-on, phase 1 (`internal/managed`, `docs/managed.md`): the read-only
   Codex v0.4.0 contract API under `/api/v1` (manifest, entries, terms, taxonomies, comments,
   menus, settings, dictionary, openapi.json), published content only, mounted only with

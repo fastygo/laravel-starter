@@ -203,8 +203,8 @@ func (a *api) entryOf(src source, rec admin.Record) Entry {
 	c, u := stamps(rec)
 	body := text(rec, "body_md")
 	e := Entry{
-		ID: text(rec, "id"), Locale: a.site.Locale, Kind: src.kind, Status: published, Visibility: public,
-		Slug: cmp.Or(text(rec, "slug"), text(rec, "id")), Title: text(rec, "title"), Version: 1,
+		ID: text(rec, "id"), Locale: a.site.Locale, Kind: src.kind, Status: entryStatus(rec), Visibility: public,
+		Slug: cmp.Or(text(rec, "slug"), text(rec, "id")), Title: text(rec, "title"), Version: versionOf(rec),
 		CreatedAt: c, UpdatedAt: u, Content: &body, Format: "markdown",
 		Metadata: map[string]Meta{"url": {Value: src.url + cmp.Or(text(rec, "slug"), text(rec, "id"))}},
 	}
@@ -255,7 +255,8 @@ func (a *api) entryOf(src source, rec admin.Record) Entry {
 
 // contentEntries maps the published records of the runtime content types (kind = the type's
 // slug). Only the fields the type declares are exposed, as the public /c/{type}/{id} page does.
-func (a *api) contentEntries(ctx context.Context, kind, q, id string) ([]Entry, error) {
+func (a *api) contentEntries(ctx context.Context, f entryFilter) ([]Entry, error) {
+	kind, q, id := f.kind, f.q, f.id
 	if !hasTable(ctx, "content_records") || !hasTable(ctx, "content_types") {
 		return nil, nil
 	}
@@ -277,7 +278,7 @@ func (a *api) contentEntries(ctx context.Context, kind, q, id string) ([]Entry, 
 		for _, f := range fields {
 			declared[f.Name] = true
 		}
-		query := db.Table("content_records").WhereEq("type_id", text(t, "id")).WhereEq("status", published)
+		query := f.statuses(db.Table("content_records").WhereEq("type_id", text(t, "id")))
 		if id != "" {
 			query = query.WhereEq("id", id)
 		}
@@ -291,8 +292,8 @@ func (a *api) contentEntries(ctx context.Context, kind, q, id string) ([]Entry, 
 		for _, rec := range rows {
 			c, u := stamps(rec)
 			e := Entry{
-				ID: text(rec, "id"), Locale: a.site.Locale, Kind: slug, Status: published, Visibility: public,
-				Slug: cmp.Or(text(rec, "slug"), text(rec, "id")), Title: text(rec, "title"), Version: 1, CreatedAt: c, UpdatedAt: u,
+				ID: text(rec, "id"), Locale: a.site.Locale, Kind: slug, Status: entryStatus(rec), Visibility: public,
+				Slug: cmp.Or(text(rec, "slug"), text(rec, "id")), Title: text(rec, "title"), Version: versionOf(rec), CreatedAt: c, UpdatedAt: u,
 				Metadata: map[string]Meta{"url": {Value: "/c/" + slug + "/" + cmp.Or(text(rec, "slug"), text(rec, "id"))}},
 			}
 			var data map[string]any
@@ -308,23 +309,61 @@ func (a *api) contentEntries(ctx context.Context, kind, q, id string) ([]Entry, 
 	return out, nil
 }
 
-// publicEntries are the published entries of every kind (or of kind), filtered by q (title) and
-// id. Sites are small; phase 1 pages the merged list in memory.
-func (a *api) publicEntries(ctx context.Context, kind, q, id string) ([]Entry, error) {
+// entryFilter selects entries: kind, q (title), id, and the statuses a reader may see.
+type entryFilter struct {
+	kind, q, id string
+	// drafts: the reader has entries:read (every status); else published only.
+	drafts bool
+	// status narrows to one contract status ("" = every status the reader may see).
+	status string
+}
+
+// statuses narrows q to what the filter may see.
+func (f entryFilter) statuses(q *db.Query) *db.Query {
+	if !f.drafts {
+		return q.WhereEq("status", published)
+	}
+	if f.status != "" {
+		return q.WhereEq("status", f.status)
+	}
+	return q
+}
+
+// entryStatus is the contract status of a row (a starter status the contract does not know reads as draft).
+func entryStatus(rec admin.Record) string {
+	switch s := text(rec, "status"); s {
+	case "draft", "pending", "scheduled", "published", "archived", "trashed":
+		return s
+	default:
+		return "draft"
+	}
+}
+
+// versionOf is the row's version column (1 before the add-on migration added it).
+func versionOf(rec admin.Record) int {
+	if n, ok := admin.ToInt(rec["version"]); ok && n > 0 {
+		return int(n)
+	}
+	return 1
+}
+
+// entriesOf are the entries of every kind (or of f.kind) the filter selects. Sites are small; the
+// merged list is paged in memory.
+func (a *api) entriesOf(ctx context.Context, f entryFilter) ([]Entry, error) {
 	var out []Entry
 	for _, src := range sources {
-		if kind != "" && kind != src.kind {
+		if f.kind != "" && f.kind != src.kind {
 			continue
 		}
 		if !hasTable(ctx, src.table) {
 			continue
 		}
-		query := db.Table(src.table).WhereEq("status", published)
-		if id != "" {
-			query = query.WhereEq("id", id)
+		query := f.statuses(db.Table(src.table))
+		if f.id != "" {
+			query = query.WhereEq("id", f.id)
 		}
-		if q != "" {
-			query = query.WhereLike("title", "%"+q+"%", false)
+		if f.q != "" {
+			query = query.WhereLike("title", "%"+f.q+"%", false)
 		}
 		rows, err := admin.Rows(ctx, src.order(query))
 		if err != nil {
@@ -334,7 +373,7 @@ func (a *api) publicEntries(ctx context.Context, kind, q, id string) ([]Entry, e
 			out = append(out, a.entryOf(src, rec))
 		}
 	}
-	more, err := a.contentEntries(ctx, kind, q, id)
+	more, err := a.contentEntries(ctx, f)
 	if err != nil {
 		return nil, err
 	}
@@ -365,29 +404,22 @@ func pageOf[T any](r *web.Request, all []T) List[T] {
 	return List[T]{Data: data, Page: page, PerPage: per, Total: len(all)}
 }
 
-// publicOnly answers false when the request asks for something phase 1 never serves without a
-// token: another locale, a status other than published, private visibility.
-func (a *api) publicOnly(r *web.Request) bool {
-	qs := r.URL.Query()
-	if l := qs.Get("locale"); l != "" && l != a.site.Locale {
-		return false
-	}
-	if s := qs.Get("status"); s != "" && s != published {
-		return false
-	}
-	if v := qs.Get("visibility"); v != "" && v != public {
-		return false
-	}
-	return true
+// otherLocale reports a locale filter for another locale than the site's (nothing matches).
+func (a *api) otherLocale(r *web.Request) bool {
+	l := r.URL.Query().Get("locale")
+	return l != "" && l != a.site.Locale
 }
 
 func notFound() *web.Response { return web.Abort(http.StatusNotFound) }
 
 func (a *api) entries(r *web.Request) *web.Response {
-	if !a.publicOnly(r) {
+	tok := tokenFrom(r)
+	qs := r.URL.Query()
+	f := entryFilter{kind: strings.TrimSpace(qs.Get("kind")), q: strings.TrimSpace(qs.Get("q")), drafts: tok.Can("entries:read"), status: qs.Get("status")}
+	if a.otherLocale(r) || (qs.Get("visibility") != "" && qs.Get("visibility") != public) || (!f.drafts && f.status != "" && f.status != published) {
 		return web.JSON(pageOf(r, []Entry{}))
 	}
-	all, err := a.publicEntries(r, strings.TrimSpace(r.URL.Query().Get("kind")), strings.TrimSpace(r.URL.Query().Get("q")), "")
+	all, err := a.entriesOf(r, f)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -395,7 +427,8 @@ func (a *api) entries(r *web.Request) *web.Response {
 }
 
 func (a *api) entry(r *web.Request) *web.Response {
-	all, err := a.publicEntries(r, "", "", r.PathValue("id"))
+	tok := tokenFrom(r)
+	all, err := a.entriesOf(r, entryFilter{id: r.PathValue("id"), drafts: tok.Can("entries:read")})
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -428,7 +461,7 @@ func (a *api) termsOf(ctx context.Context, taxonomy, id string) ([]Term, error) 
 		for _, rec := range rows {
 			c, u := stamps(rec)
 			out = append(out, Term{ID: text(rec, "id"), Locale: a.site.Locale, TaxonomyID: tx.id, Name: text(rec, "name"),
-				Slug: text(rec, "slug"), Description: text(rec, "description"), Version: 1, CreatedAt: c, UpdatedAt: u})
+				Slug: text(rec, "slug"), Description: text(rec, "description"), Version: versionOf(rec), CreatedAt: c, UpdatedAt: u})
 		}
 	}
 	return out, nil
@@ -475,14 +508,41 @@ func (a *api) taxonomies(r *web.Request) *web.Response {
 	return web.JSON(map[string]any{"data": out})
 }
 
-// publicComments are the approved comments of published posts (starter status approved; pending
-// and spam need a token, phase 2).
-func (a *api) publicComments(ctx context.Context, entryID, id string) ([]Comment, error) {
+// commentStatus maps a starter comment status to the contract (pending is hold) and back.
+func commentStatus(starter string) string {
+	switch starter {
+	case "pending":
+		return "hold"
+	case "approved", "spam", "trash":
+		return starter
+	default:
+		return "hold"
+	}
+}
+
+func starterCommentStatus(contract string) string {
+	if contract == "hold" {
+		return "pending"
+	}
+	return contract
+}
+
+// commentsOf are the comments the reader may see: without comments:read, the approved comments
+// of published posts; with it, every comment (status narrows to one contract status).
+func (a *api) commentsOf(ctx context.Context, all bool, entryID, id, status string) ([]Comment, error) {
 	if !hasTable(ctx, "comments") || !hasTable(ctx, "posts") {
 		return nil, nil
 	}
-	posts := db.Table("posts").Select("id").WhereEq("status", published)
-	q := db.Table("comments").WhereEq("status", "approved").WhereIn("post_id", posts).OrderBy("created_at").OrderBy("id")
+	q := db.Table("comments").OrderBy("created_at").OrderBy("id")
+	switch {
+	case !all:
+		if status != "" && status != "approved" {
+			return nil, nil
+		}
+		q = q.WhereEq("status", "approved").WhereIn("post_id", db.Table("posts").Select("id").WhereEq("status", published))
+	case status != "":
+		q = q.WhereEq("status", starterCommentStatus(status))
+	}
 	if entryID != "" {
 		q = q.WhereEq("post_id", entryID)
 	}
@@ -496,18 +556,19 @@ func (a *api) publicComments(ctx context.Context, entryID, id string) ([]Comment
 	out := make([]Comment, 0, len(rows))
 	for _, rec := range rows {
 		c, u := stamps(rec)
-		out = append(out, Comment{ID: text(rec, "id"), EntryID: text(rec, "post_id"), Content: text(rec, "body"), Status: "approved",
-			Locale: a.site.Locale, AuthorName: text(rec, "author_name"), Version: 1, CreatedAt: c, UpdatedAt: u})
+		out = append(out, Comment{ID: text(rec, "id"), EntryID: text(rec, "post_id"), Content: text(rec, "body"), Status: commentStatus(text(rec, "status")),
+			Locale: a.site.Locale, AuthorName: text(rec, "author_name"), Version: versionOf(rec), CreatedAt: c, UpdatedAt: u})
 	}
 	return out, nil
 }
 
 func (a *api) comments(r *web.Request) *web.Response {
+	tok := tokenFrom(r)
 	qs := r.URL.Query()
-	if (qs.Get("status") != "" && qs.Get("status") != "approved") || (qs.Get("locale") != "" && qs.Get("locale") != a.site.Locale) {
+	if a.otherLocale(r) {
 		return web.JSON(pageOf(r, []Comment{}))
 	}
-	all, err := a.publicComments(r, strings.TrimSpace(qs.Get("entry_id")), "")
+	all, err := a.commentsOf(r, tok.Can("comments:read"), strings.TrimSpace(qs.Get("entry_id")), "", qs.Get("status"))
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -515,7 +576,8 @@ func (a *api) comments(r *web.Request) *web.Response {
 }
 
 func (a *api) comment(r *web.Request) *web.Response {
-	all, err := a.publicComments(r, "", r.PathValue("id"))
+	tok := tokenFrom(r)
+	all, err := a.commentsOf(r, tok.Can("comments:read"), "", r.PathValue("id"), "")
 	if err != nil {
 		return web.Fail(err)
 	}

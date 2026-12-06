@@ -62,25 +62,32 @@ type Site struct {
 	Version string
 }
 
-// Register mounts the read-only API routes (bootstrap calls it only when Enabled).
+// Register mounts the API routes, the add-on's migrations and its console commands (bootstrap
+// calls it only when Enabled).
 func Register(app *laravel.Registrar, s Site) {
+	app.Migrations(Migrations...)
+	app.Commands(&TokenCreateCommand{}, &TokenListCommand{}, &TokenRevokeCommand{})
 	app.API(func(route *routing.Router, _ *config.Config) { Routes(route, s) })
 }
 
-// Routes registers the read-only contract routes on route (the API group under Prefix).
+// Routes registers the contract routes on route (the API group under Prefix). Every route reads an
+// optional Bearer token (auth): without one the public surface, with one what its scopes allow.
 func Routes(route *routing.Router, s Site) {
 	a := &api{site: s}
-	route.Get("/manifest", a.manifest).Name("api.manifest")
-	route.Get("/openapi.json", a.openapi).Name("api.openapi")
-	route.Get("/entries", a.entries).Name("api.entries")
-	route.Get("/entries/{id}", a.entry).Name("api.entries.show")
-	route.Get("/terms", a.terms).Name("api.terms")
-	route.Get("/terms/{id}", a.term).Name("api.terms.show")
-	route.Get("/taxonomies", a.taxonomies).Name("api.taxonomies")
-	route.Get("/comments", a.comments).Name("api.comments")
-	route.Get("/comments/{id}", a.comment).Name("api.comments.show")
-	route.Get("/menus", a.menus).Name("api.menus")
-	route.Get("/menus/{id}", a.menu).Name("api.menus.show")
-	route.Get("/settings", a.settings).Name("api.settings")
-	route.Get("/dictionary", a.dictionary).Name("api.dictionary")
+	route.Get("/manifest", auth(a.manifest)).Name("api.manifest")
+	route.Get("/openapi.json", auth(a.openapi)).Name("api.openapi")
+	route.Get("/entries", auth(a.entries)).Name("api.entries")
+	route.Get("/entries/{id}", auth(a.entry)).Name("api.entries.show")
+	route.Get("/terms", auth(a.terms)).Name("api.terms")
+	route.Get("/terms/{id}", auth(a.term)).Name("api.terms.show")
+	route.Get("/taxonomies", auth(a.taxonomies)).Name("api.taxonomies")
+	route.Get("/comments", auth(a.comments)).Name("api.comments")
+	route.Get("/comments/{id}", auth(a.comment)).Name("api.comments.show")
+	route.Get("/menus", auth(a.menus)).Name("api.menus")
+	route.Get("/menus/{id}", auth(a.menu)).Name("api.menus.show")
+	route.Get("/settings", auth(a.settings)).Name("api.settings")
+	route.Get("/dictionary", auth(a.dictionary)).Name("api.dictionary")
+	route.Get("/tokens", require("tokens:write", a.listTokens)).Name("api.tokens")
+	route.Post("/tokens", require("tokens:write", a.createToken)).Name("api.tokens.store")
+	route.Delete("/tokens/{id}", require("tokens:write", a.revokeToken)).Name("api.tokens.destroy")
 }

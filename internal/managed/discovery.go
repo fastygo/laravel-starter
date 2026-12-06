@@ -3,6 +3,7 @@ package managed
 import (
 	"context"
 	"encoding/json"
+	"strings"
 
 	"go.laravel.com/db"
 	"go.laravel.com/web"
@@ -146,21 +147,30 @@ func (a *api) openapi(r *web.Request) *web.Response {
 	doc := map[string]any{
 		"openapi": "3.1.0",
 		"info": map[string]any{"title": a.site.Name + " content API", "version": a.site.Version,
-			"description": "Read-only Codex " + CodexVersion + " records of this site (published content only; tokens arrive in phase 2)."},
-		"servers": []map[string]any{{"url": Prefix}},
+			"description": "Codex " + CodexVersion + " records of this site. Without a token: published content only. " +
+				"With `Authorization: Bearer <token>`: what the token's scopes allow (entries:read sees drafts, comments:read held comments, ...). " +
+				"Scopes: " + strings.Join(Scopes, ", ") + "; a :write scope implies the matching :read."},
+		"servers":    []map[string]any{{"url": Prefix}},
+		"security":   []map[string]any{{}, {"bearer": []string{}}},
+		"components": map[string]any{"securitySchemes": map[string]any{"bearer": map[string]any{"type": "http", "scheme": "bearer"}}},
 		"paths": map[string]any{
 			"/manifest":      get("Record types", schemaRef("manifest")),
-			"/entries":       get("Published entries", list("entry"), append([]string{"kind", "status", "locale", "q"}, paging...)...),
+			"/entries":       get("Entries (published; every status with entries:read)", list("entry"), append([]string{"kind", "status", "locale", "q"}, paging...)...),
 			"/entries/{id}":  get("One published entry", schemaRef("entry"), "id"),
 			"/terms":         get("Terms", list("term"), append([]string{"taxonomy", "locale"}, paging...)...),
 			"/terms/{id}":    get("One term", schemaRef("term"), "id"),
 			"/taxonomies":    get("Taxonomies with their terms", wrap("taxonomy")),
-			"/comments":      get("Approved comments", list("comment"), append([]string{"entry_id", "status", "locale"}, paging...)...),
+			"/comments":      get("Comments (approved; every status with comments:read)", list("comment"), append([]string{"entry_id", "status", "locale"}, paging...)...),
 			"/comments/{id}": get("One approved comment", schemaRef("comment"), "id"),
 			"/menus":         get("Menus", wrap("menu")),
 			"/menus/{id}":    get("One menu", schemaRef("menu"), "id"),
 			"/settings":      get("Site settings", schemaRef("settings")),
 			"/dictionary":    get("Dictionary", schemaRef("dictionary"), "locale"),
+			"/tokens": map[string]any{
+				"get":  map[string]any{"summary": "Tokens (tokens:write; no secrets)", "responses": map[string]any{"200": map[string]any{"description": "OK"}}},
+				"post": map[string]any{"summary": "Issue a token (tokens:write): {name, scopes, days}; the secret is answered once", "responses": map[string]any{"201": map[string]any{"description": "Created"}}},
+			},
+			"/tokens/{id}": map[string]any{"delete": map[string]any{"summary": "Revoke a token at once (tokens:write)", "responses": map[string]any{"204": map[string]any{"description": "Revoked"}}}},
 		},
 	}
 	return web.JSON(doc)
