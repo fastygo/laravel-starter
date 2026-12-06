@@ -213,3 +213,23 @@ func TestManagedMCPIsAbsentOnAnUnmanagedProject(t *testing.T) {
 	client := tests.New(t, "")
 	client.PostJSON("/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": "ping"}).AssertNotFound()
 }
+
+func TestManagedContentIsTrimmedLikeTheAdminForm(t *testing.T) {
+	client := tests.NewManaged(t, "blog")
+	client.Seed("database")
+	editor, _ := issue(t, client, "entries:write", 30)
+	ed := client.WithToken(editor)
+	e := ed.PostJSON("/api/v1/entries", map[string]any{"kind": "post", "title": "Trim", "content": "## Hi\n\nText.\n\n", "excerpt": " Short. \n"}).
+		AssertCreated().JSON[map[string]any]()
+	if e["content"] != "## Hi\n\nText." || e["excerpt"] != "Short." {
+		t.Fatalf("trim: %q %q", e["content"], e["excerpt"])
+	}
+	// The admin form saves the same bytes back: no change, and the next API read is identical.
+	id := e["id"].(string)
+	if err := (admin.Source{Table: "posts"}).Update(client.Context(), id, admin.Record{"body_md": "## Hi\n\nText."}, true); err != nil {
+		t.Fatal(err)
+	}
+	if got := ed.Get("/api/v1/entries/" + id).AssertOK().JSON[map[string]any](); got["content"] != e["content"] {
+		t.Fatalf("after the admin save: %q", got["content"])
+	}
+}

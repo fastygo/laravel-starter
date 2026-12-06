@@ -181,14 +181,15 @@ func (a *api) entryValues(ctx context.Context, src source, in map[string]any, id
 		if !ok {
 			return nil, invalid("content", "content must be a Markdown string")
 		}
-		v["body_md"] = s
+		// Trimmed like the admin form trims every text field, so a save from either side keeps the same bytes.
+		v["body_md"] = strings.TrimSpace(s)
 	}
 	if x, ok := in["excerpt"]; ok {
 		s, ok := str(x)
 		if !ok || src.summary == "" {
 			return nil, invalid("excerpt", "this kind has no excerpt")
 		}
-		v[src.summary] = s
+		v[src.summary] = strings.TrimSpace(s)
 	}
 	if x, ok := in["published_at"]; ok {
 		s, ok := timeText(x)

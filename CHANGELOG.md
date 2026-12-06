@@ -9,6 +9,10 @@ any release may contain breaking changes.
 
 ## [Unreleased]
 
+### Changed
+- Managed mode: entry `content` and `excerpt` written through the API or MCP are trimmed like the
+  admin form trims them, so a save from either side keeps the same bytes.
+
 ### Added
 - Managed mode, phases 3 and 4: REST writes for entries, terms, comments, menus and settings,
   `version` columns and a `revisions` table (a revision on every save, from the API, MCP, the
