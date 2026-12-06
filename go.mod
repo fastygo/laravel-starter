@@ -4,6 +4,7 @@ go 1.27
 
 require (
 	github.com/microcosm-cc/bluemonday v1.0.27
+	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/yuin/goldmark v1.8.7
 	go.laravel.com v0.2.0
 	golang.org/x/term v0.48.0

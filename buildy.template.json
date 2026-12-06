@@ -54,6 +54,8 @@
     { "name": "APP_DATA_DIR", "default": "storage/app", "description": "SQLite database, uploads and app key" },
     { "name": "APP_KEY", "default": "", "description": "Encryption key (base64:...); empty generates $APP_DATA_DIR/app.key (mode 0600)", "secret": true },
     { "name": "DATABASE_URL", "default": "", "description": "Empty uses $APP_DATA_DIR/database.sqlite; postgres://... selects PostgreSQL (opt-in, with DB_CONNECTION=postgres)" },
+    { "name": "BUILDY_MANAGED", "default": "", "description": "Set to 1 by the BuildY host on a project switched to its own PostgreSQL: mounts the read-only contract API under /api/v1 (docs/managed.md)" },
+    { "name": "BUILDY_LOCALE", "default": "en", "description": "Contract locale (BCP 47) of every /api/v1 record of a managed project" },
     { "name": "AUTO_MIGRATE", "default": "true", "description": "Run migrate + db:seed before serving" },
     { "name": "SEED_DEMO", "default": "true", "description": "Seed the preset's demo content on first start" },
     { "name": "TRUSTED_PROXIES", "default": "127.0.0.1,::1", "description": "Comma-separated proxy IPs/CIDRs whose X-Forwarded-* headers are trusted; never *" },

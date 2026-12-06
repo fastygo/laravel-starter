@@ -18,9 +18,11 @@ import (
 	"app/database/migrations"
 	"app/database/seeders"
 	"app/internal/admin"
+	"app/internal/managed"
 	"app/internal/presets"
 	"app/internal/site"
 	"app/internal/ui8kit/blocks"
+	"app/internal/version"
 	"app/models"
 	"app/resources"
 	"app/services"
@@ -29,7 +31,8 @@ import (
 // Options are the application's options.
 func Options() laravel.Options {
 	return laravel.Options{
-		Routes: laravel.Routes{Health: "/healthz"},
+		// /api/v1 is the BuildY managed-mode API: its routes exist only on a managed project (register).
+		Routes: laravel.Routes{Health: "/healthz", APIPrefix: managed.Prefix},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Global.Prepend(middleware.SecurityHeaders{})
 			m.Web.Append(auth.Session[models.AdminUser]{})
@@ -87,5 +90,15 @@ func register(app *laravel.Registrar) error {
 		admin.Routes(route, handlers)
 		presets.Routes(route, preset)
 	})
+	// The BuildY managed-mode add-on (internal/managed): the read-only contract API, only when the
+	// host switched this project to PostgreSQL and set BUILDY_MANAGED=1.
+	if managed.Enabled(app.Env()) {
+		managed.Register(app, ManagedSite(app.Env(), name))
+	}
 	return nil
+}
+
+// ManagedSite is what the managed-mode API knows about this site.
+func ManagedSite(env *config.Env, name string) managed.Site {
+	return managed.Site{Name: name, Locale: managed.Locale(env), Version: version.Version}
 }

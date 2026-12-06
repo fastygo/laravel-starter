@@ -10,6 +10,12 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+- BuildY managed-mode add-on, phase 1 (`internal/managed`, `docs/managed.md`): the read-only
+  Codex v0.4.0 contract API under `/api/v1` (manifest, entries, terms, taxonomies, comments,
+  menus, settings, dictionary, openapi.json), published content only, mounted only with
+  `BUILDY_MANAGED=1` and a PostgreSQL `DATABASE_URL` (404 otherwise). Answers are validated
+  against the schema.buildy.tw schemas in `tests/feature/managed_*_test.go`. Go first: the Rust
+  starter follows independently (`docs/parity.md`).
 - The Rust starter is the reference: rule in `AGENTS.md`; `docs/parity.md` is one file shared by
   both repositories (what is the same, and every difference with its reason).
 - Presets as build tags (`-tags blog`), `make check PRESET=…`, `make test-preset`; single-preset
