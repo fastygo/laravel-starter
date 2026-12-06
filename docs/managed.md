@@ -99,6 +99,7 @@ current}`). Responses say which policy runs in `X-Buildy-Conflict-Policy` and ca
 | `PUT /api/v1/settings` (`description`; the title is `SITE_NAME`) | `settings:write` |
 | `POST /api/v1/media` (`GET` lists them: `entries:read`) | `media:write` |
 | `GET /api/v1/revisions?entry_id=`, `/revisions/{id}` | `revisions:read` |
+| `GET /api/v1/graph` | `graph:read` |
 
 Bodies are Codex fields; unknown fields and bad values answer `422` with `field`. A missing slug
 is made from the title (unique per table). `published` without `published_at` gets now. Entries
@@ -122,7 +123,17 @@ a browser `Origin` other than the site's own is refused (403). `GET`/`DELETE /mc
 `upload_media`, `list_media`, `list_terms`, `get_term`, `list_taxonomies`, `create_term`, `update_term`,
 `delete_term`, `list_comments`, `get_comment`, `update_comment`, `delete_comment`, `list_menus`,
 `get_menu`, `update_menu`, `get_settings`, `update_settings`, `get_dictionary`,
-`list_revisions`, `get_revision`.
+`list_revisions`, `get_revision`, `get_graph`.
+
+### Graph
+
+`GET /api/v1/graph` (and the `get_graph` tool) answers `{nodes, edges, stats}` for the BuildY
+Studio graph view. Nodes are routes (`route:/`, `route:/services`, ...), record types
+(`type:post`), entries (with `kind`, `url`, `status`, `title`, `excerpt`, `cover`) and terms
+(`category`, `tag`, with their `url`). Edges are `parent` (route tree and entries under their
+section), `type`, `menu` (primary navigation), `category`, `tag` and `link` (an internal
+`](/path)` or `href="/path"` in an entry's content that points at another node's URL). Drafts
+are included only when the token also has `entries:read`.
 
 A local agent's config (Cursor, Claude Code, ...):
 

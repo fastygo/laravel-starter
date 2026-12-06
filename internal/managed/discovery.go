@@ -201,5 +201,6 @@ func (a *api) openapi(r *web.Request) *web.Response {
 	paths["/media"].(map[string]any)["get"] = get("Uploaded images, newest first (entries:read)", map[string]any{"type": "object"}, append([]string{"q"}, paging...)...)["get"]
 	paths["/revisions"] = get("Revisions, newest first (revisions:read)", list("revision"), append([]string{"entry_id"}, paging...)...)
 	paths["/revisions/{id}"] = get("One revision (revisions:read)", schemaRef("revision"), "id")
+	paths["/graph"] = get("The site graph (graph:read): nodes (route, type, entry, term) and edges (parent, type, menu, category, tag, link); drafts only with entries:read", map[string]any{"type": "object", "required": []string{"nodes", "edges"}})
 	return web.JSON(doc)
 }

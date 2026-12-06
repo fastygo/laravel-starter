@@ -32,17 +32,6 @@ func pngBytes(t *testing.T) []byte {
 	return buf.Bytes()
 }
 
-type rpc struct {
-	Result map[string]any `json:"result"`
-	Error  map[string]any `json:"error"`
-}
-
-func mcpCall(t *testing.T, c *laraveltest.Client, method string, params any) rpc {
-	t.Helper()
-	res := c.PostJSON("/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).AssertOK()
-	return res.JSON[rpc]()
-}
-
 // toolJSON calls a tool and answers its structured content (fails on a tool error unless wantErr).
 func toolJSON(t *testing.T, c *laraveltest.Client, name string, args map[string]any, wantErr bool) map[string]any {
 	t.Helper()

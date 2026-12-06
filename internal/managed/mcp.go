@@ -231,6 +231,12 @@ var tools = []Tool{
 		run: func(ctx context.Context, a *api, _ *Token, args map[string]any) (any, error) {
 			return a.getRevision(ctx, argStr(args, "id"))
 		}},
+	{Name: "get_graph", Title: "Site graph", scope: "graph:read",
+		Description: "The site's routes, record types, entries and terms as nodes, and how they connect (parent, type, menu, category, tag, internal link) as edges. Use it to find orphans, pages without links, or where a new article fits.",
+		InputSchema: obj(map[string]any{}),
+		run: func(ctx context.Context, a *api, tok *Token, _ map[string]any) (any, error) {
+			return a.graphOf(ctx, tok)
+		}},
 }
 
 // Tools are the MCP tools (names and scopes), for docs and tests.

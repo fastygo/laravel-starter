@@ -14,6 +14,9 @@ any release may contain breaking changes.
   admin form trims them, so a save from either side keeps the same bytes.
 
 ### Added
+- Managed mode, phase 5: `GET /api/v1/graph` and the MCP tool `get_graph` (`graph:read`): routes,
+  record types, entries and terms as nodes; parent, type, menu, category, tag and internal-link
+  edges, for the BuildY Studio graph view.
 - Managed mode, phases 3 and 4: REST writes for entries, terms, comments, menus and settings,
   `version` columns and a `revisions` table (a revision on every save, from the API, MCP, the
   BuildY Studio or the site admin), last-write-wins by default and `409` with a diff under
