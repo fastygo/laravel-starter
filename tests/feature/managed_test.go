@@ -20,7 +20,7 @@ import (
 // The BuildY managed-mode API (internal/managed): absent unless the project is managed, and every
 // answer valid against the Codex v0.4.0 schemas of https://schema.buildy.tw/ (testdata/codex).
 
-var codexSchemas = []string{"entry", "term", "taxonomy", "comment", "menu", "settings", "dictionary", "manifest"}
+var codexSchemas = []string{"entry", "term", "taxonomy", "comment", "menu", "settings", "dictionary", "manifest", "revision"}
 
 var (
 	codexOnce     sync.Once

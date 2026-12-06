@@ -6,6 +6,7 @@ package tests
 import (
 	"cmp"
 	"os"
+	"strings"
 	"testing"
 
 	laravel "go.laravel.com"
@@ -38,7 +39,17 @@ func NewManaged(t testing.TB, preset string, with ...laraveltest.Option) *larave
 		}
 		return nil
 	}
-	with = append([]laraveltest.Option{laraveltest.Env(map[string]string{"BUILDY_MANAGED": "1", "SITE_NAME": "Managed test"})}, with...)
+	env := map[string]string{"BUILDY_MANAGED": "1", "SITE_NAME": "Managed test"}
+	if url := os.Getenv("TEST_DATABASE_URL"); url != "" {
+		// laraveltest migrates a given database once per URL; a distinct URL for the same database
+		// makes it run the add-on's migrations too, whichever client comes first.
+		sep := "?"
+		if strings.Contains(url, "?") {
+			sep = "&"
+		}
+		env["DATABASE_URL"] = url + sep + "application_name=managed_tests"
+	}
+	with = append([]laraveltest.Option{laraveltest.Env(env)}, with...)
 	return newWith(t, opts, preset, with...)
 }
 

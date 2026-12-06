@@ -67,3 +67,65 @@ A `:write` scope implies the matching `:read`. Default expiry 90 days, at most 3
 - The host issues tokens with the console commands (they exist only on a managed project):
   `site managed:token-create --name N --scopes a,b --days 90` (prints `{token, record}` JSON),
   `site managed:token-list` (JSON, no secrets), `site managed:token-revoke ID`.
+
+## Phases 3 and 4: writes, revisions, media and MCP
+
+### Conflicts: last write wins
+
+The Regular license has one author plus agents, and three ways to edit the same rows: the API or
+MCP (agents), the BuildY Studio editor (through the host, which calls this API with
+`X-Buildy-Source: studio`), and the site admin. The policy is **last write wins**: a save is
+never refused for being stale. Every record carries a `version` (a `BIGINT` column added to
+`posts`, `pages`, `services`, `cases`, `content_records`, `categories`, `tags`, `comments`,
+`settings`), bumped by every save from any of the three, and every save writes a row in
+`revisions` (`resource`, `record_id`, `kind`, `version`, the Codex `snapshot`, `author_id`,
+`source` = `api` | `mcp` | `studio` | `agent` | `admin`, `reason`, `created_at`). Admin saves go
+through the `admin.Revise` hook (author `admin`).
+
+`BUILDY_STRICT_VERSIONS=1` (reserved for the Extended license, off by default) turns on the
+check: a write whose `version` (body) or `If-Match: W/"<version>"` is not the current one answers
+`409` with `details.current_version`, `details.current` and `details.diff` (field → `{yours,
+current}`). Responses say which policy runs in `X-Buildy-Conflict-Policy` and carry
+`ETag: W/"<version>"`.
+
+### REST writes
+
+| Route | Scope |
+| --- | --- |
+| `POST /api/v1/entries`, `PUT/PATCH/DELETE /api/v1/entries/{id}` | `entries:write` |
+| `POST /api/v1/terms`, `PUT/DELETE /api/v1/terms/{id}` | `terms:write` |
+| `PUT/DELETE /api/v1/comments/{id}` (status, content) | `comments:write` |
+| `PUT /api/v1/menus/primary` (`items[].entry_id` in order) | `menus:write` |
+| `PUT /api/v1/settings` (`description`; the title is `SITE_NAME`) | `settings:write` |
+| `POST /api/v1/media` | `media:write` |
+| `GET /api/v1/revisions?entry_id=`, `/revisions/{id}` | `revisions:read` |
+
+Bodies are Codex fields; unknown fields and bad values answer `422` with `field`. A missing slug
+is made from the title (unique per table). `published` without `published_at` gets now. Entries
+of content types (`content_records`) are read-only here; edit them in the admin.
+
+Media: `multipart/form-data` (`file`, `alt`) or JSON `{filename, data, alt}` with base64 `data`
+(a `data:` URL is fine). PNG, JPEG and WebP only (sniffed, not trusted from the name), at most
+5 MB (`413`), anything else `415`. Files land in `DATA_DIR/media/<id>.<ext>`, served at
+`/media/...`; the answer has `markdown` (`![alt](/media/...)`) ready for `content` or
+`metadata.cover_image`.
+
+### MCP
+
+`POST /mcp` is a stateless Streamable HTTP MCP server (JSON-RPC 2.0, single or batch; protocol
+`2025-06-18`, `2025-03-26`, `2024-11-05`). It needs the same Bearer token (401 without);
+a browser `Origin` other than the site's own is refused (403). `GET`/`DELETE /mcp` answer 405.
+`tools/list` shows only what the token's scopes allow; the tools answer the same records as REST
+(`structuredContent` plus the JSON as text):
+
+`manifest`, `list_entries`, `get_entry`, `create_entry`, `update_entry`, `delete_entry`,
+`upload_media`, `list_terms`, `get_term`, `list_taxonomies`, `create_term`, `update_term`,
+`delete_term`, `list_comments`, `get_comment`, `update_comment`, `delete_comment`, `list_menus`,
+`get_menu`, `update_menu`, `get_settings`, `update_settings`, `get_dictionary`,
+`list_revisions`, `get_revision`.
+
+A local agent's config (Cursor, Claude Code, ...):
+
+```json
+{"mcpServers": {"my-site": {"url": "https://<site>/mcp", "headers": {"Authorization": "Bearer <token>"}}}}
+```

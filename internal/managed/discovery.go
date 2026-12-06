@@ -173,5 +173,32 @@ func (a *api) openapi(r *web.Request) *web.Response {
 			"/tokens/{id}": map[string]any{"delete": map[string]any{"summary": "Revoke a token at once (tokens:write)", "responses": map[string]any{"204": map[string]any{"description": "Revoked"}}}},
 		},
 	}
+	paths := doc["paths"].(map[string]any)
+	op := func(path, method, summary, status string) {
+		item, _ := paths[path].(map[string]any)
+		if item == nil {
+			item = map[string]any{}
+			paths[path] = item
+		}
+		item[method] = map[string]any{"summary": summary, "security": []map[string]any{{"bearer": []string{}}},
+			"responses": map[string]any{status: map[string]any{"description": "OK"}, "401": map[string]any{"description": "No or bad token"},
+				"403": map[string]any{"description": "Missing scope"}, "409": map[string]any{"description": "Stale version (strict mode only)"},
+				"422": map[string]any{"description": "Invalid field"}}}
+	}
+	lww := " Last write wins; `version` (or If-Match) is checked only in strict mode. Every save writes a revision."
+	op("/entries", "post", "Create an entry (entries:write): {kind, title, content, status, terms, metadata, ...}", "201")
+	op("/entries/{id}", "put", "Update an entry (entries:write); fields left out stay."+lww, "200")
+	op("/entries/{id}", "patch", "Same as PUT", "200")
+	op("/entries/{id}", "delete", "Delete an entry (entries:write); the last snapshot stays in revisions", "204")
+	op("/terms", "post", "Create a term (terms:write)", "201")
+	op("/terms/{id}", "put", "Update a term (terms:write)."+lww, "200")
+	op("/terms/{id}", "delete", "Delete a term (terms:write)", "204")
+	op("/comments/{id}", "put", "Moderate a comment (comments:write): status, content", "200")
+	op("/comments/{id}", "delete", "Delete a comment (comments:write)", "204")
+	op("/menus/{id}", "put", "Set the primary menu (menus:write): items[].entry_id in order", "200")
+	op("/settings", "put", "Update settings (settings:write): description", "200")
+	op("/media", "post", "Upload an image (media:write): multipart file+alt or JSON {filename, data (base64), alt}; PNG, JPEG or WebP, at most 5 MB; answers {id, url, mime, size, alt, markdown}", "201")
+	paths["/revisions"] = get("Revisions, newest first (revisions:read)", list("revision"), append([]string{"entry_id"}, paging...)...)
+	paths["/revisions/{id}"] = get("One revision (revisions:read)", schemaRef("revision"), "id")
 	return web.JSON(doc)
 }

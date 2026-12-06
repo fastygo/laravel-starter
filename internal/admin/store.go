@@ -302,6 +302,25 @@ func recordColumns(rec Record) db.Values {
 	return out
 }
 
+// Revise, when set, sees every row the panel writes: after a create or an update, and before a
+// delete (op is "create", "update" or "delete"; table is "content_records" for runtime types). The
+// BuildY managed add-on sets it to bump the row's version and keep a revision, so an admin save is
+// in the same history as an API, MCP or Studio save. Nil elsewhere.
+var Revise func(ctx context.Context, table string, ids []string, op string)
+
+func (s Source) storage() string {
+	if s.records() {
+		return "content_records"
+	}
+	return s.Table
+}
+
+func (s Source) revise(ctx context.Context, ids []string, op string) {
+	if Revise != nil && len(ids) > 0 {
+		Revise(ctx, s.storage(), ids, op)
+	}
+}
+
 // Insert stores a new row and returns its id.
 func (s Source) Insert(ctx context.Context, rec Record, timestamps bool) (string, error) {
 	id := Display(rec["id"])
@@ -312,7 +331,11 @@ func (s Source) Insert(ctx context.Context, rec Record, timestamps bool) (string
 	if s.records() {
 		v := recordColumns(rec)
 		v["id"], v["type_id"], v["created_at"], v["updated_at"] = id, s.TypeID, now, now
-		return id, db.Table("content_records").Insert(ctx, v)
+		if err := db.Table("content_records").Insert(ctx, v); err != nil {
+			return id, err
+		}
+		s.revise(ctx, []string{id}, "create")
+		return id, nil
 	}
 	v := values(rec)
 	v["id"] = id
@@ -324,7 +347,11 @@ func (s Source) Insert(ctx context.Context, rec Record, timestamps bool) (string
 			v["updated_at"] = now
 		}
 	}
-	return id, db.Table(s.Table).Insert(ctx, v)
+	if err := db.Table(s.Table).Insert(ctx, v); err != nil {
+		return id, err
+	}
+	s.revise(ctx, []string{id}, "create")
+	return id, nil
 }
 
 // Update changes one row.
@@ -345,8 +372,11 @@ func (s Source) Update(ctx context.Context, id string, rec Record, timestamps bo
 		}
 		v := recordColumns(merged)
 		v["updated_at"] = Now()
-		_, err = db.Table("content_records").WhereEq("type_id", s.TypeID).WhereEq("id", id).Update(ctx, v)
-		return err
+		if _, err = db.Table("content_records").WhereEq("type_id", s.TypeID).WhereEq("id", id).Update(ctx, v); err != nil {
+			return err
+		}
+		s.revise(ctx, []string{id}, "update")
+		return nil
 	}
 	v := values(rec)
 	delete(v, "id")
@@ -356,8 +386,11 @@ func (s Source) Update(ctx context.Context, id string, rec Record, timestamps bo
 	if len(v) == 0 {
 		return nil
 	}
-	_, err := db.Table(s.Table).WhereEq("id", id).Update(ctx, v)
-	return err
+	if _, err := db.Table(s.Table).WhereEq("id", id).Update(ctx, v); err != nil {
+		return err
+	}
+	s.revise(ctx, []string{id}, "update")
+	return nil
 }
 
 // Delete removes rows by id and returns how many went.
@@ -365,6 +398,7 @@ func (s Source) Delete(ctx context.Context, ids []string) (int64, error) {
 	if len(ids) == 0 {
 		return 0, nil
 	}
+	s.revise(ctx, ids, "delete")
 	if s.records() {
 		return db.Table("content_records").WhereEq("type_id", s.TypeID).WhereIn("id", ids).Delete(ctx)
 	}
@@ -387,7 +421,11 @@ func (s Source) SetColumn(ctx context.Context, ids []string, column string, valu
 	if timestamps {
 		v["updated_at"] = Now()
 	}
-	return db.Table(s.Table).WhereIn("id", ids).Update(ctx, v)
+	n, err := db.Table(s.Table).WhereIn("id", ids).Update(ctx, v)
+	if err == nil {
+		s.revise(ctx, ids, "update")
+	}
+	return n, err
 }
 
 // RelationOptions lists the rows a relation may point at, sorted by label.

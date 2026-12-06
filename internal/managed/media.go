@@ -1,0 +1,116 @@
+package managed
+
+import (
+	"bytes"
+	"context"
+	"encoding/base64"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"go.laravel.com/db"
+
+	"app/internal/admin"
+)
+
+// upload_media: PNG, JPEG or WebP (sniffed from the bytes, not trusted from the name), at most
+// MaxImageBytes, stored as-is in the site's media folder (the admin's /media/<file>, served
+// publicly) and recorded in the media table. No conversion, no outside storage.
+
+// MaxImageBytes is the upload limit of upload_media (5 MB).
+const MaxImageBytes = 5 << 20
+
+// Media is an uploaded image.
+type Media struct {
+	ID       string `json:"id"`
+	URL      string `json:"url"`
+	Mime     string `json:"mime"`
+	Size     int    `json:"size"`
+	Alt      string `json:"alt,omitempty"`
+	Markdown string `json:"markdown"`
+}
+
+// imageType sniffs PNG, JPEG and WebP: its extension and MIME type ("" = not one of them).
+func imageType(b []byte) (string, string) {
+	switch {
+	case bytes.HasPrefix(b, []byte("\x89PNG\r\n\x1a\n")):
+		return "png", "image/png"
+	case bytes.HasPrefix(b, []byte{0xFF, 0xD8, 0xFF}):
+		return "jpg", "image/jpeg"
+	case len(b) >= 12 && string(b[0:4]) == "RIFF" && string(b[8:12]) == "WEBP":
+		return "webp", "image/webp"
+	}
+	return "", ""
+}
+
+func (a *api) mediaDir() string { return filepath.Join(a.site.DataDir, "media") }
+
+// uploadMedia stores one image and answers its public URL and a Markdown snippet.
+func (a *api) uploadMedia(ctx context.Context, who Actor, data []byte, name, alt string) (Media, error) {
+	if len(data) == 0 {
+		return Media{}, invalid("file", "the image is empty")
+	}
+	if len(data) > MaxImageBytes {
+		return Media{}, &Problem{Status: http.StatusRequestEntityTooLarge, Code: "too_large", Message: "an image is at most 5 MB", Field: "file"}
+	}
+	ext, mime := imageType(data)
+	if ext == "" {
+		return Media{}, &Problem{Status: http.StatusUnsupportedMediaType, Code: "unsupported", Message: "upload_media takes PNG, JPEG or WebP", Field: "file"}
+	}
+	alt = strings.TrimSpace(alt)
+	if len(alt) > 255 {
+		return Media{}, invalid("alt", "alt is at most 255 characters")
+	}
+	if a.site.DataDir == "" {
+		return Media{}, errors.New("the site has no data folder")
+	}
+	id := admin.NewID()
+	file := strings.ToLower(id) + "." + ext
+	if err := os.MkdirAll(a.mediaDir(), 0o755); err != nil {
+		return Media{}, err
+	}
+	path := filepath.Join(a.mediaDir(), file)
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	if err != nil {
+		return Media{}, err
+	}
+	if _, err := f.Write(data); err != nil {
+		_ = f.Close()
+		_ = os.Remove(path)
+		return Media{}, err
+	}
+	if err := f.Close(); err != nil {
+		_ = os.Remove(path)
+		return Media{}, err
+	}
+	url := "/media/" + file
+	name = strings.TrimSpace(filepath.Base(name))
+	if name == "" || name == "." || len(name) > 200 {
+		name = file
+	}
+	err = db.Table("media").Insert(ctx, db.Values{"id": id, "path": url, "original_name": name, "mime": mime, "size": len(data), "alt": alt,
+		"created_at": stampAt(time.Now())})
+	if err != nil {
+		_ = os.Remove(path)
+		return Media{}, err
+	}
+	_ = who
+	return Media{ID: id, URL: url, Mime: mime, Size: len(data), Alt: alt, Markdown: "![" + strings.ReplaceAll(alt, "]", "") + "](" + url + ")"}, nil
+}
+
+// decodeBase64 accepts standard or URL base64, with or without a data: prefix.
+func decodeBase64(s string) ([]byte, error) {
+	if i := strings.Index(s, ";base64,"); strings.HasPrefix(s, "data:") && i > 0 {
+		s = s[i+len(";base64,"):]
+	}
+	s = strings.TrimSpace(s)
+	for _, enc := range []*base64.Encoding{base64.StdEncoding, base64.RawStdEncoding, base64.URLEncoding, base64.RawURLEncoding} {
+		if b, err := enc.DecodeString(s); err == nil {
+			return b, nil
+		}
+	}
+	return nil, invalid("data", "data must be base64")
+}

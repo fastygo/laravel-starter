@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 
@@ -380,63 +379,7 @@ func (a *api) entriesOf(ctx context.Context, f entryFilter) ([]Entry, error) {
 	return append(out, more...), nil
 }
 
-// paging reads page and per_page (defaults 1 and 50, per_page at most 100).
-func paging(r *web.Request) (int, int) {
-	page, err := strconv.Atoi(r.URL.Query().Get("page"))
-	if err != nil || page < 1 {
-		page = 1
-	}
-	per, err := strconv.Atoi(r.URL.Query().Get("per_page"))
-	if err != nil || per < 1 {
-		per = defaultPerPage
-	}
-	return page, min(per, maxPerPage)
-}
-
-func pageOf[T any](r *web.Request, all []T) List[T] {
-	page, per := paging(r)
-	start := min((page-1)*per, len(all))
-	end := min(start+per, len(all))
-	data := all[start:end]
-	if data == nil {
-		data = []T{}
-	}
-	return List[T]{Data: data, Page: page, PerPage: per, Total: len(all)}
-}
-
-// otherLocale reports a locale filter for another locale than the site's (nothing matches).
-func (a *api) otherLocale(r *web.Request) bool {
-	l := r.URL.Query().Get("locale")
-	return l != "" && l != a.site.Locale
-}
-
 func notFound() *web.Response { return web.Abort(http.StatusNotFound) }
-
-func (a *api) entries(r *web.Request) *web.Response {
-	tok := tokenFrom(r)
-	qs := r.URL.Query()
-	f := entryFilter{kind: strings.TrimSpace(qs.Get("kind")), q: strings.TrimSpace(qs.Get("q")), drafts: tok.Can("entries:read"), status: qs.Get("status")}
-	if a.otherLocale(r) || (qs.Get("visibility") != "" && qs.Get("visibility") != public) || (!f.drafts && f.status != "" && f.status != published) {
-		return web.JSON(pageOf(r, []Entry{}))
-	}
-	all, err := a.entriesOf(r, f)
-	if err != nil {
-		return web.Fail(err)
-	}
-	return web.JSON(pageOf(r, all))
-}
-
-func (a *api) entry(r *web.Request) *web.Response {
-	tok := tokenFrom(r)
-	all, err := a.entriesOf(r, entryFilter{id: r.PathValue("id"), drafts: tok.Can("entries:read")})
-	if err != nil {
-		return web.Fail(err)
-	}
-	if len(all) == 0 {
-		return notFound()
-	}
-	return web.JSON(all[0])
-}
 
 // taxonomies of the starter: categories and tags of the blog (flat).
 var taxonomyTables = []struct{ id, table, label string }{
@@ -465,47 +408,6 @@ func (a *api) termsOf(ctx context.Context, taxonomy, id string) ([]Term, error) 
 		}
 	}
 	return out, nil
-}
-
-func (a *api) terms(r *web.Request) *web.Response {
-	if l := r.URL.Query().Get("locale"); l != "" && l != a.site.Locale {
-		return web.JSON(pageOf(r, []Term{}))
-	}
-	all, err := a.termsOf(r, strings.TrimSpace(r.URL.Query().Get("taxonomy")), "")
-	if err != nil {
-		return web.Fail(err)
-	}
-	return web.JSON(pageOf(r, all))
-}
-
-func (a *api) term(r *web.Request) *web.Response {
-	all, err := a.termsOf(r, "", r.PathValue("id"))
-	if err != nil {
-		return web.Fail(err)
-	}
-	if len(all) == 0 {
-		return notFound()
-	}
-	return web.JSON(all[0])
-}
-
-func (a *api) taxonomies(r *web.Request) *web.Response {
-	out := []Taxonomy{}
-	for _, tx := range taxonomyTables {
-		if !hasTable(r, tx.table) {
-			continue
-		}
-		terms, err := a.termsOf(r, tx.id, "")
-		if err != nil {
-			return web.Fail(err)
-		}
-		if terms == nil {
-			terms = []Term{}
-		}
-		out = append(out, Taxonomy{Definition: TaxonomyDefinition{ID: tx.id, Locale: a.site.Locale, Label: tx.label, Mode: "flat",
-			AssignedToKinds: []string{"post"}, Public: true, Version: 1}, Terms: terms})
-	}
-	return web.JSON(map[string]any{"data": out})
 }
 
 // commentStatus maps a starter comment status to the contract (pending is hold) and back.
@@ -562,31 +464,6 @@ func (a *api) commentsOf(ctx context.Context, all bool, entryID, id, status stri
 	return out, nil
 }
 
-func (a *api) comments(r *web.Request) *web.Response {
-	tok := tokenFrom(r)
-	qs := r.URL.Query()
-	if a.otherLocale(r) {
-		return web.JSON(pageOf(r, []Comment{}))
-	}
-	all, err := a.commentsOf(r, tok.Can("comments:read"), strings.TrimSpace(qs.Get("entry_id")), "", qs.Get("status"))
-	if err != nil {
-		return web.Fail(err)
-	}
-	return web.JSON(pageOf(r, all))
-}
-
-func (a *api) comment(r *web.Request) *web.Response {
-	tok := tokenFrom(r)
-	all, err := a.commentsOf(r, tok.Can("comments:read"), "", r.PathValue("id"), "")
-	if err != nil {
-		return web.Fail(err)
-	}
-	if len(all) == 0 {
-		return notFound()
-	}
-	return web.JSON(all[0])
-}
-
 // primaryMenu is the published pages with show_in_nav, by position.
 func (a *api) primaryMenu(ctx context.Context) (Menu, error) {
 	m := Menu{ID: "primary", Location: "primary", Locale: a.site.Locale, Items: []MenuItem{}}
@@ -608,34 +485,15 @@ func (a *api) primaryMenu(ctx context.Context) (Menu, error) {
 	return m, nil
 }
 
-func (a *api) menus(r *web.Request) *web.Response {
-	m, err := a.primaryMenu(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	return web.JSON(map[string]any{"data": []Menu{m}})
-}
-
-func (a *api) menu(r *web.Request) *web.Response {
-	if r.PathValue("id") != "primary" {
-		return notFound()
-	}
-	m, err := a.primaryMenu(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	return web.JSON(m)
-}
-
 // settings is the site record: the title (SITE_NAME or the preset's name), the language and the
 // description setting when there is one. The other settings rows are not public in phase 1.
-func (a *api) settings(r *web.Request) *web.Response {
+func (a *api) settingsOf(ctx context.Context) (Settings, error) {
 	s := Settings{ID: "site", Locale: a.site.Locale, Title: a.site.Name, Language: a.site.Locale, Version: 1}
 	var rows []admin.Record
-	if hasTable(r, "settings") {
+	if hasTable(ctx, "settings") {
 		var err error
-		if rows, err = admin.Rows(r, db.Table("settings").OrderBy("created_at").OrderBy("id")); err != nil {
-			return web.Fail(err)
+		if rows, err = admin.Rows(ctx, db.Table("settings").OrderBy("created_at").OrderBy("id")); err != nil {
+			return s, err
 		}
 	}
 	for _, rec := range rows {
@@ -653,19 +511,13 @@ func (a *api) settings(r *web.Request) *web.Response {
 			s.UpdatedAt = u
 		}
 	}
-	if s.CreatedAt == "" && hasTable(r, "admin_users") {
-		if first, err := admin.First(r, db.Table("admin_users").OrderBy("created_at")); err == nil && first != nil {
+	if s.CreatedAt == "" && hasTable(ctx, "admin_users") {
+		if first, err := admin.First(ctx, db.Table("admin_users").OrderBy("created_at")); err == nil && first != nil {
 			s.CreatedAt, s.UpdatedAt = stamps(first)
 		}
 	}
 	s.CreatedAt = cmp.Or(s.CreatedAt, "1970-01-01T00:00:00Z")
 	s.UpdatedAt = cmp.Or(s.UpdatedAt, s.CreatedAt)
-	return web.JSON(s)
-}
-
-func (a *api) dictionary(r *web.Request) *web.Response {
-	if l := r.URL.Query().Get("locale"); l != "" && l != a.site.Locale {
-		return notFound()
-	}
-	return web.JSON(Dictionary{Locale: a.site.Locale, Messages: map[string]string{}})
+	s.Version = versionOfSettings(rows)
+	return s, nil
 }

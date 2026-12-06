@@ -10,6 +10,11 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Added
+- Managed mode, phases 3 and 4: REST writes for entries, terms, comments, menus and settings,
+  `version` columns and a `revisions` table (a revision on every save, from the API, MCP, the
+  BuildY Studio or the site admin), last-write-wins by default and `409` with a diff under
+  `BUILDY_STRICT_VERSIONS=1`, image upload (`POST /api/v1/media`, PNG/JPEG/WebP up to 5 MB) and a
+  stateless MCP server at `POST /mcp` with scope-filtered tools.
 - Managed mode, phase 2: per-site API tokens (`api_tokens`, SHA-256 hashes only; scopes, expiry,
   immediate revoke, `last_used_at`), Bearer auth on `/api/v1` (bad token 401, missing scope 403),
   `entries:read` sees drafts and `comments:read` held comments, `/api/v1/tokens` and the

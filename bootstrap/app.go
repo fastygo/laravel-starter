@@ -100,5 +100,6 @@ func register(app *laravel.Registrar) error {
 
 // ManagedSite is what the managed-mode API knows about this site.
 func ManagedSite(env *config.Env, name string) managed.Site {
-	return managed.Site{Name: name, Locale: managed.Locale(env), Version: version.Version}
+	return managed.Site{Name: name, Locale: managed.Locale(env), Version: version.Version, DataDir: services.Read(env).DataDir,
+		Strict: managed.StrictVersions(env)}
 }

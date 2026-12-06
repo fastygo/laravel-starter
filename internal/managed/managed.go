@@ -20,6 +20,7 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 
+	"app/internal/admin"
 	"app/internal/boot"
 )
 
@@ -60,34 +61,66 @@ type Site struct {
 	Locale string
 	// Version is the starter version (manifest version).
 	Version string
+	// DataDir is APP_DATA_DIR: upload_media writes to its media folder (the admin's /media/<file>).
+	DataDir string
+	// Strict turns on version checks on writes (409 on a stale version; BUILDY_STRICT_VERSIONS=1,
+	// reserved for the Extended license). Off: last write wins, every save keeps a revision.
+	Strict bool
 }
+
+// EnvStrict turns on strict version checks ("1").
+const EnvStrict = "BUILDY_STRICT_VERSIONS"
+
+// StrictVersions reports BUILDY_STRICT_VERSIONS=1.
+func StrictVersions(env *config.Env) bool { return strings.TrimSpace(env.String(EnvStrict, "")) == "1" }
 
 // Register mounts the API routes, the add-on's migrations and its console commands (bootstrap
 // calls it only when Enabled).
 func Register(app *laravel.Registrar, s Site) {
 	app.Migrations(Migrations...)
 	app.Commands(&TokenCreateCommand{}, &TokenListCommand{}, &TokenRevokeCommand{})
-	app.API(func(route *routing.Router, _ *config.Config) { Routes(route, s) })
+	a := &api{site: s}
+	// Admin saves bump the version and keep a revision too (one history for every source).
+	admin.Revise = a.adminRevise
+	app.API(func(route *routing.Router, _ *config.Config) { a.routes(route) })
+	app.Bare(func(route *routing.Router, _ *config.Config) { a.mcpRoutes(route) })
 }
 
-// Routes registers the contract routes on route (the API group under Prefix). Every route reads an
+// routes registers the contract routes on route (the API group under Prefix). Every route reads an
 // optional Bearer token (auth): without one the public surface, with one what its scopes allow.
-func Routes(route *routing.Router, s Site) {
-	a := &api{site: s}
+// Writes need the resource's :write scope.
+func (a *api) routes(route *routing.Router) {
 	route.Get("/manifest", auth(a.manifest)).Name("api.manifest")
 	route.Get("/openapi.json", auth(a.openapi)).Name("api.openapi")
 	route.Get("/entries", auth(a.entries)).Name("api.entries")
+	route.Post("/entries", require("entries:write", a.storeEntry)).Name("api.entries.store")
 	route.Get("/entries/{id}", auth(a.entry)).Name("api.entries.show")
+	route.Put("/entries/{id}", require("entries:write", a.putEntry)).Name("api.entries.update")
+	route.Patch("/entries/{id}", require("entries:write", a.putEntry)).Name("api.entries.patch")
+	route.Delete("/entries/{id}", require("entries:write", a.destroyEntry)).Name("api.entries.destroy")
 	route.Get("/terms", auth(a.terms)).Name("api.terms")
+	route.Post("/terms", require("terms:write", a.storeTerm)).Name("api.terms.store")
 	route.Get("/terms/{id}", auth(a.term)).Name("api.terms.show")
+	route.Put("/terms/{id}", require("terms:write", a.putTerm)).Name("api.terms.update")
+	route.Delete("/terms/{id}", require("terms:write", a.destroyTerm)).Name("api.terms.destroy")
 	route.Get("/taxonomies", auth(a.taxonomies)).Name("api.taxonomies")
 	route.Get("/comments", auth(a.comments)).Name("api.comments")
 	route.Get("/comments/{id}", auth(a.comment)).Name("api.comments.show")
+	route.Put("/comments/{id}", require("comments:write", a.putComment)).Name("api.comments.update")
+	route.Delete("/comments/{id}", require("comments:write", a.destroyComment)).Name("api.comments.destroy")
 	route.Get("/menus", auth(a.menus)).Name("api.menus")
 	route.Get("/menus/{id}", auth(a.menu)).Name("api.menus.show")
+	route.Put("/menus/{id}", require("menus:write", a.putMenu)).Name("api.menus.update")
 	route.Get("/settings", auth(a.settings)).Name("api.settings")
+	route.Put("/settings", require("settings:write", a.putSettings)).Name("api.settings.update")
 	route.Get("/dictionary", auth(a.dictionary)).Name("api.dictionary")
+	route.Get("/revisions", require("revisions:read", a.revisions)).Name("api.revisions")
+	route.Get("/revisions/{id}", require("revisions:read", a.revision)).Name("api.revisions.show")
+	route.Post("/media", require("media:write", a.storeMedia)).Name("api.media.store")
 	route.Get("/tokens", require("tokens:write", a.listTokens)).Name("api.tokens")
 	route.Post("/tokens", require("tokens:write", a.createToken)).Name("api.tokens.store")
 	route.Delete("/tokens/{id}", require("tokens:write", a.revokeToken)).Name("api.tokens.destroy")
 }
+
+// Routes registers the contract routes for s (tests and tools; Register uses the same).
+func Routes(route *routing.Router, s Site) { (&api{site: s}).routes(route) }
