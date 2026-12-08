@@ -10,6 +10,11 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Changed
+- From the Rust starter (laravel-rust 0.3.0): `deploy/Caddyfile.example` sets Caddy's upstream
+  `transport http { keepalive 60s }`, below the app server's idle timeout (laravel/go 0.2.0: fixed
+  2 minutes), and `deploy/README.md` explains it. `docs/parity.md` (same file in both starters)
+  records the framework differences in the CSRF failure status (Rust 403 + `X-CSRF-Error`, Go 419),
+  the server idle timeout and unknown-URI non-GET requests. No Go code changed; laravel/go stays 0.2.0.
 - Managed mode: the MCP server comes from the shared contract `github.com/buildytech/mcp` v0.1.0
   (tools, scopes, presets, transport); the tool names, arguments and scopes are unchanged. CI runs
   the contract's conformance suite at the pinned version.

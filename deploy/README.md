@@ -111,6 +111,24 @@ Caddy, so form throttling works per visitor. If Caddy runs elsewhere, put its ad
 Never set `TRUSTED_PROXIES=*`: any client could then fake `X-Forwarded-For` and get a fresh
 rate-limit bucket on every request.
 
+**Idle connections.** `deploy/Caddyfile.example` sets a short upstream keepalive, so Caddy never
+reuses a connection the app server already closed (that would answer 502, mostly on
+non-idempotent requests such as form POSTs):
+
+```caddyfile
+reverse_proxy 127.0.0.1:8000 {
+	transport http {
+		keepalive 60s
+	}
+}
+```
+
+laravel/go 0.2.0 closes idle connections after a fixed 2 minutes (no `SERVER_IDLE_TIMEOUT`), and
+Caddy's own default upstream keepalive is also 2 minutes; 60 s is below both. The Rust starter
+(laravel-rust 0.3.0) closes idle connections after 75 s and lets you change that with
+`SERVER_IDLE_TIMEOUT`; its `deploy/site.env.example` documents the variable (`docs/parity.md`).
+The `Content-Security-Policy` in the example still allows `style-src 'unsafe-inline'`.
+
 ## 4. Every deploy
 
 ```sh
