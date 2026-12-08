@@ -1,3 +1,4 @@
+//lint:file-ignore U1000 helpers shared by the per-preset managed tests; an exported preset keeps only its own tests
 package feature_test
 
 import (
