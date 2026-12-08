@@ -10,10 +10,19 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Changed
+- Managed mode: the MCP server comes from the shared contract `github.com/buildytech/mcp` v0.1.0
+  (tools, scopes, presets, transport); the tool names, arguments and scopes are unchanged. CI runs
+  the contract's conformance suite at the pinned version.
 - Managed mode: entry `content` and `excerpt` written through the API or MCP are trimmed like the
   admin form trims them, so a save from either side keeps the same bytes.
 
 ### Added
+- Managed mode: `create_comment` (MCP, `comments:write`) and `POST /api/v1/comments`: a comment on
+  a post, published as approved, sanitized like a visitor's comment.
+- Managed mode: services take product metadata (`stage`, `action_label`, `action_href`,
+  `secondary_action_label`, `secondary_action_href`) through the API and MCP; the manifest lists
+  every kind's metadata keys (fields with `namespace: "metadata"`).
+- Managed mode: `get_dictionary` answers the UI strings of `resources/lang`.
 - Managed mode, phase 5: `GET /api/v1/graph` and the MCP tool `get_graph` (`graph:read`): routes,
   record types, entries and terms as nodes; parent, type, menu, category, tag and internal-link
   edges, for the BuildY Studio graph view.

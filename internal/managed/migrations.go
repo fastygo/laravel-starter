@@ -13,6 +13,31 @@ import (
 var Migrations = []db.Migration{
 	{Name: "2026_12_07_100001_managed_create_api_tokens", Run: createAPITokens},
 	{Name: "2026_12_07_100002_managed_add_versions_and_revisions", Run: addVersionsAndRevisions},
+	{Name: "2026_12_08_100003_managed_add_service_actions", Run: addServiceActions},
+}
+
+// serviceActions are the product fields a site shows on a service card (a stage badge and two
+// call-to-action links). A site that already has them keeps its columns.
+var serviceActions = []string{"stage", "action_label", "action_href", "secondary_action_label", "secondary_action_href"}
+
+// addServiceActions adds the nullable service action columns that are missing.
+func addServiceActions(ctx context.Context) error {
+	if ok, err := schema.HasTable(ctx, "services"); err != nil || !ok {
+		return err
+	}
+	for _, c := range serviceActions {
+		ok, err := schema.HasColumn(ctx, "services", c)
+		if err != nil {
+			return err
+		}
+		if ok {
+			continue
+		}
+		if err := schema.Alter(ctx, "services", func(t *schema.Blueprint) { t.Text(c).Nullable() }); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // versioned are the tables whose rows carry a version (the ones the API writes). A single-preset

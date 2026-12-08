@@ -32,21 +32,6 @@ func pngBytes(t *testing.T) []byte {
 	return buf.Bytes()
 }
 
-// toolJSON calls a tool and answers its structured content (fails on a tool error unless wantErr).
-func toolJSON(t *testing.T, c *laraveltest.Client, name string, args map[string]any, wantErr bool) map[string]any {
-	t.Helper()
-	r := mcpCall(t, c, "tools/call", map[string]any{"name": name, "arguments": args})
-	if r.Error != nil {
-		t.Fatalf("%s: rpc error %v", name, r.Error)
-	}
-	isErr, _ := r.Result["isError"].(bool)
-	if isErr != wantErr {
-		t.Fatalf("%s: isError %v: %v", name, isErr, r.Result)
-	}
-	sc, _ := r.Result["structuredContent"].(map[string]any)
-	return sc
-}
-
 func TestManagedWritesAreLastWriteWinsWithRevisions(t *testing.T) {
 	client := tests.NewManaged(t, "blog")
 	client.Seed("database")

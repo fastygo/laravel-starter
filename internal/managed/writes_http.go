@@ -103,6 +103,15 @@ func (a *api) destroyEntry(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
+func (a *api) storeComment(r *web.Request) *web.Response {
+	in, err := body(r)
+	if err != nil {
+		return answer(nil, err)
+	}
+	c, err := a.createComment(r, actorOf(tokenFrom(r), sourceHeader(r)), in)
+	return a.written(c, c.Version, err, http.StatusCreated)
+}
+
 func (a *api) storeTerm(r *web.Request) *web.Response {
 	in, err := body(r)
 	if err != nil {

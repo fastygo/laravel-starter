@@ -16,20 +16,13 @@ import (
 	"go.laravel.com/db"
 
 	"app/internal/admin"
+
+	"github.com/buildytech/mcp/contract"
 )
 
-// Scopes are the token scopes. A :write scope implies the :read scope of the same resource.
-var Scopes = []string{
-	"entries:read", "entries:write",
-	"terms:read", "terms:write",
-	"comments:read", "comments:write",
-	"menus:read", "menus:write",
-	"settings:read", "settings:write",
-	"media:write",
-	"graph:read",
-	"revisions:read",
-	"tokens:write",
-}
+// Scopes are the token scopes, from the BuildY MCP contract (github.com/buildytech/mcp). A :write
+// scope implies the :read scope of the same resource.
+var Scopes = contract.Must().ScopeNames()
 
 // AgentScopes are the scopes of a day-to-day content agent: everything but tokens:write.
 var AgentScopes = slices.DeleteFunc(slices.Clone(Scopes), func(s string) bool { return s == "tokens:write" })

@@ -265,3 +265,18 @@ func mcpCall(t *testing.T, c *laraveltest.Client, method string, params any) rpc
 	res := c.PostJSON("/mcp", map[string]any{"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).AssertOK()
 	return res.JSON[rpc]()
 }
+
+// toolJSON calls a tool and answers its structured content (fails on a tool error unless wantErr).
+func toolJSON(t *testing.T, c *laraveltest.Client, name string, args map[string]any, wantErr bool) map[string]any {
+	t.Helper()
+	r := mcpCall(t, c, "tools/call", map[string]any{"name": name, "arguments": args})
+	if r.Error != nil {
+		t.Fatalf("%s: rpc error %v", name, r.Error)
+	}
+	isErr, _ := r.Result["isError"].(bool)
+	if isErr != wantErr {
+		t.Fatalf("%s: isError %v: %v", name, isErr, r.Result)
+	}
+	sc, _ := r.Result["structuredContent"].(map[string]any)
+	return sc
+}

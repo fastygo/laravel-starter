@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/internal/admin"
+	uitext "app/internal/text"
 )
 
 // The read operations, shared by the REST routes and the MCP tools (the same records either way).
@@ -147,7 +148,15 @@ func (a *api) getDictionary(locale string) (Dictionary, error) {
 	if a.otherLocale(locale) {
 		return Dictionary{}, ErrNotFound
 	}
-	return Dictionary{Locale: a.site.Locale, Messages: map[string]string{}}, nil
+	// The interface strings the site renders (resources/lang/<locale>.json; the source locale
+	// when the site's locale has no file). Read only: UI copy is edited in code.
+	d, err := uitext.Load(a.site.Locale)
+	if err != nil {
+		if d, err = uitext.Load(uitext.Locale); err != nil {
+			return Dictionary{}, err
+		}
+	}
+	return Dictionary{Locale: a.site.Locale, SourceLocale: d.SourceLocale, Messages: d.Messages}, nil
 }
 
 // versionOfSettings is the settings record's version: the highest version of its rows (1 without any).

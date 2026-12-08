@@ -106,6 +106,7 @@ func (a *api) routes(route *routing.Router) {
 	route.Get("/taxonomies", auth(a.taxonomies)).Name("api.taxonomies")
 	route.Get("/comments", auth(a.comments)).Name("api.comments")
 	route.Get("/comments/{id}", auth(a.comment)).Name("api.comments.show")
+	route.Post("/comments", require("comments:write", a.storeComment)).Name("api.comments.store")
 	route.Put("/comments/{id}", require("comments:write", a.putComment)).Name("api.comments.update")
 	route.Delete("/comments/{id}", require("comments:write", a.destroyComment)).Name("api.comments.destroy")
 	route.Get("/menus", auth(a.menus)).Name("api.menus")

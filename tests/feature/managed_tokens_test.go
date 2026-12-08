@@ -49,7 +49,11 @@ func TestManagedTokensAreHashedScopedRevocableAndExpire(t *testing.T) {
 	authed := client.WithToken(secret)
 	authed.Get("/api/v1/entries").AssertOK()
 	// A wrong, malformed or non-Bearer token is 401, not the public surface.
-	client.WithToken(secret[:len(secret)-1] + "x").Get("/api/v1/entries").AssertUnauthorized()
+	wrong := "x"
+	if strings.HasSuffix(secret, "x") {
+		wrong = "y"
+	}
+	client.WithToken(secret[:len(secret)-1] + wrong).Get("/api/v1/entries").AssertUnauthorized()
 	client.WithToken("nope").Get("/api/v1/entries").AssertUnauthorized()
 	client.WithHeader("Authorization", "Basic "+secret).Get("/api/v1/entries").AssertUnauthorized()
 	// Tokens in the query string are not read.

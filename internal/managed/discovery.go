@@ -3,6 +3,7 @@ package managed
 import (
 	"context"
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"go.laravel.com/db"
@@ -40,6 +41,8 @@ type Field struct {
 	Label    string `json:"label"`
 	Type     string `json:"type"`
 	Required bool   `json:"required,omitempty"`
+	// Namespace "metadata": a writable metadata key ({key: {value}} on an entry).
+	Namespace string `json:"namespace,omitempty"`
 }
 
 var entryFields = []Field{
@@ -47,6 +50,26 @@ var entryFields = []Field{
 	{ID: "slug", Label: "Slug", Type: "string", Required: true},
 	{ID: "content", Label: "Content", Type: "markdown"},
 	{ID: "excerpt", Label: "Excerpt", Type: "textarea"},
+}
+
+// kindMetadata are the metadata keys each built-in kind stores (metaColumns), listed in the
+// manifest as fields with namespace "metadata", with their value
+// types: string, boolean, integer, date (YYYY-MM-DD), media (a /media/... path), href (a path on
+// this site or an http(s) URL) and id (a record id).
+var kindMetadata = map[string][]Field{
+	"post": {{ID: "author", Label: "Author", Type: "string"}, {ID: "cover_image", Label: "Cover image", Type: "media"}},
+	"page": {{ID: "show_in_nav", Label: "Show in navigation", Type: "boolean"}},
+	"service": {
+		{ID: "icon", Label: "Icon", Type: "string"}, {ID: "price_from_cents", Label: "Price from (cents)", Type: "integer"},
+		{ID: "stage", Label: "Stage", Type: "string"},
+		{ID: "action_label", Label: "Action label", Type: "string"}, {ID: "action_href", Label: "Action link", Type: "href"},
+		{ID: "secondary_action_label", Label: "Secondary action label", Type: "string"},
+		{ID: "secondary_action_href", Label: "Secondary action link", Type: "href"},
+	},
+	"case": {
+		{ID: "client", Label: "Client", Type: "string"}, {ID: "cover_image", Label: "Cover image", Type: "media"},
+		{ID: "service_id", Label: "Service", Type: "id"}, {ID: "completed_on", Label: "Completed on", Type: "date"},
+	},
 }
 
 var kindLabels = map[string]string{"page": "Pages", "post": "Posts", "service": "Services", "case": "Cases"}
@@ -63,6 +86,10 @@ func (a *api) manifestOf(ctx context.Context) (Manifest, error) {
 			continue
 		}
 		res := Resource{Record: recordType(src.kind, kindLabels[src.kind], entryFields)}
+		for _, f := range kindMetadata[src.kind] {
+			f.Namespace = "metadata"
+			res.Record.Fields = append(slices.Clone(res.Record.Fields), f)
+		}
 		if src.kind == "post" {
 			res.Taxonomies = []string{"category", "tag"}
 		}
@@ -193,6 +220,7 @@ func (a *api) openapi(r *web.Request) *web.Response {
 	op("/terms", "post", "Create a term (terms:write)", "201")
 	op("/terms/{id}", "put", "Update a term (terms:write)."+lww, "200")
 	op("/terms/{id}", "delete", "Delete a term (terms:write)", "204")
+	op("/comments", "post", "Add a comment as the site owner (comments:write): approved at once", "201")
 	op("/comments/{id}", "put", "Moderate a comment (comments:write): status, content", "200")
 	op("/comments/{id}", "delete", "Delete a comment (comments:write)", "204")
 	op("/menus/{id}", "put", "Set the primary menu (menus:write): items[].entry_id in order", "200")

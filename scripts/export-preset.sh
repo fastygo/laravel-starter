@@ -26,7 +26,7 @@ for other in "${ALL[@]}"; do
   [[ "$other" == "$PRESET" ]] && continue
   rm -rf "$DEST/internal/presets/$other.go" "$DEST/internal/presets/$other" "$DEST/docs/presets/$other.md"
   rm -f "$DEST"/database/migrations/*_create_"$other"_tables.go "$DEST"/tests/snapshots/"$other"_*.html
-  rm -f "$DEST/tests/feature/${other}_test.go" "$DEST/tests/feature/managed_${other}_test.go"
+  rm -f "$DEST/tests/feature/${other}_test.go" "$DEST/tests/feature/managed_${other}_test.go" "$DEST"/tests/feature/managed_*_"${other}"_test.go
   case "$other" in
     corporate|blog|shop) rm -rf "$DEST/resources/views/$other" ;;
   esac

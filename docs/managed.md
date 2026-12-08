@@ -94,7 +94,7 @@ current}`). Responses say which policy runs in `X-Buildy-Conflict-Policy` and ca
 | --- | --- |
 | `POST /api/v1/entries`, `PUT/PATCH/DELETE /api/v1/entries/{id}` | `entries:write` |
 | `POST /api/v1/terms`, `PUT/DELETE /api/v1/terms/{id}` | `terms:write` |
-| `PUT/DELETE /api/v1/comments/{id}` (status, content) | `comments:write` |
+| `POST /api/v1/comments` (`entry_id`, `content`, `author_name`; published as approved), `PUT/DELETE /api/v1/comments/{id}` (status, content) | `comments:write` |
 | `PUT /api/v1/menus/primary` (`items[].entry_id` in order) | `menus:write` |
 | `PUT /api/v1/settings` (`description`; the title is `SITE_NAME`) | `settings:write` |
 | `POST /api/v1/media` (`GET` lists them: `entries:read`) | `media:write` |
@@ -117,13 +117,20 @@ Media: `multipart/form-data` (`file`, `alt`) or JSON `{filename, data, alt}` wit
 `2025-06-18`, `2025-03-26`, `2024-11-05`). It needs the same Bearer token (401 without);
 a browser `Origin` other than the site's own is refused (403). `GET`/`DELETE /mcp` answer 405.
 `tools/list` shows only what the token's scopes allow; the tools answer the same records as REST
-(`structuredContent` plus the JSON as text):
+(`structuredContent` plus the JSON as text).
 
-`manifest`, `list_entries`, `get_entry`, `create_entry`, `update_entry`, `delete_entry`,
-`upload_media`, `list_media`, `list_terms`, `get_term`, `list_taxonomies`, `create_term`, `update_term`,
-`delete_term`, `list_comments`, `get_comment`, `update_comment`, `delete_comment`, `list_menus`,
-`get_menu`, `update_menu`, `get_settings`, `update_settings`, `get_dictionary`,
-`list_revisions`, `get_revision`, `get_graph`.
+The tools, their scopes, the presets (`recommended` is the default Studio preselects) and the
+transport come from the shared contract [buildytech/mcp](https://github.com/buildytech/mcp)
+(`contract/tools.json`, reference in its `docs/mcp-tools.md`), pinned in `go.mod`
+(`github.com/buildytech/mcp v0.1.0`). This starter only implements the handlers
+(`internal/managed/mcp.go`); the server refuses to start when a contract tool has no handler. CI
+runs the contract's conformance suite at the pinned version against blog and corporate content.
+
+Product metadata of services (`stage`, `action_label`, `action_href`, `secondary_action_label`,
+`secondary_action_href`) is writable through `create_entry`/`update_entry` and REST; links must be
+relative paths (`/contact`) or `http(s)` URLs. The manifest lists every kind's metadata keys as
+fields with `namespace: "metadata"`. `get_dictionary` answers the site's UI strings from
+`resources/lang` (read-only; UI copy is edited in code).
 
 ### Graph
 

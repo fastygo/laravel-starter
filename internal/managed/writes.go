@@ -7,10 +7,12 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"reflect"
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"go.laravel.com/db"
 
@@ -71,7 +73,7 @@ var statusesOf = map[string][]string{
 var metaColumns = map[string][]string{
 	"posts":    {"author", "cover_image"},
 	"pages":    {"show_in_nav"},
-	"services": {"icon", "price_from_cents"},
+	"services": {"icon", "price_from_cents", "stage", "action_label", "action_href", "secondary_action_label", "secondary_action_href"},
 	"cases":    {"client", "cover_image", "service_id", "completed_on"},
 }
 
@@ -282,12 +284,33 @@ func (a *api) entryValues(ctx context.Context, src source, in map[string]any, id
 				if !ok && val != nil {
 					return nil, invalid("metadata."+k, k+" is a string")
 				}
+				s = strings.TrimSpace(s)
+				if strings.HasSuffix(k, "_href") && s != "" && !hrefOK(s) {
+					return nil, invalid("metadata."+k, k+" must be a path on this site (/...) or an http(s) URL")
+				}
+				if strings.HasSuffix(k, "_label") || k == "stage" {
+					if utf8.RuneCountInString(s) > 80 {
+						return nil, invalid("metadata."+k, k+" is at most 80 characters")
+					}
+				}
 				v[k] = nilIfEmpty(s)
 			}
 		}
 	}
 	_ = id
 	return v, nil
+}
+
+// hrefOK accepts a path on this site (/..., not //host) or an absolute http(s) URL with a host.
+func hrefOK(s string) bool {
+	if strings.ContainsAny(s, " \t\r\n\\") {
+		return false
+	}
+	if strings.HasPrefix(s, "/") {
+		return !strings.HasPrefix(s, "//")
+	}
+	u, err := url.Parse(s)
+	return err == nil && (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
 }
 
 func nilIfEmpty(s string) any {
@@ -822,4 +845,53 @@ func (a *api) adminReviseOne(ctx context.Context, table, id, op string, who Acto
 		return a.revise(ctx, "entry", id, src.kind, version, e, who, reason)
 	}
 	return nil
+}
+
+// createComment adds a comment as the site owner (a token holder): it is approved at once. The
+// checks are the public form's (author name up to 80 characters, text of 2 to 2000), on a post
+// that exists; the text is stored trimmed and rendered escaped, as every comment is.
+func (a *api) createComment(ctx context.Context, who Actor, in map[string]any) (Comment, error) {
+	if !hasTable(ctx, "comments") || !hasTable(ctx, "posts") {
+		return Comment{}, invalid("entry_id", "this site has no comments")
+	}
+	for k := range in {
+		switch k {
+		case "entry_id", "content", "author_name":
+		default:
+			return Comment{}, invalid(k, "unknown field "+k)
+		}
+	}
+	entryID, _ := str(in["entry_id"])
+	content, ok := str(in["content"])
+	content = strings.TrimSpace(content)
+	if n := utf8.RuneCountInString(content); !ok || n < 2 || n > 2000 {
+		return Comment{}, invalid("content", "content must be a string of 2 to 2000 characters")
+	}
+	name, _ := str(in["author_name"])
+	name = strings.TrimSpace(cmp.Or(name, a.site.Name))
+	if utf8.RuneCountInString(name) > 80 {
+		return Comment{}, invalid("author_name", "author_name is at most 80 characters")
+	}
+	var out Comment
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		post, err := rowOf(ctx, "posts", strings.TrimSpace(entryID))
+		if err != nil {
+			return err
+		}
+		if post == nil {
+			return invalid("entry_id", "entry_id must be the id of a post")
+		}
+		now, id := admin.Now(), admin.NewID()
+		if err := db.Table("comments").Insert(ctx, db.Values{"id": id, "post_id": text(post, "id"), "author_name": name, "author_email": nil,
+			"body": content, "status": "approved", "created_at": now, "updated_at": now, "version": 1}); err != nil {
+			return err
+		}
+		all, err := a.commentsOf(ctx, true, "", id, "")
+		if err != nil || len(all) == 0 {
+			return cmp.Or(err, ErrNotFound)
+		}
+		out = all[0]
+		return a.revise(ctx, "comment", id, "comment", out.Version, out, who, "created")
+	})
+	return out, err
 }

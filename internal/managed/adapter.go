@@ -129,8 +129,9 @@ type Settings struct {
 
 // Dictionary is dictionary.schema.json (UI strings stay in resources/lang).
 type Dictionary struct {
-	Locale   string            `json:"locale"`
-	Messages map[string]string `json:"messages"`
+	Locale       string            `json:"locale"`
+	SourceLocale string            `json:"source_locale,omitempty"`
+	Messages     map[string]string `json:"messages"`
 }
 
 // List is the envelope of every list endpoint.
@@ -241,6 +242,11 @@ func (a *api) entryOf(src source, rec admin.Record) Entry {
 		}
 		if n, ok := admin.ToInt(rec["price_from_cents"]); ok && rec["price_from_cents"] != nil {
 			e.Metadata["price_from_cents"] = Meta{Value: n}
+		}
+		for _, k := range serviceActions {
+			if v := text(rec, k); v != "" {
+				e.Metadata[k] = Meta{Value: v}
+			}
 		}
 	case "case":
 		for _, k := range []string{"client", "cover_image", "service_id", "completed_on"} {
