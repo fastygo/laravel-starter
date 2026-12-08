@@ -10,6 +10,7 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Changed
+- `docs/parity.md` (same file in both starters): the managed-mode row no longer says the starters are updated "independently, Go first"; it states the Rust-first rule. Admin-save revisions and the content of `get_dictionary`, which only this starter has, are in the single **Pending in Rust** row.
 - From the Rust starter (laravel-rust 0.3.0): `deploy/Caddyfile.example` sets Caddy's upstream
   `transport http { keepalive 60s }`, below the app server's idle timeout (laravel/go 0.2.0: fixed
   2 minutes), and `deploy/README.md` explains it. `docs/parity.md` (same file in both starters)
@@ -45,8 +46,8 @@ any release may contain breaking changes.
   Codex v0.4.0 contract API under `/api/v1` (manifest, entries, terms, taxonomies, comments,
   menus, settings, dictionary, openapi.json), published content only, mounted only with
   `BUILDY_MANAGED=1` and a PostgreSQL `DATABASE_URL` (404 otherwise). Answers are validated
-  against the schema.buildy.tw schemas in `tests/feature/managed_*_test.go`. Go first: the Rust
-  starter follows independently (`docs/parity.md`).
+  against the schema.buildy.tw schemas in `tests/feature/managed_*_test.go`. This phase was built
+  in the Go starter before the rule that the Rust starter is the reference (`docs/parity.md`).
 - The Rust starter is the reference: rule in `AGENTS.md`; `docs/parity.md` is one file shared by
   both repositories (what is the same, and every difference with its reason).
 - Presets as build tags (`-tags blog`), `make check PRESET=…`, `make test-preset`; single-preset
