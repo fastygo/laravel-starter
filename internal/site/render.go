@@ -85,10 +85,18 @@ func View(r *web.Request, name, active, title string, data any) *web.Response {
 	return web.View(name, Page{
 		Site: Info{
 			Name: Name(r), Preset: p, Tagline: p.Tagline(), Nav: p.ActiveNav(active),
-			AdminURL: "/admin", Year: time.Now().Year(), CartCount: count, Shop: p == Shop,
+			AdminURL: adminURL(r), Year: time.Now().Year(), CartCount: count, Shop: p == Shop,
 		},
 		Active: active, Title: title, Description: p.Tagline(), Status: status, D: data,
 	})
+}
+
+// adminURL is the panel link in the public header: empty (no button) when ADMIN_ENABLED=false.
+func adminURL(r *web.Request) string {
+	if s := services.From(r.Context()); s != nil && !s.AdminEnabled {
+		return ""
+	}
+	return "/admin"
 }
 
 var iconAliases = map[string]string{

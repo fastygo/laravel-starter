@@ -22,7 +22,7 @@
 
 {{define "layout.nav"}}{{$s := .Site}}{{range .Site.Nav}}{{ui8kit_render "link" (ui8kit_dict "Href" .URL "AriaCurrent" (or (and .Active "page") "") "Class" (ui8kit_cn (rc "link" "variant" "nav" "size" "sm") (or (and .Active "text-primary") "")) "Children" (or (and $s.Shop (eq .URL "/cart") $s.CartCount (printf "%s (%d)" .Label $s.CartCount)) .Label))}}{{end}}{{end}}
 
-{{define "layout.actions"}}{{themeToggle}}{{ui8kit_render "button" (ui8kit_dict "Href" .Site.AdminURL "Class" (rc "button" "variant" "outline" "size" "sm") "Children" (t "site.admin"))}}{{end}}
+{{define "layout.actions"}}{{themeToggle}}{{if .Site.AdminURL}}{{ui8kit_render "button" (ui8kit_dict "Href" .Site.AdminURL "Class" (rc "button" "variant" "outline" "size" "sm") "Children" (t "site.admin"))}}{{end}}{{end}}
 
 {{define "layout.main"}}{{if .Status}}{{ui8kit_render "box" (ui8kit_dict "Class" "mx-auto mt-4 w-full max-w-6xl px-4 md:px-8" "Children" (ui8kit_render "box" (ui8kit_dict "Class" (rc "alert" "variant" "success") "Attrs" (ui8kit_dict "role" "status") "Children" .Status)))}}{{end}}{{render "content" .}}{{end}}
 

@@ -20,6 +20,9 @@ type Services struct {
 	// AdminEmail and AdminPassword are the first admin account, created by db:seed.
 	AdminEmail    string
 	AdminPassword string
+	// AdminEnabled is ADMIN_ENABLED (default true): false leaves the panel's routes out at run
+	// time (/admin answers 404, the public header shows no Admin button); the API stays.
+	AdminEnabled bool
 	// AdminAuth is ADMIN_AUTH: local (passwords) or oidc (not implemented, answers 501).
 	AdminAuth string
 	// SeedDemo seeds the preset's demo content (SEED_DEMO, default true).
@@ -58,6 +61,7 @@ func Read(env *config.Env) *Services {
 		AssetURL:       strings.TrimRight(strings.TrimSpace(env.String("ASSET_URL", "")), "/"),
 		AdminEmail:     strings.ToLower(strings.TrimSpace(env.String("ADMIN_EMAIL", "admin@example.com"))),
 		AdminPassword:  env.String("ADMIN_PASSWORD", "password"),
+		AdminEnabled:   env.Bool("ADMIN_ENABLED", true),
 		AdminAuth:      strings.ToLower(env.String("ADMIN_AUTH", "local")),
 		SeedDemo:       env.Bool("SEED_DEMO", true),
 		Production:     env.String("APP_ENV", "production") == "production",

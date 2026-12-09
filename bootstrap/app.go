@@ -71,10 +71,6 @@ func register(app *laravel.Registrar) error {
 	if name == "" {
 		name = preset.DefaultName()
 	}
-	handlers := &admin.Handlers{
-		Panel:    presets.NewPanel(preset, name),
-		Settings: admin.Settings{Driver: s.AdminAuth, Production: s.Production, DataDir: s.DataDir},
-	}
 	app.Middleware(func(m *laravel.Middleware) { m.Proxies = s.TrustedProxies })
 	app.Assets("ui8kit", resources.Assets)
 	app.Assets("ui", resources.Public)
@@ -87,7 +83,14 @@ func register(app *laravel.Registrar) error {
 		}
 	})
 	app.Web(func(route *routing.Router, cfg *config.Config) {
-		admin.Routes(route, handlers)
+		// /media/{file} is always served; the panel only when ADMIN_ENABLED is not false.
+		admin.SupportRoutes(route, s.DataDir)
+		if s.AdminEnabled {
+			admin.Routes(route, &admin.Handlers{
+				Panel:    presets.NewPanel(preset, name),
+				Settings: admin.Settings{Driver: s.AdminAuth, Production: s.Production, DataDir: s.DataDir},
+			})
+		}
 		presets.Routes(route, preset)
 	})
 	// The BuildY managed-mode add-on (internal/managed): the read-only contract API, only when the

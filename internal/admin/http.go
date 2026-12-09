@@ -40,10 +40,10 @@ type Handlers struct {
 	Settings Settings
 }
 
-// Routes registers the panel under p.Path and /media/{file}.
+// Routes registers the panel under p.Path (/media/{file} is SupportRoutes, registered without the
+// panel too).
 func Routes(route *routing.Router, h *Handlers) {
 	base := h.Panel.Path
-	route.Get("/media/{file}", h.mediaFile).Name("media.show")
 	guest := route.Prefix(base)
 	guest.Get("/login", h.loginForm).Name("login")
 	guest.Post("/login", h.login).Middleware(middleware.ThrottlePerMinute(10).WithBucket("admin-login")).Name("admin.login")
@@ -369,29 +369,6 @@ type IndexPage struct {
 	NextURL    string
 	CanCreate  bool
 	CanDelete  bool
-}
-
-// Currency formats minor units with thousands separators, like "$1,250.50" or "12.50 CHF"
-// (the same as ui::money in the Rust starter).
-func Currency(cents int64, currency string) string {
-	sign := ""
-	abs := uint64(cents)
-	if cents < 0 {
-		sign, abs = "-", uint64(-cents)
-	}
-	units := strconv.FormatUint(abs/100, 10)
-	var grouped strings.Builder
-	for i, ch := range units {
-		if i > 0 && (len(units)-i)%3 == 0 {
-			grouped.WriteByte(',')
-		}
-		grouped.WriteRune(ch)
-	}
-	symbol := map[string]string{"USD": "$", "EUR": "€", "GBP": "£", "RUB": "₽"}[currency]
-	if symbol == "" {
-		return fmt.Sprintf("%s%s.%02d %s", sign, grouped.String(), abs%100, currency)
-	}
-	return fmt.Sprintf("%s%s%s.%02d", sign, symbol, grouped.String(), abs%100)
 }
 
 func (h *Handlers) cells(r *web.Request, res Resource, rows []Record) ([]Row, error) {
@@ -941,9 +918,7 @@ func (h *Handlers) rowAction(r *web.Request) *web.Response {
 // ---------------------------------------------------------------- media
 
 // MediaDir is $APP_DATA_DIR/media.
-func (h *Handlers) MediaDir() string {
-	return filepath.Join(cmp.Or(h.Settings.DataDir, filepath.Join("storage", "app")), "media")
-}
+func (h *Handlers) MediaDir() string { return MediaDir(h.Settings.DataDir) }
 
 // MediaExtensions are the accepted upload types (SVG is refused: it can carry script).
 var MediaExtensions = []string{"png", "jpg", "jpeg", "gif", "webp", "pdf", "txt", "csv", "zip"}
@@ -1030,33 +1005,6 @@ func (h *Handlers) mediaStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	return web.Redirect(h.Panel.Path+"/media").With("status", text.T("admin.uploaded", "/media/"+name))
-}
-
-func validMediaName(file string) bool {
-	if file == "" || len(file) >= 64 || strings.HasPrefix(file, ".") {
-		return false
-	}
-	for _, c := range file {
-		if !(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '.' || c == '-') {
-			return false
-		}
-	}
-	return true
-}
-
-func (h *Handlers) mediaFile(r *web.Request) *web.Response {
-	file := r.PathValue("file")
-	if !validMediaName(file) {
-		return web.Abort(http.StatusNotFound)
-	}
-	path, err := filepath.Abs(filepath.Join(h.MediaDir(), file))
-	if err != nil {
-		return web.Abort(http.StatusNotFound)
-	}
-	if _, err := os.Stat(path); err != nil {
-		return web.Abort(http.StatusNotFound)
-	}
-	return web.File(path).WithHeader("X-Content-Type-Options", "nosniff")
 }
 
 // Signed is the middleware of logged-in app pages outside the panel (the pipeline, the
