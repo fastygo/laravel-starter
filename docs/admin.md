@@ -85,3 +85,36 @@ max; png, jpg, gif, webp, pdf, txt, csv, zip; SVG is refused because it can carr
 `admin/resources/form.html`, ...). They use the UI kit (`internal/ui8kit`, see
 `docs/ui8kit.md`). Override by editing these files; the panel is part of this repository, not a
 dependency.
+
+## Without the panel: `ADMIN_ENABLED` and headless builds
+
+The admin package has two parts. **`support.go`** is compiled in every build: the public
+`GET /media/{file}` route (`admin.SupportRoutes`: uploads, also those made through the managed
+API), `MediaDir`, `Currency`, the content type field builder (`BuildFields`) and the store and
+schema code the managed API uses; the `admin_*` tables migration and `site admin:user` stay too.
+**The panel** is `http.go` and `types_http.go` (routes, handlers), `resources/views/admin`, the
+presets' `Panel` functions (`internal/presets/<p>/panel.go`, `internal/presets/<p>_panel.go`)
+and `presets.NewPanel`/`Settings` (`internal/presets/panel.go`).
+
+- **Run time:** `ADMIN_ENABLED=false` (default `true`) skips the panel's routes: `/admin…`
+  answers 404, the public header has no Admin button (`.Site.AdminURL` is empty), the API and
+  `/media` stay.
+- **Build time:** the build tag `headless` (negative: it removes code) leaves every panel file
+  above out of the binary (they carry `//go:build !headless`; `resources/views_headless.go`
+  embeds the views without `admin/`). `admin.Headless` is `true`, and the seeder creates no first
+  admin (`site admin:user` still can, for a later full build on the same database). Only
+  `corporate`, `blog` and `shop` build headless: `crm` and `kanban` sign in through
+  `/admin/login`, and `headless` with either (or with no preset tag, which compiles every preset)
+  fails in `internal/admin/headless_guard.go`.
+
+| Build | Command |
+|---|---|
+| Full (default) | `go build -o site .` |
+| Headless, one preset | `go build -tags headless,blog -o site .` (or `make build HEADLESS=1 PRESET=blog`) |
+| Headless, every allowed preset | `go build -tags headless,corporate,blog,shop -o site .` |
+| Headless export for BuildY | `HEADLESS=1 scripts/export-preset.sh blog /tmp/blog`: the panel files and `resources/views/admin` are deleted and the headless files lose their tag, so a plain `go build` is headless; `"mode": "headless"` and `"admin": null` in `buildy.template.json` |
+| Managed + headless on PostgreSQL | the same binary with `DATABASE_URL=postgres://…` and `BUILDY_MANAGED=1` |
+
+Content of a headless site is edited through the managed API or `/mcp` (`docs/managed.md`).
+Checks: `tests/feature/headless_test.go` (run in both builds), `HEADLESS=1 scripts/smoke.sh
+<preset>`, CI jobs `headless`, `preset <p> alone (headless)` and the headless step of `postgres`.

@@ -10,6 +10,8 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Changed
+- `internal/admin`: `GET /media/{file}`, `MediaDir`, `Currency` and `FieldView` moved to `support.go` (`admin.SupportRoutes`, registered in every build); `FieldRow`, `BuildFields` and `ReservedSlugs` moved to `contenttypes.go`. The presets' `Panel` functions and option lists moved to `internal/presets/<p>/panel.go`, registered by `internal/presets/<p>_panel.go`; `presets.Preset` has no `Panel` field. The corporate panel tests moved to `tests/feature/corporate_admin_test.go`.
+- `docs/managed.md`: the primary menu body is `{items: [{target: {kind: "page", id}}]}` (it said `items[].entry_id`).
 - `docs/parity.md` (same file in both starters): the managed-mode row no longer says the starters are updated "independently, Go first"; it states the Rust-first rule. Admin-save revisions and the content of `get_dictionary`, which only this starter has, are in the single **Pending in Rust** row.
 - From the Rust starter (laravel-rust 0.3.0): `deploy/Caddyfile.example` sets Caddy's upstream
   `transport http { keepalive 60s }`, below the app server's idle timeout (laravel/go 0.2.0: fixed
@@ -23,6 +25,9 @@ any release may contain breaking changes.
   admin form trims them, so a save from either side keeps the same bytes.
 
 ### Added
+- Headless builds: the build tag `headless` leaves the admin panel out (no `/admin` routes, views or handlers, no first-admin seed, no Admin button); the public site, `/media/{file}`, the managed API and the tables stay. Corporate, blog and shop only: `headless` with `crm` or `kanban` (or with no preset tag) is a build error (`internal/admin/headless_guard.go`). `HEADLESS=1` for `scripts/export-preset.sh` (the export is headless without a tag), `scripts/smoke.sh` and the Makefile; a headless export has `"mode": "headless"` and `"admin": null` in `buildy.template.json` (the repository's template says `"mode": "full"` and describes the headless variant). CI: job `headless` (vet, staticcheck, tests, smoke, and a check that `headless,crm` and `headless,kanban` do not build), `preset <p> alone (full|headless)`, and a headless managed smoke in `postgres`. `tests/feature/headless_test.go`.
+- `ADMIN_ENABLED` (default `true`): `false` turns the panel off at run time in a full build (`/admin` answers 404, no Admin button; the API stays).
+- `TestManagedRouteGuard`: with the managed add-on mounted, `/api/v1…` and `/mcp` have no session or CSRF middleware (Bearer tokens instead), and every write there answers 401 without a token.
 - Managed mode: `create_comment` (MCP, `comments:write`) and `POST /api/v1/comments`: a comment on
   a post, published as approved, sanitized like a visitor's comment.
 - Managed mode: services take product metadata (`stage`, `action_label`, `action_href`,

@@ -3,6 +3,11 @@ PRESET ?= corporate
 PORT   ?= 8000
 GO     ?= go
 SMOKE_PORT ?= 18700
+# HEADLESS=1: no admin panel (corporate, blog, shop; see docs/admin.md). In this repo it builds
+# PRESET alone with the `headless` build tag; a headless export is headless without a tag.
+HEADLESS ?=
+comma  := ,
+TAGS   := $(if $(HEADLESS),-tags $(PRESET)$(comma)headless,)
 
 .PHONY: help dev build release check test test-preset snapshots coverage lint fmt fmt-check vet verify smoke smoke-all export clean-data css css-check ui8px postgres
 
@@ -10,19 +15,19 @@ help: ## Show targets
 	@awk -F':.*## ' '/^[a-z0-9-]+:.*## / { printf "  %-12s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 dev: ## Dev server on 127.0.0.1:$(PORT) for $(PRESET) (/healthz answers when ready)
-	$(GO) run . dev --preset $(PRESET) --port $(PORT)
+	$(GO) run $(TAGS) . dev --preset $(PRESET) --port $(PORT)
 
 build: ## Debug build of the `site` binary
-	$(GO) build -o site .
+	$(GO) build $(TAGS) -o site .
 
 release: ## Release build: ./site (single binary, assets embedded, CGO off)
-	CGO_ENABLED=0 $(GO) build -trimpath -ldflags "-s -w" -o site .
+	CGO_ENABLED=0 $(GO) build $(TAGS) -trimpath -ldflags "-s -w" -o site .
 
 check: ## Fast loop while editing: type-check one preset only (PRESET=shop), seconds
-	$(GO) vet -tags $(PRESET) ./...
+	$(GO) vet -tags $(PRESET)$(if $(HEADLESS),$(comma)headless,) ./...
 
 test-preset: ## Tests of one preset only (PRESET=shop)
-	$(GO) test -count=1 -tags $(PRESET) ./...
+	$(GO) test -count=1 -tags $(PRESET)$(if $(HEADLESS),$(comma)headless,) ./...
 
 snapshots: ## Re-record HTML snapshots after an intended change; then read `git diff tests/snapshots`
 	UPDATE_SNAPSHOTS=1 $(GO) test -count=1 ./tests/feature -run TestSnapshots
@@ -35,7 +40,7 @@ OURS = $$($(GO) list ./... | grep -v /internal/ui8kit)
 DIRS = $$($(GO) list -f '{{.Dir}}' ./... | grep -v /internal/ui8kit)
 
 test: ## Unit + feature tests (all presets)
-	$(GO) test -count=1 ./...
+	$(GO) test -count=1 $(TAGS) ./...
 
 fmt: ## Format the code
 	gofmt -w $(DIRS)
@@ -44,8 +49,8 @@ fmt-check:
 	@bad="$$(gofmt -l $(DIRS))"; [ -z "$$bad" ] || { echo "gofmt needed: $$bad"; exit 1; }
 
 vet:
-	$(GO) vet ./...
-	staticcheck $(OURS)
+	$(GO) vet $(TAGS) ./...
+	staticcheck $(TAGS) $(OURS)
 
 css: ## Rebuild resources/assets/ui8kit.css (standalone Tailwind v4, pinned) after class changes
 	scripts/css.sh
@@ -62,13 +67,13 @@ verify: fmt-check vet test build css-check ## fmt + vet + test + build + CSS fre
 	@echo "verify: OK"
 
 smoke: build ## curl end-to-end check of one preset: make smoke PRESET=shop
-	scripts/smoke.sh $(PRESET) $(SMOKE_PORT)
+	HEADLESS=$(HEADLESS) scripts/smoke.sh $(PRESET) $(SMOKE_PORT)
 
 smoke-all: build ## curl end-to-end check of every preset
 	@for p in crm kanban blog corporate shop; do scripts/smoke.sh $$p || exit 1; done
 
-export: ## Single-preset copy for BuildY: make export PRESET=blog OUT=/tmp/blog-site
-	scripts/export-preset.sh $(PRESET) $(OUT)
+export: ## Single-preset copy for BuildY: make export PRESET=blog OUT=/tmp/blog-site [HEADLESS=1]
+	HEADLESS=$(HEADLESS) scripts/export-preset.sh $(PRESET) $(OUT)
 
 postgres: ## Tests, smoke and schema parity on a real PostgreSQL (PGHOST PGPORT PGUSER PGPASSWORD; needs CREATEDB)
 	scripts/postgres.sh

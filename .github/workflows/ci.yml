@@ -37,6 +37,34 @@ jobs:
       - name: Smoke test every preset
         run: for p in crm kanban blog corporate shop; do scripts/smoke.sh "$p"; done
 
+  headless:
+    name: headless (no admin panel)
+    runs-on: ubuntu-latest
+    env:
+      TAGS: headless,corporate,blog,shop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: go install honnef.co/go/tools/cmd/staticcheck@latest
+      # The public presets with the headless build tag: no /admin routes, views or handlers.
+      - run: go vet -tags "$TAGS" ./...
+      - run: staticcheck -tags "$TAGS" $(go list -tags "$TAGS" ./... | grep -v /internal/ui8kit)
+      - run: go test -count=1 -tags "$TAGS" ./...
+      - run: go build -tags "$TAGS" -o site .
+      - name: Smoke test the headless presets
+        run: for p in blog corporate shop; do HEADLESS=1 scripts/smoke.sh "$p"; done
+      # crm and kanban sign in through /admin/login: a headless build of either must fail.
+      - name: headless crm/kanban is a build error
+        run: |
+          for tags in headless headless,crm headless,kanban headless,crm,blog; do
+            if go build -tags "$tags" -o /dev/null . 2> build.log; then echo "::error::-tags $tags built"; exit 1; fi
+            grep -q "headless_build_tag_leaves_the_admin_panel_out" build.log || { cat build.log; exit 1; }
+            echo "ok   -tags $tags refused"
+          done
+
   ui8kit:
     name: UI8Kit (kit check, CSS fresh, ui8px 8+4 gate)
     runs-on: ubuntu-latest
@@ -126,12 +154,16 @@ jobs:
           if [[ "$fail" != 0 ]]; then tail -n 60 "$RUNNER_TEMP/site.log"; exit 1; fi
 
   presets:
-    name: preset ${{ matrix.preset }} alone
+    name: preset ${{ matrix.preset }} alone (${{ matrix.mode }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         preset: [crm, kanban, blog, corporate, shop]
+        mode: [full, headless]
+        exclude:
+          - { preset: crm, mode: headless }
+          - { preset: kanban, mode: headless }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
@@ -140,6 +172,8 @@ jobs:
           check-latest: true
       - run: go install honnef.co/go/tools/cmd/staticcheck@latest
       - name: Export the preset as BuildY would
+        env:
+          HEADLESS: ${{ matrix.mode == 'headless' && '1' || '' }}
         run: scripts/export-preset.sh ${{ matrix.preset }} "$RUNNER_TEMP/site"
       - name: Build and test the export
         working-directory: ${{ runner.temp }}/site
@@ -178,6 +212,14 @@ jobs:
       # tests on PostgreSQL (TEST_DATABASE_URL), the smoke test of every preset and the
       # SQLite-vs-PostgreSQL schema parity.
       - run: scripts/postgres.sh
+      # A headless build on a managed PostgreSQL project: no panel, the contract API answers.
+      - name: Headless managed smoke (blog, corporate)
+        run: |
+          go build -tags headless,blog,corporate,shop -o site .
+          for p in blog corporate; do
+            psql -d postgres -q -c "DROP DATABASE IF EXISTS site_headless_$p" -c "CREATE DATABASE site_headless_$p"
+            HEADLESS=1 BUILDY_MANAGED=1 DB_CONNECTION=postgres DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_headless_$p" BIN=./site scripts/smoke.sh "$p"
+          done
 
   mcp:
     name: MCP conformance (pinned buildytech/mcp, ${{ matrix.preset }})

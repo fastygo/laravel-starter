@@ -9,3 +9,10 @@ globs: internal/admin/**,internal/presets/**,resources/views/admin/**
   writes a generated one to `<data dir>/initial-admin-password` (0600, never logged).
 - Markdown is rendered and sanitised on the server; never mark user input as `template.HTML`.
 - Add a feature test in `tests/feature/admin_test.go` for each new resource or action.
+- The panel is optional. `internal/admin/support.go` (`/media/{file}`, `MediaDir`, `Currency`),
+  the store, schema and content type code are in every build; the panel's files (`http.go`,
+  `types_http.go`, `internal/presets/**/panel.go`, `internal/presets/<p>_panel.go`,
+  `bootstrap/panel.go`, `resources/views.go`) carry `//go:build !headless`, and
+  `ADMIN_ENABLED=false` skips the panel routes at run time. Public code must not depend on a
+  panel file. `headless` with `crm`/`kanban` fails in `internal/admin/headless_guard.go`. Check
+  with `make vet test HEADLESS=1 PRESET=blog`.

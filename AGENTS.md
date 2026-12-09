@@ -29,6 +29,7 @@ make release                   # ./site, single binary (CGO off)
 make css                       # rebuild resources/assets/ui8kit.css after class changes (CI checks it)
 make ui8px                     # ui8px 0.5.0 lint of every view, must be 0 violations
 make postgres                  # tests, smoke and schema parity on a real PostgreSQL
+make vet test HEADLESS=1 PRESET=blog  # the headless build (no admin panel) of one preset
 scripts/verify.sh              # same as make verify, without make
 ```
 
@@ -41,6 +42,13 @@ random password in `$APP_DATA_DIR/initial-admin-password` (0600) unless `ADMIN_P
 12+ characters. Other commands: `site migrate`, `site db:seed`, `site admin:user <email>
 [--role admin|editor]` (password asked in a terminal or read from stdin, never argv),
 `site --help`, `site --version`.
+
+**Headless** (build tag `headless`, corporate/blog/shop only): no `/admin` routes, views or
+handlers; the public site, `/media/{file}`, the managed API and the tables stay. Build with
+`go build -tags headless,blog -o site .` or `make build HEADLESS=1 PRESET=blog`; export with
+`HEADLESS=1 scripts/export-preset.sh blog <out>` (a plain `go build` of the export is headless). A
+full build turns the panel off at run time with `ADMIN_ENABLED=false`. Panel-only code lives in
+files with `//go:build !headless`; details in `docs/admin.md` ("Without the panel").
 
 ## Layout
 

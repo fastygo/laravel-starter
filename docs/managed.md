@@ -95,7 +95,7 @@ current}`). Responses say which policy runs in `X-Buildy-Conflict-Policy` and ca
 | `POST /api/v1/entries`, `PUT/PATCH/DELETE /api/v1/entries/{id}` | `entries:write` |
 | `POST /api/v1/terms`, `PUT/DELETE /api/v1/terms/{id}` | `terms:write` |
 | `POST /api/v1/comments` (`entry_id`, `content`, `author_name`; published as approved), `PUT/DELETE /api/v1/comments/{id}` (status, content) | `comments:write` |
-| `PUT /api/v1/menus/primary` (`items[].entry_id` in order) | `menus:write` |
+| `PUT /api/v1/menus/primary` (`{items: [{target: {kind: "page", id}}]}` in order) | `menus:write` |
 | `PUT /api/v1/settings` (`description`; the title is `SITE_NAME`) | `settings:write` |
 | `POST /api/v1/media` (`GET` lists them: `entries:read`) | `media:write` |
 | `GET /api/v1/revisions?entry_id=`, `/revisions/{id}` | `revisions:read` |
