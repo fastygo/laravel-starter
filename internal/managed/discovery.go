@@ -76,7 +76,7 @@ var kindLabels = map[string]string{"page": "Pages", "post": "Posts", "service": 
 
 func recordType(id, label string, fields []Field) RecordType {
 	return RecordType{ID: id, Label: label, SchemaVersion: CodexVersion, OwnerModule: "fastygo-laravel-starter", Scope: "global",
-		Fields: fields, Capabilities: []string{"read"}, Visibility: public}
+		Fields: fields, Capabilities: []string{"read", "write"}, Visibility: public}
 }
 
 func (a *api) manifestOf(ctx context.Context) (Manifest, error) {
@@ -105,7 +105,7 @@ func (a *api) manifestOf(ctx context.Context) (Manifest, error) {
 			if !kindRe.MatchString(slug) || kindLabels[slug] != "" {
 				continue
 			}
-			fields := []Field{{ID: "title", Label: "Title", Type: "text"}}
+			fields := []Field{{ID: "title", Label: "Title", Type: "text", Required: true}, {ID: "slug", Label: "Slug", Type: "string"}}
 			var declared []struct {
 				Name  string `json:"name"`
 				Label string `json:"label"`
@@ -161,7 +161,7 @@ func (a *api) openapi(r *web.Request) *web.Response {
 		ps := []map[string]any{}
 		for _, p := range params {
 			in := "query"
-			if p == "id" {
+			if p == "id" || p == "key" {
 				in = "path"
 			}
 			ps = append(ps, map[string]any{"name": p, "in": in, "required": in == "path", "schema": map[string]any{"type": "string"}})
@@ -223,12 +223,21 @@ func (a *api) openapi(r *web.Request) *web.Response {
 	op("/comments", "post", "Add a comment as the site owner (comments:write): approved at once", "201")
 	op("/comments/{id}", "put", "Moderate a comment (comments:write): status, content", "200")
 	op("/comments/{id}", "delete", "Delete a comment (comments:write)", "204")
-	op("/menus/{id}", "put", "Set the primary menu (menus:write): items[].entry_id in order", "200")
+	op("/menus/{id}", "put", "Set the primary menu (menus:write): {items: [{target: {kind: page, id}}]} in order", "200")
 	op("/settings", "put", "Update settings (settings:write): description", "200")
+	paths["/settings/{key}"] = get("One settings row {key, value, version} (settings:read)", map[string]any{"type": "object"}, "key")
+	op("/settings/{key}", "put", "Set one settings row (settings:write): {value}; not title/site_name (SITE_NAME)", "200")
+	paths["/content-types"] = get("Runtime content types with their fields (types:read)", map[string]any{"type": "object", "required": []string{"data"}})
+	op("/content-types", "post", "Create a content type (types:write): {name, slug, description, icon, fields}", "201")
+	paths["/content-types/{id}"] = get("One content type, by id or slug (types:read)", map[string]any{"type": "object"}, "id")
+	op("/content-types/{id}", "put", "Change a content type (types:write); only the keys sent", "200")
+	op("/content-types/{id}", "delete", "Delete a content type and its records (types:write)", "204")
+	op("/revisions/{id}/restore", "post", "Put the entry back to this snapshot (entries:write); re-created with its id when deleted (201)", "200")
 	op("/media", "post", "Upload an image (media:write): multipart file+alt or JSON {filename, data (base64), alt}; PNG, JPEG or WebP, at most 5 MB; answers {id, url, mime, size, alt, markdown}", "201")
 	paths["/media"].(map[string]any)["get"] = get("Uploaded images, newest first (entries:read)", map[string]any{"type": "object"}, append([]string{"q"}, paging...)...)["get"]
 	paths["/revisions"] = get("Revisions, newest first (revisions:read)", list("revision"), append([]string{"entry_id"}, paging...)...)
 	paths["/revisions/{id}"] = get("One revision (revisions:read)", schemaRef("revision"), "id")
+	op("/media/{id}", "delete", "Delete an image (media:write): the file and its row", "204")
 	paths["/graph"] = get("The site graph (graph:read): nodes (route, type, entry, term) and edges (parent, type, menu, category, tag, link); drafts only with entries:read", map[string]any{"type": "object", "required": []string{"nodes", "edges"}})
 	return web.JSON(doc)
 }

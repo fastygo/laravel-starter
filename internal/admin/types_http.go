@@ -4,14 +4,11 @@ package admin
 
 import (
 	"app/internal/text"
-	"context"
-	"encoding/json"
 	"net/http"
 	"slices"
 	"strings"
 
 	"go.laravel.com/auth"
-	"go.laravel.com/db"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
@@ -180,34 +177,15 @@ func (h *Handlers) saveType(r *web.Request, id string) (string, *web.Response) {
 	if _, ok := h.Panel.Find(in.Slug); ok || slices.Contains(ReservedSlugs, in.Slug) {
 		return "", web.Invalid("slug", text.T("admin.slug_reserved"))
 	}
-	taken := db.Table("content_types").WhereEq("slug", in.Slug)
-	if id != "" {
-		taken = taken.WhereNe("id", id)
-	}
-	exists, err := taken.Exists(r)
+	exists, err := SlugTaken(r, in.Slug, id)
 	if err != nil {
 		return "", web.Fail(err)
 	}
 	if exists {
 		return "", web.Invalid("slug", text.T("admin.slug_taken"))
 	}
-	raw, _ := json.Marshal(fields)
-	now := Now()
-	icon := strings.TrimSpace(in.Icon)
-	if icon == "" {
-		icon = "database"
-	}
-	v := db.Values{"name": in.Name, "slug": in.Slug, "description": in.Description, "icon": icon, "fields_json": string(raw), "updated_at": now}
-	if id != "" {
-		_, err := db.Table("content_types").WhereEq("id", id).Update(r, v)
-		if err != nil {
-			return "", web.Fail(err)
-		}
-		return id, nil
-	}
-	id = NewID()
-	v["id"], v["created_at"] = id, now
-	if err := db.Table("content_types").Insert(r, v); err != nil {
+	id, err = SaveContentType(r, id, TypeValues{Name: in.Name, Slug: in.Slug, Description: in.Description, Icon: in.Icon, Fields: fields})
+	if err != nil {
 		return "", web.Fail(err)
 	}
 	return id, nil
@@ -247,14 +225,7 @@ func (h *Handlers) typesDestroy(r *web.Request) *web.Response {
 		return fail
 	}
 	id := r.PathValue("id")
-	err := db.Transaction(r, func(ctx context.Context) error {
-		if _, err := db.Table("content_records").WhereEq("type_id", id).Delete(ctx); err != nil {
-			return err
-		}
-		_, err := db.Table("content_types").WhereEq("id", id).Delete(ctx)
-		return err
-	})
-	if err != nil {
+	if err := DeleteContentType(r, id); err != nil {
 		return web.Fail(err)
 	}
 	return web.Redirect(h.Panel.Path+"/types").With("status", text.T("admin.type_deleted"))

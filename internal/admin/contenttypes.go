@@ -68,18 +68,67 @@ func FindContentTypeBySlug(ctx context.Context, slug string) (*ContentType, erro
 // StatusChoices are the draft/published states of content records.
 var StatusChoices = Choices("draft", "Draft", "published", "Published")
 
-// Resource builds the admin resource of the type.
-func (ct ContentType) Resource() Resource {
+// RecordFields are the fields a record of the type stores: the type's own, plus a status select
+// (draft, published) unless the type declares one.
+func (ct ContentType) RecordFields() []Field {
 	fields := append([]Field(nil), ct.Fields...)
-	hasStatus := false
 	for _, f := range fields {
 		if f.Name == "status" {
-			hasStatus = true
+			return fields
 		}
 	}
-	if !hasStatus {
-		fields = append(fields, SelectField("status", StatusChoices).WithDefault("draft").Req())
+	return append(fields, SelectField("status", StatusChoices).WithDefault("draft").Req())
+}
+
+// TypeValues are what a content type save writes (the panel's form or the managed API).
+type TypeValues struct {
+	Name, Slug, Description, Icon string
+	// Fields come from BuildFields.
+	Fields []Field
+}
+
+// SlugTaken reports whether another content type (not except) has slug.
+func SlugTaken(ctx context.Context, slug, except string) (bool, error) {
+	taken := db.Table("content_types").WhereEq("slug", slug)
+	if except != "" {
+		taken = taken.WhereNe("id", except)
 	}
+	return taken.Exists(ctx)
+}
+
+// SaveContentType inserts (id "") or updates a content type and returns its id. Validation is the
+// caller's.
+func SaveContentType(ctx context.Context, id string, v TypeValues) (string, error) {
+	raw, _ := json.Marshal(v.Fields)
+	now := Now()
+	icon := strings.TrimSpace(v.Icon)
+	if icon == "" {
+		icon = "database"
+	}
+	values := db.Values{"name": v.Name, "slug": v.Slug, "description": v.Description, "icon": icon, "fields_json": string(raw), "updated_at": now}
+	if id != "" {
+		_, err := db.Table("content_types").WhereEq("id", id).Update(ctx, values)
+		return id, err
+	}
+	id = NewID()
+	values["id"], values["created_at"] = id, now
+	return id, db.Table("content_types").Insert(ctx, values)
+}
+
+// DeleteContentType removes a content type and its records.
+func DeleteContentType(ctx context.Context, id string) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if _, err := db.Table("content_records").WhereEq("type_id", id).Delete(ctx); err != nil {
+			return err
+		}
+		_, err := db.Table("content_types").WhereEq("id", id).Delete(ctx)
+		return err
+	})
+}
+
+// Resource builds the admin resource of the type.
+func (ct ContentType) Resource() Resource {
+	fields := ct.RecordFields()
 	title := "id"
 	for _, f := range fields {
 		if f.Kind == Text && (f.Name == "title" || f.Name == "name") {

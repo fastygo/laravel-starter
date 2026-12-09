@@ -139,3 +139,25 @@ func (a *api) listMedia(ctx context.Context, q Query) (List[Media], error) {
 	}
 	return pageOf(q, out), nil
 }
+
+// deleteMedia is DELETE /media/{id}: it removes the file from the media folder and its row. Entries
+// that still link to /media/<file> are not changed (the link then answers 404).
+func (a *api) deleteMedia(ctx context.Context, _ Actor, id string) error {
+	if !hasTable(ctx, "media") {
+		return ErrNotFound
+	}
+	rec, err := rowOf(ctx, "media", id)
+	if err != nil {
+		return err
+	}
+	if rec == nil {
+		return ErrNotFound
+	}
+	if file, ok := strings.CutPrefix(text(rec, "path"), "/media/"); ok && file != "" && !strings.ContainsAny(file, `/\`) && !strings.HasPrefix(file, ".") {
+		if err := os.Remove(filepath.Join(a.mediaDir(), file)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+	}
+	_, err = db.Table("media").WhereEq("id", id).Delete(ctx)
+	return err
+}

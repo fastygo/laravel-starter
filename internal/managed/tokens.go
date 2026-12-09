@@ -20,9 +20,22 @@ import (
 	"github.com/buildytech/mcp/contract"
 )
 
-// Scopes are the token scopes, from the BuildY MCP contract (github.com/buildytech/mcp). A :write
-// scope implies the :read scope of the same resource.
-var Scopes = contract.Must().ScopeNames()
+// Scopes are the token scopes: the BuildY MCP contract's (github.com/buildytech/mcp) and the
+// starter's own types:read and types:write (the /content-types API, not in the contract yet),
+// before tokens:write. A :write scope implies the :read scope of the same resource.
+var Scopes = withStarterScopes(contract.Must().ScopeNames())
+
+// starterScopes are the scopes of starter routes the contract has no tool for.
+var starterScopes = []string{"types:read", "types:write"}
+
+func withStarterScopes(names []string) []string {
+	out := slices.DeleteFunc(slices.Clone(names), func(s string) bool { return slices.Contains(starterScopes, s) })
+	at := slices.Index(out, "tokens:write")
+	if at < 0 {
+		at = len(out)
+	}
+	return slices.Insert(out, at, starterScopes...)
+}
 
 // AgentScopes are the scopes of a day-to-day content agent: everything but tokens:write.
 var AgentScopes = slices.DeleteFunc(slices.Clone(Scopes), func(s string) bool { return s == "tokens:write" })

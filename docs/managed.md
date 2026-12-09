@@ -20,7 +20,7 @@ tables stay the storage; the adapter maps them:
 
 | Path | Contract | From |
 | --- | --- | --- |
-| `GET /api/v1/manifest` | manifest | the entry kinds this site has (tables present) and its content types |
+| `GET /api/v1/manifest` | manifest | the entry kinds this site has (tables present) and its content types (`capabilities: ["read", "write"]`; a content type's record id is its slug, `/content-types/{slug}`; no keys beyond Codex `manifest.schema.json`) |
 | `GET /api/v1/entries`, `/entries/{id}` | entry | `pages` (`page`), `posts` (`post`), `services` (`service`), `cases` (`case`), published `content_records` (kind = content type slug); `body_md` → `content` + `format: markdown`; post `category_id` / `tag_ids` → `terms`, `featured` → `pinned` |
 | `GET /api/v1/terms`, `/terms/{id}` | term | `categories` (`category`), `tags` (`tag`) |
 | `GET /api/v1/taxonomies` | taxonomy | `category` and `tag` (flat, assigned to `post`) with their terms |
@@ -55,9 +55,10 @@ unknown, revoked or expired token is `401` (not the public surface); a missing s
 | `comments:read` / `comments:write` | comments of every status (`hold` = starter `pending`, `spam`) |
 | `menus:read` / `menus:write` | menus |
 | `settings:read` / `settings:write` | settings and dictionary |
-| `media:write` | `upload_media` |
+| `media:write` | `upload_media`, `DELETE /media/{id}` |
 | `graph:read` | the content graph |
 | `revisions:read` | revisions |
+| `types:read` / `types:write` | the runtime content types (`/content-types`); not in the buildytech/mcp contract yet, added by this starter |
 | `tokens:write` | issue, list and revoke tokens (operator only) |
 
 A `:write` scope implies the matching `:read`. Default expiry 90 days, at most 365.
@@ -97,13 +98,32 @@ current}`). Responses say which policy runs in `X-Buildy-Conflict-Policy` and ca
 | `POST /api/v1/comments` (`entry_id`, `content`, `author_name`; published as approved), `PUT/DELETE /api/v1/comments/{id}` (status, content) | `comments:write` |
 | `PUT /api/v1/menus/primary` (`{items: [{target: {kind: "page", id}}]}` in order) | `menus:write` |
 | `PUT /api/v1/settings` (`description`; the title is `SITE_NAME`) | `settings:write` |
+| `GET /api/v1/settings/{key}` (one settings row `{key, value, version, updated_at}`; 404 when missing) | `settings:read` |
+| `PUT /api/v1/settings/{key}` (`{value}`: string, number or boolean, `null` clears; creates the row; key `^[a-z][a-z0-9_]{0,79}$`; `title` and `site_name` are a 422, the title is `SITE_NAME`; `description` is the row `PUT /settings` changes) | `settings:write` |
+| `GET /api/v1/content-types`, `/content-types/{id}` (the runtime content types of `/admin/types` with their fields and record count; `{id}` is the id or the slug) | `types:read` |
+| `POST /api/v1/content-types` (`{name, slug, description, icon, fields: [{name, label, type, required, options, relation, help}]}`; the panel's rules; `options` is `"a:A, b:B"`, a list of strings or of `{value, label}`; the slug starts with a letter and is not a built-in kind, a table or a panel page; 201), `PUT /content-types/{id}` (the keys sent; `fields` replaces the list), `DELETE /content-types/{id}` (the type and its records, each record's last snapshot kept as a `deleted` revision; 204) | `types:write` |
 | `POST /api/v1/media` (`GET` lists them: `entries:read`) | `media:write` |
+| `DELETE /api/v1/media/{id}` (the file in `DATA_DIR/media` and its row; links in entries are not changed; 204) | `media:write` |
+| `POST /api/v1/revisions/{id}/restore` (the entry back to that snapshot as a new version, reason `restored`: 200, or 201 when the deleted entry is re-created with the same id) | `entries:write` |
 | `GET /api/v1/revisions?entry_id=`, `/revisions/{id}` | `revisions:read` |
 | `GET /api/v1/graph` | `graph:read` |
 
 Bodies are Codex fields; unknown fields and bad values answer `422` with `field`. A missing slug
-is made from the title (unique per table). `published` without `published_at` gets now. Entries
-of content types (`content_records`) are read-only here; edit them in the admin.
+is made from the title (unique per table). `published` without `published_at` gets now.
+
+**Runtime content types.** A record of a type made in `/admin/types` (or with
+`POST /content-types`) is an entry of `kind` = the type's slug. `POST|PUT|DELETE /entries` write
+it with `title`, `slug` (unique within the type), `status` (`draft` or `published`) and
+`metadata: {"field:<name>": {value}}` (or the bare value) for the type's fields, validated as the
+panel validates them (a select takes its options, a number a number, a required field must be
+there). Other entry fields (`content`, `excerpt`, ...) are a 422. Without a top-level `title`
+the record's `title` or `name` field is used. Versions and revisions work as for built-in kinds.
+Content types themselves have no version or revisions.
+
+**Restore.** `POST /revisions/{id}/restore` sends the snapshot's fields back through the normal
+update (so validation, the version bump and strict mode apply; `If-Match` is honoured). A deleted
+entry is re-created with its old id and the next version after its last revision; a slug taken
+meanwhile gets a suffix. A revision of a kind the site no longer has is a 409.
 
 Media: `multipart/form-data` (`file`, `alt`) or JSON `{filename, data, alt}` with base64 `data`
 (a `data:` URL is fine). PNG, JPEG and WebP only (sniffed, not trusted from the name), at most

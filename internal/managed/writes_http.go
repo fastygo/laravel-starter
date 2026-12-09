@@ -171,6 +171,67 @@ func (a *api) putSettings(r *web.Request) *web.Response {
 	return a.written(s, s.Version, err, http.StatusOK)
 }
 
+func (a *api) settingKey(r *web.Request) *web.Response {
+	return answer(a.setting(r, r.PathValue("key")))
+}
+
+func (a *api) putSettingKey(r *web.Request) *web.Response {
+	in, err := body(r)
+	if err != nil {
+		return answer(nil, err)
+	}
+	s, err := a.putSetting(r, actorOf(tokenFrom(r), sourceHeader(r)), r.PathValue("key"), in, ifMatch(r))
+	return a.written(s, s.Version, err, http.StatusOK)
+}
+
+func (a *api) contentTypes(r *web.Request) *web.Response { return answer(a.typesOf(r)) }
+func (a *api) showContentType(r *web.Request) *web.Response {
+	return answer(a.typeOf(r, r.PathValue("id")))
+}
+
+func (a *api) storeContentType(r *web.Request) *web.Response {
+	in, err := body(r)
+	if err != nil {
+		return answer(nil, err)
+	}
+	t, err := a.createType(r, actorOf(tokenFrom(r), sourceHeader(r)), in)
+	return a.written(t, 0, err, http.StatusCreated)
+}
+
+func (a *api) putContentType(r *web.Request) *web.Response {
+	in, err := body(r)
+	if err != nil {
+		return answer(nil, err)
+	}
+	t, err := a.updateType(r, actorOf(tokenFrom(r), sourceHeader(r)), r.PathValue("id"), in)
+	return a.written(t, 0, err, http.StatusOK)
+}
+
+func (a *api) destroyContentType(r *web.Request) *web.Response {
+	if err := a.deleteType(r, actorOf(tokenFrom(r), sourceHeader(r)), r.PathValue("id")); err != nil {
+		return answer(nil, err)
+	}
+	return web.NoContent()
+}
+
+// restore is POST /revisions/{id}/restore (entries:write): 200 when the entry was changed back,
+// 201 when it was re-created.
+func (a *api) restore(r *web.Request) *web.Response {
+	e, created, err := a.restoreRevision(r, actorOf(tokenFrom(r), sourceHeader(r)), r.PathValue("id"), ifMatch(r))
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+	}
+	return a.written(e, e.Version, err, status)
+}
+
+func (a *api) destroyMedia(r *web.Request) *web.Response {
+	if err := a.deleteMedia(r, actorOf(tokenFrom(r), sourceHeader(r)), r.PathValue("id")); err != nil {
+		return answer(nil, err)
+	}
+	return web.NoContent()
+}
+
 func (a *api) revisions(r *web.Request) *web.Response { return answer(a.listRevisions(r, queryOf(r))) }
 func (a *api) revision(r *web.Request) *web.Response {
 	return answer(a.getRevision(r, r.PathValue("id")))

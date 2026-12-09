@@ -295,20 +295,7 @@ func (a *api) contentEntries(ctx context.Context, f entryFilter) ([]Entry, error
 			return nil, err
 		}
 		for _, rec := range rows {
-			c, u := stamps(rec)
-			e := Entry{
-				ID: text(rec, "id"), Locale: a.site.Locale, Kind: slug, Status: entryStatus(rec), Visibility: public,
-				Slug: cmp.Or(text(rec, "slug"), text(rec, "id")), Title: text(rec, "title"), Version: versionOf(rec), CreatedAt: c, UpdatedAt: u,
-				Metadata: map[string]Meta{"url": {Value: "/c/" + slug + "/" + cmp.Or(text(rec, "slug"), text(rec, "id"))}},
-			}
-			var data map[string]any
-			_ = json.Unmarshal([]byte(text(rec, "data_json")), &data)
-			for k, v := range data {
-				if declared[k] && strings.TrimSpace(k) != "" && v != nil {
-					e.Metadata["field:"+k] = Meta{Value: v}
-				}
-			}
-			out = append(out, e)
+			out = append(out, a.recordEntry(slug, declared, rec))
 		}
 	}
 	return out, nil

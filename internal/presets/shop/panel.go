@@ -1,4 +1,4 @@
-//go:build !headless
+//go:build !headless && (shop || !(crm || kanban || blog || corporate || shop))
 
 package shop
 

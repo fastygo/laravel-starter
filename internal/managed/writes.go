@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -328,6 +329,11 @@ func rowOf(ctx context.Context, table, id string) (admin.Record, error) {
 // conflict checks the version a strict write names against the row's (409 with the diff). In the
 // default last-write-wins mode it never fails.
 func (a *api) conflict(current Entry, in map[string]any, ifMatch int) *Problem {
+	return a.conflictOf(current, current.Version, in, ifMatch)
+}
+
+// conflictOf is conflict for any record at version (an entry, a settings row).
+func (a *api) conflictOf(current any, version int, in map[string]any, ifMatch int) *Problem {
 	if !a.site.Strict {
 		return nil
 	}
@@ -335,7 +341,7 @@ func (a *api) conflict(current Entry, in map[string]any, ifMatch int) *Problem {
 	if n, ok := in["version"].(float64); ok {
 		want = int(n)
 	}
-	if want == 0 || want == current.Version {
+	if want == 0 || want == version {
 		return nil
 	}
 	cur, _ := json.Marshal(current)
@@ -351,8 +357,8 @@ func (a *api) conflict(current Entry, in map[string]any, ifMatch int) *Problem {
 		}
 	}
 	return &Problem{Status: http.StatusConflict, Code: "conflict",
-		Message: fmt.Sprintf("version %d is stale: the entry is at version %d; read it again, merge and retry", want, current.Version),
-		Details: map[string]any{"current_version": current.Version, "your_version": want, "diff": diff, "current": current}}
+		Message: fmt.Sprintf("version %d is stale: the record is at version %d; read it again, merge and retry", want, version),
+		Details: map[string]any{"current_version": version, "your_version": want, "diff": diff, "current": current}}
 }
 
 // revise appends a revision of an entry (its snapshot after the write, or before a delete).
@@ -367,10 +373,25 @@ func (a *api) revise(ctx context.Context, resource, recordID, kind string, versi
 	})
 }
 
-// CreateEntry stores a new entry of in["kind"] (post, page, service, case).
+// CreateEntry stores a new entry of in["kind"] (post, page, service, case or a runtime content type).
 func (a *api) createEntry(ctx context.Context, who Actor, in map[string]any) (Entry, error) {
+	return a.createEntryAs(ctx, who, in, "", 0, "created")
+}
+
+// createEntryAs is createEntry with the id and version of a restored revision (restoreID "" = a
+// new entry) and the reason its revision records.
+func (a *api) createEntryAs(ctx context.Context, who Actor, in map[string]any, restoreID string, restoreVersion int, reason string) (Entry, error) {
 	kind, _ := in["kind"].(string)
 	src, ok := sourceOfKind(kind)
+	if !ok {
+		ct, err := a.runtimeKind(ctx, kind)
+		if err != nil {
+			return Entry{}, err
+		}
+		if ct != nil {
+			return a.createRecord(ctx, who, ct, in, restoreID, restoreVersion, reason)
+		}
+	}
 	if !ok || !hasTable(ctx, src.table) {
 		return Entry{}, invalid("kind", "kind must be one of the site's entry kinds (see the manifest)")
 	}
@@ -392,8 +413,11 @@ func (a *api) createEntry(ctx context.Context, who Actor, in map[string]any) (En
 			return err
 		}
 		now := admin.Now()
-		id := admin.NewID()
-		v["id"], v["slug"], v["created_at"], v["updated_at"], v["version"] = id, slug, now, now, 1
+		id, version := restoreID, restoreVersion
+		if id == "" {
+			id, version = admin.NewID(), 1
+		}
+		v["id"], v["slug"], v["created_at"], v["updated_at"], v["version"] = id, slug, now, now, version
 		if _, ok := v["status"]; !ok {
 			v["status"] = "draft"
 		}
@@ -408,15 +432,26 @@ func (a *api) createEntry(ctx context.Context, who Actor, in map[string]any) (En
 			return err
 		}
 		out = a.entryOf(src, rec)
-		return a.revise(ctx, "entry", id, src.kind, out.Version, out, who, "created")
+		return a.revise(ctx, "entry", id, src.kind, out.Version, out, who, reason)
 	})
 	return out, err
 }
 
 // UpdateEntry changes the fields in carries (the others stay), bumps the version and keeps a revision.
 func (a *api) updateEntry(ctx context.Context, who Actor, id string, in map[string]any, ifMatch int) (Entry, error) {
+	return a.updateEntryAs(ctx, who, id, in, ifMatch, "updated")
+}
+
+func (a *api) updateEntryAs(ctx context.Context, who Actor, id string, in map[string]any, ifMatch int, reason string) (Entry, error) {
+	ct, err := a.recordOf(ctx, id)
+	if err != nil {
+		return Entry{}, err
+	}
+	if ct != nil {
+		return a.updateRecord(ctx, who, ct, id, in, ifMatch, reason)
+	}
 	var out Entry
-	err := db.Transaction(ctx, func(ctx context.Context) error {
+	err = db.Transaction(ctx, func(ctx context.Context) error {
 		for _, src := range sources {
 			if !hasTable(ctx, src.table) {
 				continue
@@ -457,7 +492,7 @@ func (a *api) updateEntry(ctx context.Context, who Actor, id string, in map[stri
 				return err
 			}
 			out = a.entryOf(src, rec)
-			return a.revise(ctx, "entry", id, src.kind, out.Version, out, who, "updated")
+			return a.revise(ctx, "entry", id, src.kind, out.Version, out, who, reason)
 		}
 		return ErrNotFound
 	})
@@ -466,6 +501,13 @@ func (a *api) updateEntry(ctx context.Context, who Actor, id string, in map[stri
 
 // DeleteEntry removes an entry; its last snapshot stays in the revisions.
 func (a *api) deleteEntry(ctx context.Context, who Actor, id string, ifMatch int) error {
+	ct, err := a.recordOf(ctx, id)
+	if err != nil {
+		return err
+	}
+	if ct != nil {
+		return a.deleteRecord(ctx, who, ct, id, ifMatch)
+	}
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		for _, src := range sources {
 			if !hasTable(ctx, src.table) {
@@ -490,6 +532,136 @@ func (a *api) deleteEntry(ctx context.Context, who Actor, id string, ifMatch int
 		}
 		return ErrNotFound
 	})
+}
+
+// restoreRevision is POST /revisions/{id}/restore: it puts the entry back to the revision's
+// snapshot (a new version with the reason "restored"), re-creating it with the same id when it was
+// deleted. It answers the entry and whether it was re-created.
+func (a *api) restoreRevision(ctx context.Context, who Actor, revisionID string, ifMatch int) (Entry, bool, error) {
+	rev, err := a.getRevision(ctx, revisionID)
+	if err != nil {
+		return Entry{}, false, err
+	}
+	var snap map[string]any
+	if err := json.Unmarshal(rev.Snapshot, &snap); err != nil || snap == nil {
+		return Entry{}, false, invalid("snapshot", "the revision has no snapshot")
+	}
+	kind, _ := snap["kind"].(string)
+	var in map[string]any
+	if src, ok := sourceOfKind(kind); ok {
+		in = restoreInput(src, snap)
+	} else {
+		ct, err := a.runtimeKind(ctx, kind)
+		if err != nil {
+			return Entry{}, false, err
+		}
+		if ct == nil {
+			return Entry{}, false, gone(kind)
+		}
+		in = recordRestoreInput(ct, snap)
+	}
+	id := rev.EntryID
+	exists := false
+	if ct, err := a.recordOf(ctx, id); err != nil {
+		return Entry{}, false, err
+	} else if ct != nil {
+		exists = true
+	}
+	for _, src := range sources {
+		if exists {
+			break
+		}
+		if hasTable(ctx, src.table) {
+			n, err := db.Table(src.table).WhereEq("id", id).Count(ctx)
+			if err != nil {
+				return Entry{}, false, err
+			}
+			exists = n > 0
+		}
+	}
+	if exists {
+		e, err := a.updateEntryAs(ctx, who, id, in, ifMatch, "restored")
+		return e, false, err
+	}
+	version, err := nextVersion(ctx, id)
+	if err != nil {
+		return Entry{}, false, err
+	}
+	e, err := a.createEntryAs(ctx, who, in, id, version, "restored")
+	return e, true, err
+}
+
+// restoreInput is the body that puts an entry back to a revision's snapshot: every field the kind
+// has, with the snapshot's value or the cleared one, so the restored entry equals the snapshot.
+func restoreInput(src source, snap map[string]any) map[string]any {
+	m := map[string]any{}
+	for _, k := range []string{"kind", "title", "slug", "status", "content"} {
+		if v, ok := snap[k]; ok {
+			m[k] = v
+		}
+	}
+	or := func(k string, empty any) any {
+		if v, ok := snap[k]; ok {
+			return v
+		}
+		return empty
+	}
+	if src.summary != "" {
+		m["excerpt"] = or("excerpt", "")
+	}
+	if src.table == "posts" {
+		m["published_at"], m["pinned"], m["terms"] = or("published_at", ""), or("pinned", false), or("terms", []any{})
+	}
+	if o, ok := snap["order"]; ok && (src.table == "pages" || src.table == "services") {
+		m["order"] = o
+	}
+	meta, _ := snap["metadata"].(map[string]any)
+	out := map[string]any{}
+	for _, k := range metaColumns[src.table] {
+		var v any
+		if k == "show_in_nav" {
+			v = false
+		}
+		if mv, ok := meta[k]; ok {
+			v = mv
+			if w, ok := mv.(map[string]any); ok {
+				v = w["value"]
+			}
+		}
+		out[k] = v
+	}
+	if len(out) > 0 {
+		m["metadata"] = out
+	}
+	return m
+}
+
+// recordRestoreInput is restoreInput for a record of a runtime content type.
+func recordRestoreInput(ct *admin.ContentType, snap map[string]any) map[string]any {
+	m := map[string]any{}
+	for _, k := range []string{"kind", "title", "slug", "status"} {
+		if v, ok := snap[k]; ok {
+			m[k] = v
+		}
+	}
+	meta, _ := snap["metadata"].(map[string]any)
+	out := map[string]any{}
+	for _, f := range ct.Fields {
+		if f.Name == "status" {
+			continue
+		}
+		key := "field:" + f.Name
+		var v any
+		if mv, ok := meta[key]; ok {
+			v = mv
+			if w, ok := mv.(map[string]any); ok {
+				v = w["value"]
+			}
+		}
+		out[key] = v
+	}
+	m["metadata"] = out
+	return m
 }
 
 // Terms.
@@ -689,7 +861,104 @@ func (a *api) deleteComment(ctx context.Context, who Actor, id string) error {
 	})
 }
 
-// Settings: the description (the title is SITE_NAME, set on the server).
+// Settings: the description (the title is SITE_NAME, set on the server), and one key.
+
+// Setting is a settings row as GET|PUT /settings/{key} answers it.
+type Setting struct {
+	Key       string `json:"key"`
+	Value     string `json:"value"`
+	Version   int    `json:"version"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+func settingOf(rec admin.Record) Setting {
+	_, u := stamps(rec)
+	return Setting{Key: text(rec, "name"), Value: text(rec, "value"), Version: versionOf(rec), UpdatedAt: u}
+}
+
+var settingKey = regexp.MustCompile(`^[a-z][a-z0-9_]{0,79}$`)
+
+// setting is one row of the settings table.
+func (a *api) setting(ctx context.Context, key string) (Setting, error) {
+	if !settingKey.MatchString(key) || !hasTable(ctx, "settings") {
+		return Setting{}, ErrNotFound
+	}
+	rec, err := admin.First(ctx, db.Table("settings").WhereEq("name", key))
+	if err != nil {
+		return Setting{}, err
+	}
+	if rec == nil {
+		return Setting{}, ErrNotFound
+	}
+	return settingOf(rec), nil
+}
+
+// putSetting is PUT /settings/{key} ({value}): it sets one settings row, creating it when missing.
+// The title is not a row: it is SITE_NAME, set on the server.
+func (a *api) putSetting(ctx context.Context, who Actor, key string, in map[string]any, ifMatch int) (Setting, error) {
+	if !settingKey.MatchString(key) {
+		return Setting{}, invalid("key", "a settings key is lowercase letters, digits and underscores, starting with a letter (at most 80)")
+	}
+	if key == "title" || key == "site_name" {
+		return Setting{}, invalid("key", "the title is the site name (SITE_NAME), set on the server")
+	}
+	if !hasTable(ctx, "settings") {
+		return Setting{}, invalid("key", "this site has no settings table")
+	}
+	for k := range in {
+		if !slices.Contains([]string{"key", "value", "version", "updated_at"}, k) {
+			return Setting{}, invalid(k, "unknown field "+k)
+		}
+	}
+	raw, has := in["value"]
+	if !has {
+		return Setting{}, invalid("value", "value is required")
+	}
+	// null clears the value, as for the description.
+	var value string
+	switch x := raw.(type) {
+	case nil:
+	case string:
+		value = x
+	case float64, bool:
+		b, _ := json.Marshal(x)
+		value = string(b)
+	default:
+		return Setting{}, invalid("value", "value is a string, a number or a boolean")
+	}
+	if utf8.RuneCountInString(value) > 10000 {
+		return Setting{}, invalid("value", "value is at most 10000 characters")
+	}
+	var out Setting
+	err := db.Transaction(ctx, func(ctx context.Context) error {
+		rec, err := admin.First(ctx, db.Table("settings").WhereEq("name", key).LockForUpdate())
+		if err != nil {
+			return err
+		}
+		now := admin.Now()
+		if rec == nil {
+			err = db.Table("settings").Insert(ctx, db.Values{"id": admin.NewID(), "name": key, "value": value, "created_at": now, "updated_at": now, "version": 1})
+		} else {
+			current := settingOf(rec)
+			if p := a.conflictOf(current, current.Version, in, ifMatch); p != nil {
+				return p
+			}
+			_, err = db.Table("settings").WhereEq("id", text(rec, "id")).Update(ctx, db.Values{"value": value, "updated_at": now, "version": current.Version + 1})
+		}
+		if err != nil {
+			return err
+		}
+		if out, err = a.setting(ctx, key); err != nil {
+			return err
+		}
+		site, err := a.settingsOf(ctx)
+		if err != nil {
+			return err
+		}
+		return a.revise(ctx, "settings", "site", "settings", site.Version, site, who, "updated")
+	})
+	return out, err
+}
 
 func (a *api) updateSettings(ctx context.Context, who Actor, in map[string]any) (Settings, error) {
 	var out Settings
