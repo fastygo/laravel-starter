@@ -74,3 +74,26 @@ func Currency(cents int64, currency string) string {
 	}
 	return fmt.Sprintf("%s%s%s.%02d", sign, symbol, grouped.String(), abs%100)
 }
+
+// FieldView is one form input.
+type FieldView struct {
+	Name        string
+	ID          string
+	Label       string
+	Kind        string
+	Required    bool
+	Help        string
+	Placeholder string
+	Options     []OptionView
+	Value       string
+	Checked     bool
+	Wide        bool
+	Source      string
+}
+
+// OptionView is one select option.
+type OptionView struct {
+	Value    string
+	Label    string
+	Selected bool
+}

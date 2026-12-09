@@ -1,3 +1,5 @@
+//go:build !headless
+
 package admin
 
 import (
@@ -550,29 +552,6 @@ func (h *Handlers) index(r *web.Request) *web.Response {
 }
 
 // ---------------------------------------------------------------- resource form
-
-// FieldView is one form input.
-type FieldView struct {
-	Name        string
-	ID          string
-	Label       string
-	Kind        string
-	Required    bool
-	Help        string
-	Placeholder string
-	Options     []OptionView
-	Value       string
-	Checked     bool
-	Wide        bool
-	Source      string
-}
-
-// OptionView is one select option.
-type OptionView struct {
-	Value    string
-	Label    string
-	Selected bool
-}
 
 // FormPage is the data of admin.resources.form.
 type FormPage struct {

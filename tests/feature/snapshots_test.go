@@ -18,6 +18,7 @@ import (
 
 	"go.laravel.com/laraveltest"
 
+	"app/internal/admin"
 	"app/tests"
 )
 
@@ -61,6 +62,10 @@ func snapshot(t *testing.T, client *laraveltest.Client, name, path string) {
 	// PostgreSQL sorts text by its collation (en_US puts "Gopher hoodie" before "Gopher T-shirt").
 	if os.Getenv("TEST_DATABASE_URL") != "" {
 		t.Skip("HTML snapshots are recorded on SQLite")
+	}
+	// They are full-build renders (the header's Admin button, the login page).
+	if admin.Headless {
+		t.Skip("HTML snapshots are recorded in a full build")
 	}
 	assertPage(t, name, client.Get(path).AssertOK().Body)
 }

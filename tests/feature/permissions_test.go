@@ -1,3 +1,5 @@
+//go:build !headless
+
 package feature_test
 
 // Permission matrix: role × action → allowed, checked over HTTP against the real policies

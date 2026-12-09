@@ -32,11 +32,13 @@ var All = []laravel.Seeder{
 // log. Change it with `site admin:user <email>` and delete the file.
 func Database(ctx context.Context) error {
 	s := services.From(ctx)
+	// A headless build has no panel to sign in to: no first admin (`site admin:user` still
+	// creates one for a later full build of the same database).
 	has, err := site.HasRows(ctx, "admin_users")
 	if err != nil {
 		return err
 	}
-	if !has {
+	if !has && !admin.Headless {
 		password := s.AdminPassword
 		if s.Production && !admin.StrongEnough(password) {
 			if password, err = generatedAdminPassword(s.DataDir, s.AdminEmail); err != nil {

@@ -91,9 +91,10 @@ func View(r *web.Request, name, active, title string, data any) *web.Response {
 	})
 }
 
-// adminURL is the panel link in the public header: empty (no button) when ADMIN_ENABLED=false.
+// adminURL is the panel link in the public header: empty (no button) in a headless build or with
+// ADMIN_ENABLED=false.
 func adminURL(r *web.Request) string {
-	if s := services.From(r.Context()); s != nil && !s.AdminEnabled {
+	if s := services.From(r.Context()); admin.Headless || s != nil && !s.AdminEnabled {
 		return ""
 	}
 	return "/admin"

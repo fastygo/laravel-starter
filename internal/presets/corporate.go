@@ -8,4 +8,4 @@ import (
 )
 
 // The corporate preset, compiled in unless the build names other presets (go build -tags shop).
-func init() { register(site.Corporate, Preset{corporate.Panel, corporate.Routes, corporate.Seed}) }
+func init() { register(site.Corporate, Preset{corporate.Routes, corporate.Seed}) }

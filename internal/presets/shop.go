@@ -8,4 +8,4 @@ import (
 )
 
 // The shop preset, compiled in unless the build names other presets (go build -tags shop).
-func init() { register(site.Shop, Preset{shop.Panel, shop.Routes, shop.Seed}) }
+func init() { register(site.Shop, Preset{shop.Routes, shop.Seed}) }

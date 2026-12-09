@@ -83,13 +83,11 @@ func register(app *laravel.Registrar) error {
 		}
 	})
 	app.Web(func(route *routing.Router, cfg *config.Config) {
-		// /media/{file} is always served; the panel only when ADMIN_ENABLED is not false.
+		// /media/{file} is always served; the panel only when ADMIN_ENABLED is not false (and never
+		// in a headless build: panelRoutes is empty there).
 		admin.SupportRoutes(route, s.DataDir)
 		if s.AdminEnabled {
-			admin.Routes(route, &admin.Handlers{
-				Panel:    presets.NewPanel(preset, name),
-				Settings: admin.Settings{Driver: s.AdminAuth, Production: s.Production, DataDir: s.DataDir},
-			})
+			panelRoutes(route, s, preset, name)
 		}
 		presets.Routes(route, preset)
 	})

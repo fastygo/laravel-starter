@@ -8,4 +8,7 @@ import (
 )
 
 // The crm preset, compiled in unless the build names other presets (go build -tags shop).
-func init() { register(site.CRM, Preset{crm.Panel, crm.Routes, crm.Seed}) }
+func init() {
+	register(site.CRM, Preset{crm.Routes, crm.Seed})
+	panels[site.CRM] = crm.Panel
+}

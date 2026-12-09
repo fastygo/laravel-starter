@@ -8,4 +8,7 @@ import (
 )
 
 // The kanban preset, compiled in unless the build names other presets (go build -tags shop).
-func init() { register(site.Kanban, Preset{kanban.Panel, kanban.Routes, kanban.Seed}) }
+func init() {
+	register(site.Kanban, Preset{kanban.Routes, kanban.Seed})
+	panels[site.Kanban] = kanban.Panel
+}

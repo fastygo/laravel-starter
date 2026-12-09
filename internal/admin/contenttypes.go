@@ -3,9 +3,13 @@ package admin
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"slices"
 	"strings"
 
 	"go.laravel.com/db"
+
+	"app/internal/text"
 )
 
 // ContentType is a runtime type defined in the panel; its records live in content_records.
@@ -199,3 +203,79 @@ func RelationText(r *RelationTarget) string {
 		return r.Target + "." + r.Label
 	}
 }
+
+// FieldRow is one row of the field builder.
+type FieldRow struct {
+	Name     string `json:"name"`
+	Label    string `json:"label"`
+	Type     string `json:"type"`
+	Required bool   `json:"required"`
+	Options  string `json:"options"`
+	Relation string `json:"relation"`
+	Help     string `json:"help"`
+}
+
+var reservedFieldNames = []string{"id", "type_id", "created_at", "updated_at"}
+
+// BuildFields turns builder rows into fields; empty rows are skipped.
+func BuildFields(rows []FieldRow) ([]Field, Errors) {
+	errs := Errors{}
+	var fields []Field
+	for i, row := range rows {
+		name := strings.TrimSpace(row.Name)
+		if name == "" {
+			continue
+		}
+		key := fmt.Sprintf("fields.%d.", i)
+		if !IsIdentifier(name) || slices.Contains(reservedFieldNames, name) {
+			errs[key+"name"] = text.T("admin.field_name_rule")
+			continue
+		}
+		if slices.ContainsFunc(fields, func(f Field) bool { return f.Name == name }) {
+			errs[key+"name"] = text.T("admin.field_name_unique")
+			continue
+		}
+		kind, ok := ParseFieldType(row.Type)
+		if !ok {
+			errs[key+"type"] = text.T("admin.field_type_required")
+			continue
+		}
+		f := NewField(name, kind)
+		if l := strings.TrimSpace(row.Label); l != "" {
+			f.Label = l
+		}
+		f.Required = row.Required
+		f.Help = strings.TrimSpace(row.Help)
+		switch kind {
+		case Select:
+			f.Options = ParseOptions(row.Options)
+			if len(f.Options) == 0 {
+				errs[key+"options"] = "A select needs options, like draft:Draft, published:Published."
+			}
+		case Relation, RelationMany:
+			f.Relation = ParseRelation(row.Relation)
+			if f.Relation == nil {
+				errs[key+"relation"] = "A relation needs a target like companies.name or type:authors.title."
+			}
+		case Slug:
+			for _, other := range fields {
+				if other.Kind == Text {
+					f.Source = other.Name
+					break
+				}
+			}
+			f.Unique = true
+		}
+		fields = append(fields, f)
+	}
+	if len(fields) == 0 {
+		errs["fields"] = text.T("admin.fields_required")
+	}
+	if len(errs) > 0 {
+		return nil, errs
+	}
+	return fields, nil
+}
+
+// ReservedSlugs are the panel's own paths under /admin: no content type takes them.
+var ReservedSlugs = []string{"types", "media", "login", "logout"}

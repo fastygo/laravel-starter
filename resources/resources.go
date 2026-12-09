@@ -10,9 +10,6 @@ import (
 	"strings"
 )
 
-//go:embed views
-var views embed.FS
-
 //go:embed assets
 var assets embed.FS
 
@@ -24,7 +21,8 @@ var public embed.FS
 //go:embed lang
 var Lang embed.FS
 
-// Views are the html/template views (resources/views).
+// Views are the html/template views (resources/views; views.go or, without the panel's admin/
+// folder, views_headless.go).
 var Views, _ = fs.Sub(views, "views")
 
 // Assets is the built UI8Kit stylesheet, served at /vendor/ui8kit/ (resources/assets).

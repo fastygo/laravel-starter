@@ -8,4 +8,4 @@ import (
 )
 
 // The blog preset, compiled in unless the build names other presets (go build -tags shop).
-func init() { register(site.Blog, Preset{blog.Panel, blog.Routes, blog.Seed}) }
+func init() { register(site.Blog, Preset{blog.Routes, blog.Seed}) }

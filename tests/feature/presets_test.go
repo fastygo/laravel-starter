@@ -3,6 +3,7 @@ package feature_test
 import (
 	"testing"
 
+	"app/internal/admin"
 	"app/tests"
 )
 
@@ -21,7 +22,11 @@ func TestPresetPages(t *testing.T) {
 			client.Get("/ui8kit").AssertOK().AssertSee("UI8Kit showcase").AssertSee(`data-ui8kit="theme-toggle"`)
 			client.Get("/healthz").AssertOK()
 			client.Get("/no-such-page").AssertNotFound()
-			client.Get("/admin/login").AssertOK().AssertSee("Sign in")
+			if admin.Headless {
+				client.Get("/admin/login").AssertNotFound()
+			} else {
+				client.Get("/admin/login").AssertOK().AssertSee("Sign in")
+			}
 		})
 	}
 }
