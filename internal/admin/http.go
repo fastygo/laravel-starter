@@ -979,7 +979,10 @@ func (h *Handlers) mediaStore(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	width, height := mediaSize(head)
+	var width, height any
+	if w, h, ok := ImageSize(head); ok {
+		width, height = w, h
+	}
 	err = db.Table("media").Insert(r, db.Values{
 		"id": id, "path": "/media/" + name, "original_name": in.File.Name,
 		"mime": cmp.Or(in.File.ContentType(), "application/octet-stream"), "size": in.File.Size,

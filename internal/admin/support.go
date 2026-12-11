@@ -158,11 +158,3 @@ func ImageSize(b []byte) (width, height int, ok bool) {
 	}
 	return width, height, width > 0 && height > 0
 }
-
-// mediaSize answers the width and height columns of an upload (nil when not an image).
-func mediaSize(b []byte) (any, any) {
-	if w, h, ok := ImageSize(b); ok {
-		return w, h
-	}
-	return nil, nil
-}
