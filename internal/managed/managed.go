@@ -97,6 +97,7 @@ func StrictVersions(env *config.Env) bool { return strings.TrimSpace(env.String(
 // calls it only when Enabled).
 func Register(app *laravel.Registrar, s Site) {
 	app.Migrations(Migrations...)
+	app.Migrations(commerceMigrations...)
 	app.Commands(&TokenCreateCommand{}, &TokenListCommand{}, &TokenRevokeCommand{})
 	a := &api{site: s}
 	// Admin saves bump the version and keep a revision too (one history for every source).
@@ -155,6 +156,7 @@ func (a *api) routes(route *routing.Router) {
 	route.Get("/tokens", require("tokens:write", a.listTokens)).Name("api.tokens")
 	route.Post("/tokens", require("tokens:write", a.createToken)).Name("api.tokens.store")
 	route.Delete("/tokens/{id}", require("tokens:write", a.revokeToken)).Name("api.tokens.destroy")
+	a.commerceRoutes(route)
 }
 
 // Routes registers the contract routes for s (tests and tools; Register uses the same).

@@ -28,8 +28,10 @@ type Query struct {
 	Taxonomy   string `json:"taxonomy,omitempty"`
 	EntryID    string `json:"entry_id,omitempty"`
 	Role       string `json:"role,omitempty"`
-	Page       int    `json:"page,omitempty"`
-	PerPage    int    `json:"per_page,omitempty"`
+	// CustomerEmail filters orders (commerce builds).
+	CustomerEmail string `json:"customer_email,omitempty"`
+	Page          int    `json:"page,omitempty"`
+	PerPage       int    `json:"per_page,omitempty"`
 }
 
 // queryOf reads a Query from the URL.
@@ -38,7 +40,8 @@ func queryOf(r *web.Request) Query {
 	page, _ := strconv.Atoi(qs.Get("page"))
 	per, _ := strconv.Atoi(qs.Get("per_page"))
 	return Query{Kind: strings.TrimSpace(qs.Get("kind")), Status: qs.Get("status"), Locale: qs.Get("locale"), Visibility: qs.Get("visibility"),
-		Q: strings.TrimSpace(qs.Get("q")), Taxonomy: strings.TrimSpace(qs.Get("taxonomy")), EntryID: strings.TrimSpace(qs.Get("entry_id")), Role: strings.TrimSpace(qs.Get("role")), Page: page, PerPage: per}
+		Q: strings.TrimSpace(qs.Get("q")), Taxonomy: strings.TrimSpace(qs.Get("taxonomy")), EntryID: strings.TrimSpace(qs.Get("entry_id")), Role: strings.TrimSpace(qs.Get("role")),
+		CustomerEmail: strings.TrimSpace(qs.Get("customer_email")), Page: page, PerPage: per}
 }
 
 func pageOf[T any](q Query, all []T) List[T] {

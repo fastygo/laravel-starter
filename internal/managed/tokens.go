@@ -25,8 +25,9 @@ import (
 // roles), not in the MCP contract yet, before tokens:write. A :write scope implies the :read scope of the same resource.
 var Scopes = withStarterScopes(contract.Must().ScopeNames())
 
-// starterScopes are the scopes of starter routes the contract has no tool for.
-var starterScopes = []string{"types:read", "types:write", "users:read"}
+// starterScopes are the scopes of starter routes the contract has no tool for (orders:read only in
+// a build with the commerce tag).
+var starterScopes = slices.Concat([]string{"types:read", "types:write"}, commerceScopes, []string{"users:read"})
 
 func withStarterScopes(names []string) []string {
 	out := slices.DeleteFunc(slices.Clone(names), func(s string) bool { return slices.Contains(starterScopes, s) })

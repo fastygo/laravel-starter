@@ -1,6 +1,9 @@
 package managed
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 func TestPanelTypesBecomeCodexFieldTypes(t *testing.T) {
 	if f := codexField("field:site", "Site", "url"); f.Type != "string" || f.Rules[0].Name != "fastygo.codex/uri" {
@@ -19,7 +22,7 @@ func TestPanelTypesBecomeCodexFieldTypes(t *testing.T) {
 func TestTheVendoredDocumentsParseAndMatchTheMCPContract(t *testing.T) {
 	doc := contractOpenAPI()
 	paths, _ := doc["paths"].(map[string]any)
-	if doc["openapi"] != "3.1.0" || paths["/entries"] == nil || paths["/orders"] != nil {
+	if doc["openapi"] != "3.1.0" || paths["/entries"] == nil || (paths["/orders"] != nil) != slices.Contains(Scopes, "orders:read") {
 		t.Fatalf("openapi: %v", doc["openapi"])
 	}
 	tools := contractMCPTools()

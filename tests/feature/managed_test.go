@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -190,7 +191,7 @@ func TestManagedDiscoveryAndSiteRecords(t *testing.T) {
 		}
 	}
 	// The ui8kit/contract documents: servers /api/v1, no order routes, the implemented MCP tools.
-	if fmt.Sprint(doc["servers"]) != "[map[url:/api/v1]]" || paths["/orders"] != nil ||
+	if fmt.Sprint(doc["servers"]) != "[map[url:/api/v1]]" || (paths["/orders"] != nil) != slices.Contains(managed.Scopes, "orders:read") ||
 		paths["/media"].(map[string]any)["get"].(map[string]any)["operationId"] != "listMedia" {
 		t.Fatalf("openapi servers, orders, operationId: %v", doc["servers"])
 	}

@@ -17,11 +17,8 @@ var openapiJSON []byte
 //go:embed contract/mcp-tools.json
 var mcpToolsJSON []byte
 
-// commercePaths are the routes of a commerce site (orders:read); this starter has none yet.
-var commercePaths = []string{"/orders", "/orders/{id}"}
-
-// contractOpenAPI is the contract's OpenAPI document as this site serves it: servers = /api/v1,
-// no order routes.
+// contractOpenAPI is the contract's OpenAPI document as this site serves it: servers = /api/v1;
+// the order routes only in a build with the commerce tag (commercePaths).
 var contractOpenAPI = sync.OnceValue(func() map[string]any {
 	doc := map[string]any{}
 	_ = json.Unmarshal(openapiJSON, &doc)

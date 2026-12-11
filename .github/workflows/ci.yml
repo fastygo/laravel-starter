@@ -153,6 +153,49 @@ jobs:
           kill "$pid" 2>/dev/null || true
           if [[ "$fail" != 0 ]]; then tail -n 60 "$RUNNER_TEMP/site.log"; exit 1; fi
 
+  # The optional commerce build (tag commerce, off by default): orders, payments, refunds and
+  # entitlements of ui8kit/contract and the read-only GET /api/v1/orders, /orders/{id} (orders:read).
+  commerce:
+    name: Commerce build (orders, contract check)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: site
+          POSTGRES_PASSWORD: site
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U site" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: "5432"
+      PGUSER: site
+      PGPASSWORD: site
+      EXTRA_SCOPES: orders:read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+      - run: go install honnef.co/go/tools/cmd/staticcheck@latest
+      - run: go vet -tags commerce ./...
+      - run: staticcheck -tags commerce $(go list -tags commerce ./... | grep -v /internal/ui8kit)
+      - run: go test -count=1 -tags commerce ./...
+      - name: Contract check of the commerce build on PostgreSQL (full and headless)
+        run: |
+          python3 -m venv /tmp/cc && /tmp/cc/bin/pip install -q jsonschema==4.26.0
+          for tags in commerce headless,blog,corporate,commerce; do
+            go build -tags "$tags" -o site .
+            for p in blog corporate; do
+              db="commerce_${p}_${tags%%,*}"
+              psql -d postgres -q -c "DROP DATABASE IF EXISTS $db" -c "CREATE DATABASE $db"
+              DATABASE_URL="postgres://site:site@127.0.0.1:5432/$db" PYTHON=/tmp/cc/bin/python BIN=./site scripts/contract-check.sh "$p"
+            done
+          done
+
   presets:
     name: preset ${{ matrix.preset }} alone (${{ matrix.mode }})
     runs-on: ubuntu-latest
