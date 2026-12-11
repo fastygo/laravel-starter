@@ -14,6 +14,7 @@ package managed
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	laravel "go.laravel.com"
@@ -66,6 +67,24 @@ type Site struct {
 	// Strict turns on version checks on writes (409 on a stale version; BUILDY_STRICT_VERSIONS=1,
 	// reserved for the Extended license). Off: last write wins, every save keeps a revision.
 	Strict bool
+	// Kinds are the entry kinds of the running preset: any of page, post, service, case (blog: post;
+	// corporate: page, service, case). Every preset's tables exist in every database, so the kinds,
+	// not the tables, say what the site serves. Runtime content types are added on top.
+	Kinds []string
+}
+
+// has reports whether the running preset serves entries of kind.
+func (s Site) has(kind string) bool { return slices.Contains(s.Kinds, kind) }
+
+// sources are the source tables of the running preset's kinds.
+func (a *api) sources() []source {
+	out := make([]source, 0, len(sources))
+	for _, src := range sources {
+		if a.site.has(src.kind) {
+			out = append(out, src)
+		}
+	}
+	return out
 }
 
 // EnvStrict turns on strict version checks ("1").

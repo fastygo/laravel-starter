@@ -45,12 +45,13 @@ func actorOf(tok *Token, source string) Actor {
 }
 
 // writable is one source table the API writes: which contract fields map to which columns.
-func sourceOfKind(kind string) (source, bool) {
-	i := slices.IndexFunc(sources, func(s source) bool { return s.kind == kind })
+func (a *api) sourceOfKind(kind string) (source, bool) {
+	srcs := a.sources()
+	i := slices.IndexFunc(srcs, func(s source) bool { return s.kind == kind })
 	if i < 0 {
 		return source{}, false
 	}
-	return sources[i], true
+	return srcs[i], true
 }
 
 func sourceOfTable(table string) (source, bool) {
@@ -382,7 +383,7 @@ func (a *api) createEntry(ctx context.Context, who Actor, in map[string]any) (En
 // new entry) and the reason its revision records.
 func (a *api) createEntryAs(ctx context.Context, who Actor, in map[string]any, restoreID string, restoreVersion int, reason string) (Entry, error) {
 	kind, _ := in["kind"].(string)
-	src, ok := sourceOfKind(kind)
+	src, ok := a.sourceOfKind(kind)
 	if !ok {
 		ct, err := a.runtimeKind(ctx, kind)
 		if err != nil {
@@ -452,7 +453,7 @@ func (a *api) updateEntryAs(ctx context.Context, who Actor, id string, in map[st
 	}
 	var out Entry
 	err = db.Transaction(ctx, func(ctx context.Context) error {
-		for _, src := range sources {
+		for _, src := range a.sources() {
 			if !hasTable(ctx, src.table) {
 				continue
 			}
@@ -509,7 +510,7 @@ func (a *api) deleteEntry(ctx context.Context, who Actor, id string, ifMatch int
 		return a.deleteRecord(ctx, who, ct, id, ifMatch)
 	}
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		for _, src := range sources {
+		for _, src := range a.sources() {
 			if !hasTable(ctx, src.table) {
 				continue
 			}
@@ -548,7 +549,7 @@ func (a *api) restoreRevision(ctx context.Context, who Actor, revisionID string,
 	}
 	kind, _ := snap["kind"].(string)
 	var in map[string]any
-	if src, ok := sourceOfKind(kind); ok {
+	if src, ok := a.sourceOfKind(kind); ok {
 		in = restoreInput(src, snap)
 	} else {
 		ct, err := a.runtimeKind(ctx, kind)
@@ -567,7 +568,7 @@ func (a *api) restoreRevision(ctx context.Context, who Actor, revisionID string,
 	} else if ct != nil {
 		exists = true
 	}
-	for _, src := range sources {
+	for _, src := range a.sources() {
 		if exists {
 			break
 		}
@@ -668,7 +669,7 @@ func recordRestoreInput(ct *admin.ContentType, snap map[string]any) map[string]a
 
 func (a *api) termTable(taxonomy string) (string, bool) {
 	for _, tx := range taxonomyTables {
-		if tx.id == taxonomy {
+		if tx.id == taxonomy && a.site.has("post") {
 			return tx.table, true
 		}
 	}
@@ -1008,7 +1009,7 @@ func (a *api) updateMenu(ctx context.Context, who Actor, id string, in map[strin
 		return Menu{}, ErrNotFound
 	}
 	items, ok := in["items"].([]any)
-	if !ok || !hasTable(ctx, "pages") {
+	if !ok || !a.site.has("page") || !hasTable(ctx, "pages") {
 		return Menu{}, invalid("items", "items is a list of {target: {kind: page, id}}")
 	}
 	var ids []string
@@ -1120,7 +1121,7 @@ func (a *api) adminReviseOne(ctx context.Context, table, id, op string, who Acto
 // checks are the public form's (author name up to 80 characters, text of 2 to 2000), on a post
 // that exists; the text is stored trimmed and rendered escaped, as every comment is.
 func (a *api) createComment(ctx context.Context, who Actor, in map[string]any) (Comment, error) {
-	if !hasTable(ctx, "comments") || !hasTable(ctx, "posts") {
+	if !a.site.has("post") || !hasTable(ctx, "comments") || !hasTable(ctx, "posts") {
 		return Comment{}, invalid("entry_id", "this site has no comments")
 	}
 	for k := range in {

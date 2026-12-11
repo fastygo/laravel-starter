@@ -343,7 +343,7 @@ func versionOf(rec admin.Record) int {
 // merged list is paged in memory.
 func (a *api) entriesOf(ctx context.Context, f entryFilter) ([]Entry, error) {
 	var out []Entry
-	for _, src := range sources {
+	for _, src := range a.sources() {
 		if f.kind != "" && f.kind != src.kind {
 			continue
 		}
@@ -383,7 +383,7 @@ var taxonomyTables = []struct{ id, table, label string }{
 func (a *api) termsOf(ctx context.Context, taxonomy, id string) ([]Term, error) {
 	var out []Term
 	for _, tx := range taxonomyTables {
-		if (taxonomy != "" && taxonomy != tx.id) || !hasTable(ctx, tx.table) {
+		if (taxonomy != "" && taxonomy != tx.id) || !a.site.has("post") || !hasTable(ctx, tx.table) {
 			continue
 		}
 		q := db.Table(tx.table).OrderBy("name").OrderBy("id")
@@ -425,7 +425,7 @@ func starterCommentStatus(contract string) string {
 // commentsOf are the comments the reader may see: without comments:read, the approved comments
 // of published posts; with it, every comment (status narrows to one contract status).
 func (a *api) commentsOf(ctx context.Context, all bool, entryID, id, status string) ([]Comment, error) {
-	if !hasTable(ctx, "comments") || !hasTable(ctx, "posts") {
+	if !a.site.has("post") || !hasTable(ctx, "comments") || !hasTable(ctx, "posts") {
 		return nil, nil
 	}
 	q := db.Table("comments").OrderBy("created_at").OrderBy("id")
@@ -460,7 +460,7 @@ func (a *api) commentsOf(ctx context.Context, all bool, entryID, id, status stri
 // primaryMenu is the published pages with show_in_nav, by position.
 func (a *api) primaryMenu(ctx context.Context) (Menu, error) {
 	m := Menu{ID: "primary", Location: "primary", Locale: a.site.Locale, Items: []MenuItem{}}
-	if !hasTable(ctx, "pages") {
+	if !a.site.has("page") || !hasTable(ctx, "pages") {
 		return m, nil
 	}
 	rows, err := admin.Rows(ctx, db.Table("pages").WhereEq("status", published).WhereEq("show_in_nav", 1).OrderBy("position").OrderBy("id"))

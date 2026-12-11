@@ -128,7 +128,7 @@ func recordType(id, label string, fields []Field) RecordType {
 
 func (a *api) manifestOf(ctx context.Context) (Manifest, error) {
 	m := Manifest{Name: a.site.Name, Version: a.site.Version, Resources: []Resource{}}
-	for _, src := range sources {
+	for _, src := range a.sources() {
 		if !hasTable(ctx, src.table) {
 			continue
 		}

@@ -157,6 +157,7 @@ any release may contain breaking changes.
 - `site serve --help` no longer migrates or seeds the data directory.
 
 ### Fixed
+- Managed mode: the API serves the running preset's entry kinds only, as the Rust starter does (`managed.Site.Kinds`: blog `post`; corporate `page`, `service`, `case`). Every preset's tables exist in every database, so a blog site listed services and cases in its manifest and entries, pages in its primary menu; a corporate site served blog taxonomies and comments. Test: `tests/feature/managed_kinds_blog_test.go`.
 - The default SQLite URL opens on Windows (`sqlite://D:/…`).
 - Tailwind no longer scans docs and agent notes, so documentation edits do not change `site.css`.
 

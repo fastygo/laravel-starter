@@ -102,7 +102,7 @@ func (a *api) getTerm(ctx context.Context, id string) (Term, error) {
 func (a *api) listTaxonomies(ctx context.Context) ([]Taxonomy, error) {
 	out := []Taxonomy{}
 	for _, tx := range taxonomyTables {
-		if !hasTable(ctx, tx.table) {
+		if !a.site.has("post") || !hasTable(ctx, tx.table) {
 			continue
 		}
 		terms, err := a.termsOf(ctx, tx.id, "")

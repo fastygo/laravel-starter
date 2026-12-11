@@ -102,5 +102,17 @@ func register(app *laravel.Registrar) error {
 // ManagedSite is what the managed-mode API knows about this site.
 func ManagedSite(env *config.Env, name string) managed.Site {
 	return managed.Site{Name: name, Locale: managed.Locale(env), Version: version.Version, DataDir: services.Read(env).DataDir,
-		Strict: managed.StrictVersions(env)}
+		Strict: managed.StrictVersions(env), Kinds: managedKinds(services.Read(env).Preset)}
+}
+
+// managedKinds are the entry kinds the managed API serves for the preset (crates: managed_site).
+func managedKinds(preset string) []string {
+	p, _ := site.ParsePreset(preset)
+	switch p {
+	case site.Blog:
+		return []string{"post"}
+	case site.Corporate:
+		return []string{"page", "service", "case"}
+	}
+	return nil
 }
