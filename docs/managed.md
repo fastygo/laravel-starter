@@ -173,7 +173,7 @@ types, `restore_revision`, `delete_media`, `get_setting` and `set_setting`.
 The tools, their scopes, the presets (`recommended` is the default Studio preselects) and the
 transport come from the shared contract [buildytech/mcp](https://github.com/buildytech/mcp)
 (`contract/tools.json`, reference in its `docs/mcp-tools.md`), pinned in `go.mod`
-(a pseudo-version of commit `1ffefbd`, contract 0.3.0, until it is tagged). This starter only implements the handlers
+(`github.com/buildytech/mcp v0.3.0`, contract 0.3.0). This starter only implements the handlers
 (`internal/managed/mcp.go`); the server refuses to start when a contract tool has no handler. CI
 runs the contract's conformance suite at the pinned tag or commit against blog and corporate content.
 

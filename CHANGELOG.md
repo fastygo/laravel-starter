@@ -10,6 +10,7 @@ any release may contain breaking changes.
 ## [Unreleased]
 
 ### Changed
+- Managed mode, `/mcp` (mirror of Rust 9f242ab): `github.com/buildytech/mcp` is pinned to `v0.3.0` again (the same contract 0.3.0 as commit `1ffefbd`); contract re-vendored at ui8kit/contract `a929cbc`.
 - Managed mode, commerce (mirror of Rust b396011): `orders:read` is never given to a token created without a scope list (`AgentScopes`, `managed:token-create` without `--scopes`), so an agent token cannot read customer emails over REST or MCP; name `orders:read` to read orders (ui8kit/contract `EXPLICIT_SCOPES_V1`).
 - Deps: `golang.org/x/net` 0.62.0 -> 0.64.0 (GO-2026-7051, IDNA CPU use; govulncheck failed) and `golang.org/x/crypto` 0.59.0 -> 0.60.0 with it.
 - Managed mode: `GET /api/v1/manifest` gives every field a Codex field type, as ui8kit/contract `CONTENT_FIELD_MANIFEST_V1` projects the panel types (`url` is `string` + rule `fastygo.codex/uri`, `money` is `number` + rule `fastygo.codex/money`, `email`/`date`/`image`/`file`/`slug`/`color` are `string` + `ui_hint`, `relation_many` is `relation` + `ui_hint: "many"`); a select lists its `options` and a required field says so. The built-in kinds' metadata follows (`integer`, `media`, `href`, `id`, `date` were not Codex types). **Breaking for API readers** that matched the old panel type names in the manifest; the panel is unchanged (from the Rust starter).

@@ -3,7 +3,7 @@ module app
 go 1.27
 
 require (
-	github.com/buildytech/mcp v0.2.1-0.20261211101801-1ffefbd8990d
+	github.com/buildytech/mcp v0.3.0
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	github.com/yuin/goldmark v1.8.7
