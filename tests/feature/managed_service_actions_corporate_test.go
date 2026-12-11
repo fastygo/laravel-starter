@@ -25,10 +25,13 @@ func TestManagedServiceActionMetadata(t *testing.T) {
 			fm := f.(map[string]any)
 			if fm["namespace"] == "metadata" {
 				declared[fm["id"].(string)] = fm["type"].(string)
+				if hint, ok := fm["ui_hint"].(string); ok {
+					declared[fm["id"].(string)] += "/" + hint
+				}
 			}
 		}
 	}
-	if declared["stage"] != "string" || declared["action_href"] != "href" || declared["secondary_action_label"] != "string" {
+	if declared["stage"] != "string" || declared["action_href"] != "string/href" || declared["secondary_action_label"] != "string" {
 		t.Fatalf("manifest service metadata: %v", declared)
 	}
 

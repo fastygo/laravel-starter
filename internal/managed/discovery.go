@@ -42,7 +42,56 @@ type Field struct {
 	Type     string `json:"type"`
 	Required bool   `json:"required,omitempty"`
 	// Namespace "metadata": a writable metadata key ({key: {value}} on an entry).
-	Namespace string `json:"namespace,omitempty"`
+	Namespace string        `json:"namespace,omitempty"`
+	Options   []FieldOption `json:"options,omitempty"`
+	Rules     []FieldRule   `json:"rules,omitempty"`
+	UIHint    string        `json:"ui_hint,omitempty"`
+}
+
+// FieldOption is one choice of a select field; FieldRule a Codex rule (fastygo.codex/*).
+type FieldOption struct {
+	Value string `json:"value"`
+	Label string `json:"label"`
+}
+
+type FieldRule struct {
+	Name string `json:"name"`
+}
+
+// codexField is a manifest field of a Codex field type for a panel field type
+// (CONTENT_FIELD_MANIFEST_V1 of ui8kit/contract, x-manifest-projection of
+// content-type.schema.json): the panel type survives as a Codex rule (fastygo.codex/*) or a
+// ui_hint. The value types of the built-in kinds' metadata take the same way: integer (rule
+// fastygo.codex/integer), media (hint image), href (hint href: a path on this site or an http(s)
+// URL) and id (a relation). An unknown type is text. The Rust twin is `codex_field` in
+// crates/managed/src/adapter.rs.
+func codexField(id, label, panelType string) Field {
+	typ, rule, hint := "text", "", ""
+	switch panelType {
+	case "string":
+		typ = "string"
+	case "email", "date", "image", "file", "slug", "color", "href":
+		typ, hint = "string", panelType
+	case "media":
+		typ, hint = "string", "image"
+	case "url":
+		typ, rule = "string", "fastygo.codex/uri"
+	case "textarea", "markdown", "number", "select", "boolean", "datetime", "json", "relation":
+		typ = panelType
+	case "integer":
+		typ, rule = "number", "fastygo.codex/integer"
+	case "money":
+		typ, rule = "number", "fastygo.codex/money"
+	case "id":
+		typ = "relation"
+	case "relation_many":
+		typ, hint = "relation", "many"
+	}
+	f := Field{ID: id, Label: label, Type: typ, UIHint: hint}
+	if rule != "" {
+		f.Rules = []FieldRule{{Name: rule}}
+	}
+	return f
 }
 
 var entryFields = []Field{
@@ -53,9 +102,8 @@ var entryFields = []Field{
 }
 
 // kindMetadata are the metadata keys each built-in kind stores (metaColumns), listed in the
-// manifest as fields with namespace "metadata", with their value
-// types: string, boolean, integer, date (YYYY-MM-DD), media (a /media/... path), href (a path on
-// this site or an http(s) URL) and id (a record id).
+// manifest as fields with namespace "metadata"; their value types (string, boolean, integer,
+// date, media, href, id) become Codex field types through codexField.
 var kindMetadata = map[string][]Field{
 	"post": {{ID: "author", Label: "Author", Type: "string"}, {ID: "cover_image", Label: "Cover image", Type: "media"}},
 	"page": {{ID: "show_in_nav", Label: "Show in navigation", Type: "boolean"}},
@@ -86,7 +134,8 @@ func (a *api) manifestOf(ctx context.Context) (Manifest, error) {
 			continue
 		}
 		res := Resource{Record: recordType(src.kind, kindLabels[src.kind], entryFields)}
-		for _, f := range kindMetadata[src.kind] {
+		for _, meta := range kindMetadata[src.kind] {
+			f := codexField(meta.ID, meta.Label, meta.Type)
 			f.Namespace = "metadata"
 			res.Record.Fields = append(slices.Clone(res.Record.Fields), f)
 		}
@@ -107,9 +156,11 @@ func (a *api) manifestOf(ctx context.Context) (Manifest, error) {
 			}
 			fields := []Field{{ID: "title", Label: "Title", Type: "text", Required: true}, {ID: "slug", Label: "Slug", Type: "string"}}
 			var declared []struct {
-				Name  string `json:"name"`
-				Label string `json:"label"`
-				Type  string `json:"kind"`
+				Name     string        `json:"name"`
+				Label    string        `json:"label"`
+				Type     string        `json:"kind"`
+				Required bool          `json:"required"`
+				Options  []FieldOption `json:"options"`
 			}
 			_ = json.Unmarshal([]byte(text(t, "fields_json")), &declared)
 			for _, f := range declared {
@@ -123,7 +174,15 @@ func (a *api) manifestOf(ctx context.Context) (Manifest, error) {
 				if typ == "" {
 					typ = "text"
 				}
-				fields = append(fields, Field{ID: "field:" + f.Name, Label: label, Type: typ})
+				field := codexField("field:"+f.Name, label, typ)
+				field.Required = f.Required
+				for _, o := range f.Options {
+					if o.Label == "" {
+						o.Label = o.Value
+					}
+					field.Options = append(field.Options, o)
+				}
+				fields = append(fields, field)
 			}
 			label := text(t, "name")
 			if label == "" {

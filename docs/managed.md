@@ -20,7 +20,7 @@ tables stay the storage; the adapter maps them:
 
 | Path | Contract | From |
 | --- | --- | --- |
-| `GET /api/v1/manifest` | manifest | the entry kinds this site has (tables present) and its content types (`capabilities: ["read", "write"]`; a content type's record id is its slug, `/content-types/{slug}`; no keys beyond Codex `manifest.schema.json`) |
+| `GET /api/v1/manifest` | manifest | the entry kinds this site has (tables present) and its content types (`capabilities: ["read", "write"]`; a content type's record id is its slug, `/content-types/{slug}`; no keys beyond Codex `manifest.schema.json`; Codex field types only, below) |
 | `GET /api/v1/entries`, `/entries/{id}` | entry | `pages` (`page`), `posts` (`post`), `services` (`service`), `cases` (`case`), published `content_records` (kind = content type slug); `body_md` → `content` + `format: markdown`; post `category_id` / `tag_ids` → `terms`, `featured` → `pinned` |
 | `GET /api/v1/terms`, `/terms/{id}` | term | `categories` (`category`), `tags` (`tag`) |
 | `GET /api/v1/taxonomies` | taxonomy | `category` and `tag` (flat, assigned to `post`) with their terms |
@@ -36,6 +36,26 @@ Lists answer `{"data": [...], "page", "per_page", "total"}` and take `page`, `pe
 Without a token only published records, approved comments and the public settings fields are
 served; asking for drafts, another locale or held comments answers an empty list. Every record has
 the site's one locale (`BUILDY_LOCALE`, default `en`).
+
+**Manifest field types.** Every field of the manifest has a Codex field type (`text`, `string`,
+`textarea`, `markdown`, `number`, `boolean`, `select`, `datetime`, `json`, `relation`), as
+ui8kit/contract `CONTENT_FIELD_MANIFEST_V1` (`x-manifest-projection` of content-type.schema.json)
+projects the panel's field types; the panel type survives as a Codex rule or a `ui_hint`:
+
+| Panel type | Manifest field |
+|---|---|
+| `text`, `textarea`, `markdown`, `number`, `select`, `boolean`, `datetime`, `json`, `relation` | the same type |
+| `email`, `date`, `image`, `file`, `slug`, `color` | `string` with `ui_hint` = the panel type |
+| `url` | `string`, rule `fastygo.codex/uri` |
+| `money` | `number`, rule `fastygo.codex/money` (integer minor units) |
+| `relation_many` | `relation`, `ui_hint: "many"` |
+
+A select lists its `options` (`[{value, label}]`) and a required field has `required: true`. The
+metadata of the built-in kinds maps the same way: `integer` is `number` with rule
+`fastygo.codex/integer`, `media` is `string` with `ui_hint: "image"`, `href` (a path on this
+site or an http(s) URL) is `string` with `ui_hint: "href"`, `id` is `relation`, `date` is
+`string` with `ui_hint: "date"`. The panel keeps its own widgets (`internal/admin`); only the API
+speaks Codex types.
 
 ## Phase 2: tokens
 

@@ -88,6 +88,19 @@ func TestManagedContentTypesAndTheirRecords(t *testing.T) {
 	if res == nil || fmt.Sprint(res["capabilities"]) != "[read write]" {
 		t.Fatalf("manifest record type: %v", res)
 	}
+	// Codex field types (CONTENT_FIELD_MANIFEST_V1), options as {value, label}.
+	field := func(id string) map[string]any {
+		for _, f := range res["fields"].([]any) {
+			if f.(map[string]any)["id"] == id {
+				return f.(map[string]any)
+			}
+		}
+		return map[string]any{}
+	}
+	if field("field:minutes")["type"] != "number" || field("field:diet")["type"] != "select" ||
+		fmt.Sprint(field("field:diet")["options"].([]any)[1]) != "map[label:meat value:meat]" {
+		t.Fatalf("manifest fields: %v", res["fields"])
+	}
 
 	// A record is an entry of kind = the type's slug.
 	e := types.PostJSON("/api/v1/entries", map[string]any{"kind": "recipes", "title": "Soup",
