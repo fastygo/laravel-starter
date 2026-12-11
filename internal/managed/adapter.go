@@ -372,7 +372,10 @@ func (a *api) entriesOf(ctx context.Context, f entryFilter) ([]Entry, error) {
 	return append(out, more...), nil
 }
 
-func notFound() *web.Response { return web.Abort(http.StatusNotFound) }
+// notFound is the contract's 404 body {error: "not_found", message} (crates: http.rs not_found).
+func notFound() *web.Response {
+	return web.JSON(problem{Error: "not_found", Message: "not found"}).WithStatus(http.StatusNotFound)
+}
 
 // taxonomies of the starter: categories and tags of the blog (flat).
 var taxonomyTables = []struct{ id, table, label string }{

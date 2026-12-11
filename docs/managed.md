@@ -80,9 +80,18 @@ unknown, revoked or expired token is `401` (not the public surface); a missing s
 | `graph:read` | the content graph |
 | `revisions:read` | revisions |
 | `types:read` / `types:write` | the runtime content types (`/content-types`); not in the buildytech/mcp contract yet, added by this starter |
+| `users:read` | users and roles (`/users`, `/users/{id}`, `/roles`): emails and identities are personal data; never a password hash |
 | `tokens:write` | issue, list and revoke tokens (operator only) |
 
-A `:write` scope implies the matching `:read`. Default expiry 90 days, at most 365.
+A `:write` scope implies the matching `:read`. Default expiry 90 days, at most 365. A token created
+without `--scopes` gets every scope but `users:read` and `tokens:write` (ui8kit/contract
+`EXPLICIT_SCOPES_V1`): those two are given only by name.
+
+- `GET /api/v1/users`, `GET /api/v1/users/{id}` (filters `role`, `q`): the panel accounts
+  (`admin_users`) as `user.schema.json` (`display_name`, `email`, `roles`, `status`, `identities`:
+  `password` with the login or `oidc` with the subject); `GET /api/v1/roles`: `admin`, `editor`,
+  `viewer` with the API scopes and panel capabilities each grants (`internal/managed/users.go`).
+  All three need `users:read`.
 
 - `GET /api/v1/tokens`, `POST /api/v1/tokens` (`{name, scopes, days}` → `{token, record}`, once),
   `DELETE /api/v1/tokens/{id}` (immediate): `tokens:write`.

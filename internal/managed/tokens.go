@@ -21,12 +21,12 @@ import (
 )
 
 // Scopes are the token scopes: the BuildY MCP contract's (github.com/buildytech/mcp) and the
-// starter's own types:read and types:write (the /content-types API, not in the contract yet),
-// before tokens:write. A :write scope implies the :read scope of the same resource.
+// starter's own types:read, types:write (the /content-types API) and users:read (users and
+// roles), not in the MCP contract yet, before tokens:write. A :write scope implies the :read scope of the same resource.
 var Scopes = withStarterScopes(contract.Must().ScopeNames())
 
 // starterScopes are the scopes of starter routes the contract has no tool for.
-var starterScopes = []string{"types:read", "types:write"}
+var starterScopes = []string{"types:read", "types:write", "users:read"}
 
 func withStarterScopes(names []string) []string {
 	out := slices.DeleteFunc(slices.Clone(names), func(s string) bool { return slices.Contains(starterScopes, s) })
@@ -37,8 +37,9 @@ func withStarterScopes(names []string) []string {
 	return slices.Insert(out, at, starterScopes...)
 }
 
-// AgentScopes are the scopes of a day-to-day content agent: everything but tokens:write.
-var AgentScopes = slices.DeleteFunc(slices.Clone(Scopes), func(s string) bool { return s == "tokens:write" })
+// AgentScopes are the scopes of a day-to-day content agent: everything but users:read (personal
+// data) and tokens:write (ui8kit/contract EXPLICIT_SCOPES_V1).
+var AgentScopes = slices.DeleteFunc(slices.Clone(Scopes), func(s string) bool { return s == "users:read" || s == "tokens:write" })
 
 const (
 	// TokenPrefix starts every secret ("bty_" + 10-char lookup prefix + "_" + secret).
