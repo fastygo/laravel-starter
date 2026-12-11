@@ -3,6 +3,7 @@
 package feature_test
 
 import (
+	"encoding/json"
 	"slices"
 	"strings"
 	"testing"
@@ -45,6 +46,18 @@ func TestManagedCommerceOrders(t *testing.T) {
 	client.Get("/api/v1/orders").AssertUnauthorized()
 	other, _ := issue(t, client, "entries:read", 1)
 	client.WithToken(other).Get("/api/v1/orders").AssertForbidden()
+	// A token created without a scope list (an agent token) never reads customer emails.
+	if slices.Contains(managed.AgentScopes, "orders:read") {
+		t.Fatal("AgentScopes grants orders:read")
+	}
+	agent, _ := issue(t, client, strings.Join(managed.AgentScopes, ","), 1)
+	for _, path := range []string{"/api/v1/orders", "/api/v1/orders/N-1"} {
+		client.WithToken(agent).Get(path).AssertForbidden()
+	}
+	tl := mcpCall(t, client.WithToken(agent), "tools/list", map[string]any{})
+	if raw, _ := json.Marshal(tl.Result); strings.Contains(string(raw), "orders") {
+		t.Fatalf("agent tools/list mentions orders: %s", raw)
+	}
 	secret, _ := issue(t, client, "orders:read", 1)
 	reader := client.WithToken(secret)
 	list := reader.Get("/api/v1/orders").AssertOK().JSON[map[string]any]()

@@ -199,7 +199,8 @@ only:
 - `GET /api/v1/orders/{id}`: scope `orders:read`; by id or number; 404 otherwise.
 
 `orders:read` exists only in such a build (customer emails are personal data); a token without a
-scope list gets it there, as ui8kit/contract `AGENT_SCOPES_V1` says. `GET /api/v1/openapi.json`
+scope list never gets it: personal data is not given to an agent by default (ui8kit/contract
+`EXPLICIT_SCOPES_V1`), so name `orders:read` when creating the token that reads orders. `GET /api/v1/openapi.json`
 lists the order routes only in a commerce build. Nothing writes these tables yet: payments, refunds
 and entitlements have no route, and orders come from the host (a checkout, an import). A default
 build has none of it (`internal/managed/commerce_off.go`; CI job `commerce`).
