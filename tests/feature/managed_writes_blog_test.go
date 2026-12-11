@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
@@ -49,11 +50,16 @@ func TestManagedWritesAreLastWriteWinsWithRevisions(t *testing.T) {
 	if !strings.HasPrefix(url, "/media/") || img["mime"] != "image/png" || !strings.Contains(img["markdown"].(string), url) {
 		t.Fatalf("upload: %v", img)
 	}
+	// media.schema.json: the pixel size from the header, and when it was uploaded.
+	if img["width"] != float64(8) || img["height"] != float64(8) || !strings.HasSuffix(fmt.Sprint(img["created_at"]), "Z") {
+		t.Fatalf("upload size and time: %v", img)
+	}
 	client.Get(url).AssertOK().AssertHeaderContains("Content-Type", "image/png")
 	ed.PostJSON("/api/v1/media", map[string]any{"data": base64.StdEncoding.EncodeToString([]byte("<svg onload=alert(1)>"))}).AssertUnsupportedMediaType()
 	ed.PostJSON("/api/v1/media", map[string]any{"data": base64.StdEncoding.EncodeToString(append([]byte("\x89PNG\r\n\x1a\n"), make([]byte, 6<<20)...))}).AssertStatus(http.StatusRequestEntityTooLarge)
 	listed := ed.Get("/api/v1/media?q=cover").AssertOK().JSON[map[string]any]()
-	if items, _ := listed["data"].([]any); len(items) != 1 || items[0].(map[string]any)["url"] != url {
+	if items, _ := listed["data"].([]any); len(items) != 1 || items[0].(map[string]any)["url"] != url ||
+		items[0].(map[string]any)["width"] != float64(8) || items[0].(map[string]any)["created_at"] != img["created_at"] {
 		t.Fatalf("media list: %v", listed)
 	}
 	client.WithToken(reader).PostJSON("/api/v1/media", map[string]any{"data": base64.StdEncoding.EncodeToString(pngBytes(t))}).AssertForbidden()

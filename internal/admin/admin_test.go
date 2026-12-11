@@ -128,3 +128,26 @@ func TestBuildFields(t *testing.T) {
 		}
 	}
 }
+
+func TestImageSizesComeFromTheHeader(t *testing.T) {
+	png := append([]byte("\x89PNG\r\n\x1a\n\x00\x00\x00\x0dIHDR"), 0, 0, 0, 3, 0, 0, 0, 2, 8, 2, 0, 0, 0)
+	// JPEG: SOI, an APP0 segment, then SOF0 with height 480 and width 640.
+	jpeg := []byte{0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x04, 0x00, 0x00, 0xFF, 0xC0, 0x00, 0x11, 0x08, 0x01, 0xE0, 0x02, 0x80, 0x03}
+	vp8x := append([]byte("RIFF\x00\x00\x00\x00WEBPVP8X\x0a\x00\x00\x00\x00\x00\x00\x00"), 0x3F, 0x01, 0x00, 0xC7, 0x00, 0x00)
+	bits := 15 | 8<<14 // width 16, height 9
+	vp8l := append([]byte("RIFF\x00\x00\x00\x00WEBPVP8L\x00\x00\x00\x00\x2f"), byte(bits), byte(bits>>8), byte(bits>>16), byte(bits>>24), 0, 0, 0, 0, 0, 0, 0, 0)
+	vp8 := append([]byte("RIFF\x00\x00\x00\x00WEBPVP8 \x00\x00\x00\x00\x00\x00\x00\x9d\x01\x2a"), 0x64, 0x00, 0x32, 0x00, 0, 0)
+	for name, c := range map[string]struct {
+		b    []byte
+		w, h int
+		ok   bool
+	}{
+		"png": {png, 3, 2, true}, "jpeg": {jpeg, 640, 480, true}, "vp8x": {vp8x, 320, 200, true},
+		"vp8l": {vp8l, 16, 9, true}, "vp8": {vp8, 100, 50, true}, "gif": {[]byte("GIF89a"), 0, 0, false},
+		"short png": {png[:18], 0, 0, false}, "short jpeg": {[]byte{0xFF, 0xD8, 0xFF}, 0, 0, false},
+	} {
+		if w, h, ok := ImageSize(c.b); ok != c.ok || (ok && (w != c.w || h != c.h)) {
+			t.Errorf("%s: %d x %d %v", name, w, h, ok)
+		}
+	}
+}

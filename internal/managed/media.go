@@ -24,14 +24,18 @@ import (
 // MaxImageBytes is the upload limit of upload_media (5 MB).
 const MaxImageBytes = 5 << 20
 
-// Media is an uploaded image.
+// Media is an uploaded image (ui8kit/contract media.schema.json).
 type Media struct {
-	ID       string `json:"id"`
-	URL      string `json:"url"`
-	Mime     string `json:"mime"`
-	Size     int    `json:"size"`
-	Alt      string `json:"alt,omitempty"`
-	Markdown string `json:"markdown"`
+	ID   string `json:"id"`
+	URL  string `json:"url"`
+	Mime string `json:"mime"`
+	Size int    `json:"size"`
+	Alt  string `json:"alt,omitempty"`
+	// Width and Height are pixels, read from the file header on upload (absent for older uploads).
+	Width     int    `json:"width,omitempty"`
+	Height    int    `json:"height,omitempty"`
+	Markdown  string `json:"markdown"`
+	CreatedAt string `json:"created_at,omitempty"`
 }
 
 // imageType sniffs PNG, JPEG and WebP: its extension and MIME type ("" = not one of them).
@@ -92,14 +96,20 @@ func (a *api) uploadMedia(ctx context.Context, who Actor, data []byte, name, alt
 	if name == "" || name == "." || len(name) > 200 {
 		name = file
 	}
+	m := Media{ID: id, URL: url, Mime: mime, Size: len(data), Alt: alt, Markdown: "![" + strings.ReplaceAll(alt, "]", "") + "](" + url + ")",
+		CreatedAt: stampAt(time.Now())}
+	var width, height any
+	if w, h, ok := admin.ImageSize(data); ok {
+		m.Width, m.Height, width, height = w, h, w, h
+	}
 	err = db.Table("media").Insert(ctx, db.Values{"id": id, "path": url, "original_name": name, "mime": mime, "size": len(data), "alt": alt,
-		"created_at": stampAt(time.Now())})
+		"width": width, "height": height, "created_at": m.CreatedAt})
 	if err != nil {
 		_ = os.Remove(path)
 		return Media{}, err
 	}
 	_ = who
-	return Media{ID: id, URL: url, Mime: mime, Size: len(data), Alt: alt, Markdown: "![" + strings.ReplaceAll(alt, "]", "") + "](" + url + ")"}, nil
+	return m, nil
 }
 
 // decodeBase64 accepts standard or URL base64, with or without a data: prefix.
@@ -134,8 +144,11 @@ func (a *api) listMedia(ctx context.Context, q Query) (List[Media], error) {
 		if needle != "" && !strings.Contains(strings.ToLower(name+" "+alt), needle) {
 			continue
 		}
+		width, _ := strconv.Atoi(text(r, "width"))
+		height, _ := strconv.Atoi(text(r, "height"))
 		out = append(out, Media{ID: text(r, "id"), URL: url, Mime: mime, Size: size, Alt: alt,
-			Markdown: "![" + strings.ReplaceAll(alt, "]", "") + "](" + url + ")"})
+			Width: max(width, 0), Height: max(height, 0), Markdown: "![" + strings.ReplaceAll(alt, "]", "") + "](" + url + ")",
+			CreatedAt: stamp(text(r, "created_at"))})
 	}
 	return pageOf(q, out), nil
 }

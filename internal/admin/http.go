@@ -975,10 +975,15 @@ func (h *Handlers) mediaStore(r *web.Request) *web.Response {
 	if err := dst.Close(); err != nil {
 		return web.Fail(err)
 	}
+	head, err := os.ReadFile(filepath.Join(dir, name))
+	if err != nil {
+		return web.Fail(err)
+	}
+	width, height := mediaSize(head)
 	err = db.Table("media").Insert(r, db.Values{
 		"id": id, "path": "/media/" + name, "original_name": in.File.Name,
 		"mime": cmp.Or(in.File.ContentType(), "application/octet-stream"), "size": in.File.Size,
-		"alt": in.Alt, "created_at": Now(),
+		"alt": in.Alt, "width": width, "height": height, "created_at": Now(),
 	})
 	if err != nil {
 		return web.Fail(err)
