@@ -123,6 +123,45 @@ var handlers = map[string]handler{
 	"get_graph": func(ctx context.Context, a *api, tok *Token, _ mcp.Args) (any, error) {
 		return a.graphOf(ctx, tok)
 	},
+	"list_content_types": func(ctx context.Context, a *api, _ *Token, _ mcp.Args) (any, error) { return a.typesOf(ctx) },
+	"get_content_type": func(ctx context.Context, a *api, _ *Token, args mcp.Args) (any, error) {
+		return a.typeOf(ctx, args.Str("id"))
+	},
+	"create_content_type": func(ctx context.Context, a *api, tok *Token, args mcp.Args) (any, error) {
+		return a.createType(ctx, mcpActor(tok), args)
+	},
+	"update_content_type": func(ctx context.Context, a *api, tok *Token, args mcp.Args) (any, error) {
+		return a.updateType(ctx, mcpActor(tok), args.Str("id"), withoutID(args))
+	},
+	"delete_content_type": func(ctx context.Context, a *api, tok *Token, args mcp.Args) (any, error) {
+		id := args.Str("id")
+		return map[string]any{"deleted": id}, a.deleteType(ctx, mcpActor(tok), id)
+	},
+	"restore_revision": func(ctx context.Context, a *api, tok *Token, args mcp.Args) (any, error) {
+		e, _, err := a.restoreRevision(ctx, mcpActor(tok), args.Str("id"), args.Int("version"))
+		return e, err
+	},
+	"delete_media": func(ctx context.Context, a *api, tok *Token, args mcp.Args) (any, error) {
+		id := args.Str("id")
+		return map[string]any{"deleted": id}, a.deleteMedia(ctx, mcpActor(tok), id)
+	},
+	"get_setting": func(ctx context.Context, a *api, _ *Token, args mcp.Args) (any, error) {
+		return a.setting(ctx, args.Str("key"))
+	},
+	"set_setting": func(ctx context.Context, a *api, tok *Token, args mcp.Args) (any, error) {
+		return a.putSetting(ctx, mcpActor(tok), args.Str("key"), args, args.Int("version"))
+	},
+}
+
+// withoutID is the arguments without id (the REST body of a PUT /{id}).
+func withoutID(args mcp.Args) map[string]any {
+	body := make(map[string]any, len(args))
+	for k, v := range args {
+		if k != "id" {
+			body[k] = v
+		}
+	}
+	return body
 }
 
 // Tools are the contract's MCP tools, for docs and tests.

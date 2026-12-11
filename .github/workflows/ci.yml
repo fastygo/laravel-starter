@@ -300,14 +300,20 @@ jobs:
         with:
           go-version-file: go.mod
           check-latest: true
+      # A tag, or the commit of a pseudo-version (v0.2.1-0.<time>-<12 hex>).
       - name: The pinned contract version
-        run: echo "MCP_VERSION=$(go list -m -f '{{.Version}}' github.com/buildytech/mcp)" >> "$GITHUB_ENV"
-      # The suite of the same tag the site is built with (go.mod), not the contract's main.
+        run: |
+          v=$(go list -m -f '{{.Version}}' github.com/buildytech/mcp)
+          if [[ $v =~ -([0-9a-f]{12})$ ]]; then v=${BASH_REMATCH[1]}; fi
+          echo "MCP_VERSION=$v" >> "$GITHUB_ENV"
+      # The suite of the same tag or commit the site is built with (go.mod), not the contract's main.
       - uses: actions/checkout@v5
         with:
           repository: buildytech/mcp
-          ref: ${{ env.MCP_VERSION }}
+          fetch-depth: 0
           path: .mcp
+      - run: git checkout --quiet "$MCP_VERSION"
+        working-directory: .mcp
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4

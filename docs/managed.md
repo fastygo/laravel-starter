@@ -167,14 +167,15 @@ Media: `multipart/form-data` (`file`, `alt`) or JSON `{filename, data, alt}` wit
 `2025-06-18`, `2025-03-26`, `2024-11-05`). It needs the same Bearer token (401 without);
 a browser `Origin` other than the site's own is refused (403). `GET`/`DELETE /mcp` answer 405.
 `tools/list` shows only what the token's scopes allow; the tools answer the same records as REST
-(`structuredContent` plus the JSON as text).
+(`structuredContent` plus the JSON as text). It has 37 tools (contract 0.3.0), among them the content
+types, `restore_revision`, `delete_media`, `get_setting` and `set_setting`.
 
 The tools, their scopes, the presets (`recommended` is the default Studio preselects) and the
 transport come from the shared contract [buildytech/mcp](https://github.com/buildytech/mcp)
 (`contract/tools.json`, reference in its `docs/mcp-tools.md`), pinned in `go.mod`
-(`github.com/buildytech/mcp v0.1.0`). This starter only implements the handlers
+(a pseudo-version of commit `1ffefbd`, contract 0.3.0, until it is tagged). This starter only implements the handlers
 (`internal/managed/mcp.go`); the server refuses to start when a contract tool has no handler. CI
-runs the contract's conformance suite at the pinned version against blog and corporate content.
+runs the contract's conformance suite at the pinned tag or commit against blog and corporate content.
 
 Product metadata of services (`stage`, `action_label`, `action_href`, `secondary_action_label`,
 `secondary_action_href`) is writable through `create_entry`/`update_entry` and REST; links must be
