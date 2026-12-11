@@ -28,7 +28,8 @@ tables stay the storage; the adapter maps them:
 | `GET /api/v1/menus`, `/menus/primary` | menu | published pages with `show_in_nav`, by `position` |
 | `GET /api/v1/settings` | settings | `SITE_NAME` (or the preset's name) → `title`, the locale, the `description` setting |
 | `GET /api/v1/dictionary` | dictionary | the locale, empty `messages` (UI strings stay in `resources/lang`) |
-| `GET /api/v1/openapi.json` | — | self-description |
+| `GET /api/v1/openapi.json` | — | the contract's OpenAPI document of these routes (below, "Contract check") |
+| `GET /api/v1/mcp-tools.json` | — | the MCP tools `POST /mcp` serves, as the contract lists them |
 
 Lists answer `{"data": [...], "page", "per_page", "total"}` and take `page`, `per_page` (max 100),
 `kind`, `status`, `locale`, `q` (title) on entries, `taxonomy` on terms, `entry_id` on comments.
@@ -171,6 +172,33 @@ Product metadata of services (`stage`, `action_label`, `action_href`, `secondary
 relative paths (`/contact`) or `http(s)` URLs. The manifest lists every kind's metadata keys as
 fields with `namespace: "metadata"`. `get_dictionary` answers the site's UI strings from
 `resources/lang` (read-only; UI copy is edited in code).
+
+### Contract check
+
+The API serves the contract's own documents, vendored from ui8kit/contract `public/` at a pinned
+commit in ``internal/managed/contract`` (`README.md` there names the commit; `scripts/contract-sync.sh <commit>`
+moves the pin):
+
+- `GET /api/v1/openapi.json`: the contract's `openapi.json` (OpenAPI 3.1, every route with its
+  scope and its response schema by URL), with `servers` = `/api/v1` and without the order routes
+  (only a commerce site serves them);
+- `GET /api/v1/mcp-tools.json`: the contract's `mcp-tools.json`, only the tools `POST /mcp`
+  implements (the pinned buildytech/mcp tools), without the `proposed` part.
+
+`scripts/contract-check.sh <blog|corporate>` starts a managed build on an empty PostgreSQL
+database, issues a token with every scope and runs `scripts/contract-check.py`: each answer
+(reads, writes, media upload, content types, tokens, revisions, graph) is validated against the
+response schema the contract's `openapi.json` declares for that route and status, with the
+vendored record schemas (JSON Schema 2020-12, `jsonschema` 4.26.0, `date-time` checked). It also
+checks that every manifest field has a Codex field type, that an upload answers `width` and
+`height`, and that the site's `openapi.json` and `mcp-tools.json` stay inside the contract. CI runs
+it in the `postgres` job, on the full and the headless build. Both scripts are the same files in
+both starters.
+
+```sh
+python3 -m venv /tmp/cc && /tmp/cc/bin/pip install jsonschema==4.26.0
+DATABASE_URL=postgres://site:site@127.0.0.1:5432/contract_blog PYTHON=/tmp/cc/bin/python scripts/contract-check.sh blog
+```
 
 ### Graph
 

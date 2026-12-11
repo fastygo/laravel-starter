@@ -4,6 +4,7 @@ package feature_test
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"net/http"
 	"os"
@@ -15,6 +16,7 @@ import (
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"go.laravel.com/laraveltest"
 
+	"app/internal/managed"
 	"app/tests"
 )
 
@@ -187,6 +189,16 @@ func TestManagedDiscoveryAndSiteRecords(t *testing.T) {
 			t.Fatalf("openapi has no %s", p)
 		}
 	}
+	// The ui8kit/contract documents: servers /api/v1, no order routes, the implemented MCP tools.
+	if fmt.Sprint(doc["servers"]) != "[map[url:/api/v1]]" || paths["/orders"] != nil ||
+		paths["/media"].(map[string]any)["get"].(map[string]any)["operationId"] != "listMedia" {
+		t.Fatalf("openapi servers, orders, operationId: %v", doc["servers"])
+	}
+	tools := client.Get("/api/v1/mcp-tools.json").AssertOK().JSON[map[string]any]()
+	if list, _ := tools["tools"].([]any); len(list) != len(managed.Tools()) || tools["proposed"] != nil {
+		t.Fatalf("mcp-tools.json: %d tools, proposed %v", len(list), tools["proposed"] != nil)
+	}
+	client.WithToken("bty_nope").Get("/api/v1/mcp-tools.json").AssertUnauthorized()
 	client.Get("/api/v1/nothing").AssertNotFound()
 }
 

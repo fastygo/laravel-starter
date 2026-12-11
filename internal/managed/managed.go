@@ -92,6 +92,7 @@ func Register(app *laravel.Registrar, s Site) {
 func (a *api) routes(route *routing.Router) {
 	route.Get("/manifest", auth(a.manifest)).Name("api.manifest")
 	route.Get("/openapi.json", auth(a.openapi)).Name("api.openapi")
+	route.Get("/mcp-tools.json", auth(a.mcpTools)).Name("api.mcp_tools")
 	route.Get("/entries", auth(a.entries)).Name("api.entries")
 	route.Post("/entries", require("entries:write", a.storeEntry)).Name("api.entries.store")
 	route.Get("/entries/{id}", auth(a.entry)).Name("api.entries.show")

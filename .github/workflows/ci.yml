@@ -212,6 +212,17 @@ jobs:
       # tests on PostgreSQL (TEST_DATABASE_URL), the smoke test of every preset and the
       # SQLite-vs-PostgreSQL schema parity.
       - run: scripts/postgres.sh
+      # The real answers of a managed site against the vendored ui8kit/contract schemas
+      # (internal/managed/contract, JSON Schema 2020-12): every route's response schema of the
+      # contract's openapi.json, Codex field types in the manifest, media width/height.
+      - name: Contract check (ui8kit/contract schemas) on PostgreSQL
+        run: |
+          python3 -m venv /tmp/cc && /tmp/cc/bin/pip install -q jsonschema==4.26.0
+          go build -o site .
+          for p in blog corporate; do
+            psql -d postgres -q -c "DROP DATABASE IF EXISTS contract_$p" -c "CREATE DATABASE contract_$p"
+            DATABASE_URL="postgres://site:site@127.0.0.1:5432/contract_$p" PYTHON=/tmp/cc/bin/python BIN=./site scripts/contract-check.sh "$p"
+          done
       # A headless build on a managed PostgreSQL project: no panel, the contract API answers.
       - name: Headless managed smoke (blog, corporate)
         run: |
@@ -219,6 +230,8 @@ jobs:
           for p in blog corporate; do
             psql -d postgres -q -c "DROP DATABASE IF EXISTS site_headless_$p" -c "CREATE DATABASE site_headless_$p"
             HEADLESS=1 BUILDY_MANAGED=1 DB_CONNECTION=postgres DATABASE_URL="postgres://site:site@127.0.0.1:5432/site_headless_$p" BIN=./site scripts/smoke.sh "$p"
+            psql -d postgres -q -c "DROP DATABASE IF EXISTS headless_contract_$p" -c "CREATE DATABASE headless_contract_$p"
+            DATABASE_URL="postgres://site:site@127.0.0.1:5432/headless_contract_$p" PYTHON=/tmp/cc/bin/python BIN=./site scripts/contract-check.sh "$p"
           done
 
   mcp:

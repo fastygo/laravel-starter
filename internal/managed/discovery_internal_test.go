@@ -15,3 +15,15 @@ func TestPanelTypesBecomeCodexFieldTypes(t *testing.T) {
 		}
 	}
 }
+
+func TestTheVendoredDocumentsParseAndMatchTheMCPContract(t *testing.T) {
+	doc := contractOpenAPI()
+	paths, _ := doc["paths"].(map[string]any)
+	if doc["openapi"] != "3.1.0" || paths["/entries"] == nil || paths["/orders"] != nil {
+		t.Fatalf("openapi: %v", doc["openapi"])
+	}
+	tools := contractMCPTools()
+	if list, _ := tools["tools"].([]any); len(list) != len(Tools()) || tools["proposed"] != nil {
+		t.Fatalf("mcp-tools: %d of %d", len(list), len(Tools()))
+	}
+}
