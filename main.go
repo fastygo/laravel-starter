@@ -1,11 +1,3 @@
-// Command site is the FastyGo starter: one binary with the site, the admin panel and SQLite.
-//
-//	site                      serve (migrates and seeds first; AUTO_MIGRATE=false skips it)
-//	site dev                  serve on 127.0.0.1 with APP_ENV=local and APP_DEBUG=true
-//	site --preset blog        any preset: corporate, blog, shop, crm, kanban
-//	site admin:user EMAIL     create or change a panel account (password from a prompt or stdin)
-//	site --version            print the starter version
-//	site <command>            any Laravel command: migrate, db:seed, key:generate, route:list...
 package main
 
 import (
@@ -52,8 +44,6 @@ func run() int {
 	return exitCode(err)
 }
 
-// migrateAndSeed brings the database up to date and seeds the first admin and the preset's
-// demo data (both seeders check for existing rows, so this is safe on every start).
 func migrateAndSeed(app *laravel.App) error {
 	ctx := context.Background()
 	quiet := console.New(nil, os.Stderr, os.Stderr)
@@ -66,7 +56,6 @@ func migrateAndSeed(app *laravel.App) error {
 	return nil
 }
 
-// exitCode reports err the way laravel.Run does and returns the process exit code.
 func exitCode(err error) int {
 	if err == nil {
 		return 0

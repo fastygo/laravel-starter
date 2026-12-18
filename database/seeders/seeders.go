@@ -1,97 +1,174 @@
-// Package seeders seeds the first admin account and the running preset's demo data.
 package seeders
 
 import (
 	"context"
-	"crypto/rand"
-	"fmt"
-	"math/big"
 	"os"
-	"path/filepath"
 
 	laravel "go.laravel.com"
 
-	"app/internal/admin"
-	"app/internal/boot"
-	"app/internal/presets"
-	"app/internal/site"
-	"app/services"
+	"app/internal/auth"
+	"app/internal/entity"
 )
 
-// All are the seeders db:seed runs.
-var All = []laravel.Seeder{
-	{Name: "database", Run: Database, WithoutEvents: true},
-}
+// All lists the seeders run by db:seed.
+var All = []laravel.Seeder{{Name: "DatabaseSeeder", Run: SeedAll}}
 
-// Database is `site db:seed`: the first admin account, then the preset's demo data. Safe to
-// run again.
-//
-// In production (APP_ENV=production) the built-in default password is never used: when
-// ADMIN_PASSWORD is unset, "password" or shorter than 12 characters, the first admin gets a
-// random password, written to $APP_DATA_DIR/initial-admin-password (mode 0600) instead of the
-// log. Change it with `site admin:user <email>` and delete the file.
-func Database(ctx context.Context) error {
-	s := services.From(ctx)
-	// A headless build has no panel to sign in to: no first admin (`site admin:user` still
-	// creates one for a later full build of the same database).
-	has, err := site.HasRows(ctx, "admin_users")
-	if err != nil {
-		return err
+// SeedAll idempotently seeds the default admin user and Entity v3 starter CMS records.
+func SeedAll(ctx context.Context) error {
+	loaded := entity.EmbeddedModel()
+
+	adminEmail := os.Getenv("ADMIN_EMAIL")
+	if adminEmail == "" {
+		adminEmail = "admin@example.com"
 	}
-	if !has && !admin.Headless {
-		password := s.AdminPassword
-		if s.Production && !admin.StrongEnough(password) {
-			if password, err = generatedAdminPassword(s.DataDir, s.AdminEmail); err != nil {
-				return err
-			}
-		}
-		if _, err := admin.UpsertLocalUser(ctx, s.AdminEmail, "Admin", password, "admin"); err != nil {
+	adminPass := os.Getenv("ADMIN_PASSWORD")
+	if adminPass == "" {
+		adminPass = "password"
+	}
+	if u, err := auth.FindByEmail(ctx, adminEmail); err != nil {
+		return err
+	} else if u == nil {
+		if _, err := auth.UpsertLocalUser(ctx, adminEmail, "Admin", adminPass, "admin"); err != nil {
 			return err
 		}
 	}
-	if !s.SeedDemo {
-		return nil
-	}
-	p, err := site.ParsePreset(s.Preset)
-	if err != nil {
-		return err
-	}
-	parts, err := presets.Get(p)
-	if err != nil {
-		return err
-	}
-	return parts.Seed(ctx)
-}
 
-// generatedAdminPassword makes a random first-admin password and saves it next to the
-// database for the operator to read once.
-func generatedAdminPassword(dir, email string) (string, error) {
-	password, err := RandomPassword(24)
-	if err != nil {
-		return "", err
-	}
-	path := filepath.Join(dir, "initial-admin-password")
-	if err := boot.WritePrivate(path, email+"\n"+password+"\n"); err != nil {
-		return "", fmt.Errorf("could not write %s: %w", path, err)
-	}
-	fmt.Fprintf(os.Stderr, "ADMIN_PASSWORD is not set to a strong value, so the first admin %s got a random "+
-		"password. Read it from %s (owner-only), then change it with `site admin:user %s` and delete the file.\n", email, path, email)
-	return password, nil
-}
-
-// alphabet has no look-alike characters (0 O 1 l I).
-const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"
-
-// RandomPassword returns n characters from alphabet, each equally likely (crypto/rand).
-func RandomPassword(n int) (string, error) {
-	out := make([]byte, n)
-	limit := big.NewInt(int64(len(alphabet)))
-	for i := range out {
-		k, err := rand.Int(rand.Reader, limit)
-		if err != nil {
-			return "", fmt.Errorf("no random source: %w", err)
+	if col := loaded.Collection("siteSettings"); col != nil {
+		if n, err := entity.Count(ctx, col); err != nil {
+			return err
+		} else if n == 0 {
+			if _, err := entity.Create(ctx, loaded, col, map[string]any{
+				"siteName":      "Fasty Starter",
+				"tagline":       "Entity v3 portable CMS — Rust & Go over one SQL database.",
+				"homeUrl":       "https://example.com",
+				"defaultLocale": "en",
+				"contactEmail":  "hello@example.com",
+				"currency":      "USD",
+				"shopEnabled":   true,
+			}); err != nil {
+				return err
+			}
 		}
-		out[i] = alphabet[k.Int64()]
 	}
-	return string(out), nil
+
+	var catID string
+	if col := loaded.Collection("categories"); col != nil {
+		if n, err := entity.Count(ctx, col); err != nil {
+			return err
+		} else if n == 0 {
+			rec, err := entity.Create(ctx, loaded, col, map[string]any{
+				"name": "Engineering", "slug": "engineering", "position": int64(1),
+			})
+			if err != nil {
+				return err
+			}
+			catID, _ = rec["id"].(string)
+		} else if rec, err := entity.FindBy(ctx, col, "slug", "engineering"); err == nil && rec != nil {
+			catID, _ = rec["id"].(string)
+		}
+	}
+
+	var tagID string
+	if col := loaded.Collection("tags"); col != nil {
+		if n, err := entity.Count(ctx, col); err != nil {
+			return err
+		} else if n == 0 {
+			rec, err := entity.Create(ctx, loaded, col, map[string]any{
+				"name": "Entity v3", "slug": "entity-v3",
+			})
+			if err != nil {
+				return err
+			}
+			tagID, _ = rec["id"].(string)
+		} else if rec, err := entity.FindBy(ctx, col, "slug", "entity-v3"); err == nil && rec != nil {
+			tagID, _ = rec["id"].(string)
+		}
+	}
+
+	if col := loaded.Collection("pages"); col != nil {
+		if n, err := entity.Count(ctx, col); err != nil {
+			return err
+		} else if n == 0 {
+			if _, err := entity.Create(ctx, loaded, col, map[string]any{
+				"title":       "About",
+				"slug":        "about",
+				"bodyMd":      "# About\n\nBuilt on **smarty-cab/entity v3** — real SQL tables, canonical fingerprint v3, and 1:1 Rust/Go parity.",
+				"status":      "published",
+				"publishedAt": entity.NowUTC(),
+				"seo":         map[string]any{"title": "About", "description": "Entity v3 starter CMS"},
+			}); err != nil {
+				return err
+			}
+		}
+	}
+
+	if col := loaded.Collection("posts"); col != nil {
+		if n, err := entity.Count(ctx, col); err != nil {
+			return err
+		} else if n == 0 {
+			tagsArr := []any{}
+			if tagID != "" {
+				tagsArr = append(tagsArr, tagID)
+			}
+			var catVal any
+			if catID != "" {
+				catVal = catID
+			}
+			if _, err := entity.Create(ctx, loaded, col, map[string]any{
+				"title":       "Welcome to Entity v3 Starter",
+				"slug":        "welcome-to-entity-v3",
+				"excerpt":     "One portable SQL model shared natively between Rust and Go with zero migrations.",
+				"bodyMd":      "## Single Source of Truth\n\nEvery collection in starter-cms.entity.json is a real SQL table with portable CHECK constraints and canonical fingerprint v3.",
+				"categoryId":  catVal,
+				"tags":        tagsArr,
+				"status":      "published",
+				"featured":    true,
+				"publishedAt": entity.NowUTC(),
+			}); err != nil {
+				return err
+			}
+		}
+	}
+
+	var pcatID string
+	if col := loaded.Collection("productCategories"); col != nil {
+		if n, err := entity.Count(ctx, col); err != nil {
+			return err
+		} else if n == 0 {
+			rec, err := entity.Create(ctx, loaded, col, map[string]any{
+				"name": "Templates", "slug": "templates", "position": int64(1),
+			})
+			if err != nil {
+				return err
+			}
+			pcatID, _ = rec["id"].(string)
+		}
+	}
+
+	if col := loaded.Collection("products"); col != nil {
+		if n, err := entity.Count(ctx, col); err != nil {
+			return err
+		} else if n == 0 {
+			var pcatVal any
+			if pcatID != "" {
+				pcatVal = pcatID
+			}
+			if _, err := entity.Create(ctx, loaded, col, map[string]any{
+				"sku":           "ENT-V3-001",
+				"name":          "Entity v3 Starter Kit",
+				"slug":          "entity-v3-starter-kit",
+				"descriptionMd": "Portable CMS + Shop starter powered by urn:smarty-cab:entity:3.",
+				"categoryId":    pcatVal,
+				"currency":      "USD",
+				"priceMinor":    int64(4900),
+				"stock":         int64(100),
+				"weightKg":      "0.250",
+				"status":        "active",
+			}); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
 }

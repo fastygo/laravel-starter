@@ -1,120 +1,34 @@
-# FastyGo Laravel starter
+# fastygo/laravel-starter
 
-> **Development status: raw, pre-release.** This starter is in active development and evolves
-> together with [Laravel for Go](https://github.com/laravel/go) (`go.laravel.com`, currently
-> v0.2.0), which is itself young and changing. The API, layout and data model may change
-> without notice. Not for production use yet. Issues and pull requests are closed for now;
-> report vulnerabilities via [SECURITY.md](SECURITY.md).
+Single-binary CMS & API starter built on **Laravel Go** (`go.laravel.com v0.2.0`) and **`smarty-cab/entity` v3** (`urn:smarty-cab:entity:3`).
 
-A website as **one Go binary**: Laravel for Go + SQLite (pure Go, no CGO) + server-rendered
-`html/template` views built on the [UI8Kit](https://ui8kit.com) Go kit + a Filament-style admin
-panel. Views, CSS, JS and migrations are embedded, so you copy one file to a server and run it.
-It is the Go twin of [fastyrusty/starter](https://github.com/fastyrusty/starter): same presets,
-routes, seed data and admin.
+`fastygo/laravel-starter` is the **1:1 Go mirror** of `fastyrusty/starter` (Rust reference) and operates over the **exact same SQLite or PostgreSQL database** without migration. See [`docs/parity.md`](docs/parity.md).
 
-Five presets share the code. Pick one with `APP_PRESET` or `--preset`:
+## Highlights
 
-| Preset | What you get |
-|---|---|
-| `corporate` | services, cases, team, pages, contact form → leads |
-| `blog` | Markdown posts, categories, tags, moderated comments |
-| `shop` | catalog, session cart, checkout → orders (no payment) |
-| `crm` | companies, contacts, drag-and-drop deals pipeline |
-| `kanban` | boards, columns, drag-and-drop tasks |
+- **Real SQL tables & columns:** Driven by embedded `entity/starter-cms.entity.json` (14 collections + 1 join table `post_tags`, 98 fields).
+- **Canonical Fingerprint v3:** `3:ce34d2f6db625210ab7b8acc4fdfc582e0b1d0e87eef3dd11f999340be3c8b7f`
+- **`bind()` & Drift Detection:** Checks `_entity_meta` and live SQL tables/columns on `/healthz`, `/api/v1/entity/status`, `/admin`, and `entity:bind`.
+- **Unified System Schema:** `users`, `sessions` (`user_id TEXT NULL`), and `api_tokens` shared 1:1 with Rust.
+- **Explicit-Only PII Scopes:** Default agent tokens get `collections:read,collections:write`. `orders:read`, `users:read`, `tokens:write`, `leads:read`/`leads:write`, and `orders:write` must be explicitly granted. Password hashes are never exposed.
+- **Native JSON-RPC 2.0 MCP:** `POST /mcp` exposes Entity v3 model, drift status, and scoped collection CRUD.
+- **Optional Headless Mode:** `go build -tags headless` strips `/admin` while keeping public SSR, REST API, and `/mcp`.
 
-Every preset includes `/admin` (resources with forms, tables, search, filters, sorting,
-pagination, bulk and row actions, dashboard widgets, policies per role), runtime **content
-types** (define fields in the admin, records are validated by that schema and published at
-`/c/<type>`), a media library, a Markdown editor with live preview, and local admin accounts
-with roles (`admin`, `editor`). `/ui8kit` shows the UI8Kit registry blocks.
+## Quick Start
 
-## Quick start
-
-```sh
-make dev PRESET=blog            # or: go run . dev --preset blog --port 8000
-open http://localhost:8000      # admin: /admin  (admin@example.com / password)
+```bash
+go run . migrate
+go run . db:seed
+go run . entity:fingerprint
+go run . entity:bind
+go run . serve
 ```
 
-The first start creates `storage/app/database.sqlite`, runs the migrations and seeds demo
-content. `GET /healthz` returns 200 when the server is ready.
+## Builds & Checks
 
-### PostgreSQL
-
-SQLite is the default. The same binary runs on PostgreSQL (pure-Go driver, no build tag, no CGO):
-
-```sh
-DB_CONNECTION=postgres DATABASE_URL=postgres://user:pass@127.0.0.1/site go run . dev --preset blog
+```bash
+go test -v ./...
+go vet ./...
+go build -o site .
+go build -tags headless -o site-headless .
 ```
-
-The URL's scheme selects the driver; `DB_CONNECTION` is optional and must agree with it. The schema
-is built by the framework's schema builder on both databases and checked for parity in CI;
-see [`docs/contracts.md`](docs/contracts.md). `make postgres` runs the tests, the smoke test of every
-preset and the schema parity check on a real PostgreSQL (`PGHOST`, `PGUSER`, `PGPASSWORD`; the user
-needs `CREATEDB`).
-
-A built binary works the same without a checkout:
-
-```sh
-make build
-./site --preset shop --port 8080     # data in the user data dir (…/fastygo-site)
-./site admin:user me@example.com     # asks for the password
-./site --version
-./site list
-```
-
-A plain `site serve` runs with `APP_ENV=production`: the default password `password` does
-not sign in there, and the app answers only the host in `APP_URL`. Set `ADMIN_PASSWORD`
-(12+ characters) before the first start, or read the generated one from
-`<data dir>/initial-admin-password`, then change it with `admin:user`.
-
-## Develop
-
-```sh
-make check PRESET=shop        # vet one preset (build tag) while editing
-make verify       # gofmt check + vet/staticcheck + tests + build + CSS check
-make test
-make snapshots    # re-record the HTML snapshots after an intended change
-make smoke PRESET=corporate   # curl end-to-end check against a fresh binary
-make export PRESET=shop OUT=/tmp/shop.zip   # single-preset project (scripts/export-preset.sh)
-make postgres     # tests + smoke + schema parity on a real PostgreSQL (see PostgreSQL above)
-make css          # rebuild resources/assets/ui8kit.css (standalone Tailwind v4, pinned)
-make ui8px        # ui8px 0.5.0 lint of every view
-```
-
-Start with [`AGENTS.md`](AGENTS.md): layout, rules and recipes (also for AI agents).
-More: [`docs/architecture.md`](docs/architecture.md), [`docs/admin.md`](docs/admin.md),
-[`docs/auth.md`](docs/auth.md), [`docs/presets/`](docs/presets/),
-[`docs/ui8kit.md`](docs/ui8kit.md) (kit usage, raw tags, ui8px deviations),
-[`docs/contracts.md`](docs/contracts.md) (portable SQL, PostgreSQL),
-[`docs/parity.md`](docs/parity.md) (the Rust reference and every difference),
-[`docs/laravel-go-gaps.md`](docs/laravel-go-gaps.md), [`deploy/README.md`](deploy/README.md).
-
-## Repository
-
-```
-main.go             entry point: boot (data dir, env, flags), then laravel.Run
-bootstrap/          Laravel options: routes, middleware, view funcs (exactly blocks.Funcs()), assets
-internal/boot/      data dir, app key, presets and flags before the framework starts
-internal/presets/   one package per preset (handlers, routes, admin resources; build tag per preset), board/
-internal/admin/     admin panel: resources, fields, tables, policies, content types, media
-internal/site/      shared site code: view rendering and helper funcs, content types, data helpers
-internal/ui8kit/    installed UI8Kit Go kit (npx ui8kit add), never edited by hand
-database/           migrations and seeders
-resources/views/    html/template views (public, admin) on UI8Kit primitives
-resources/assets/   built ui8kit.css (embedded, served at /vendor/ui8kit/…)
-resources/public/   theme.js, ui.js (embedded, served at /vendor/ui/…)
-resources/css/      Tailwind v4 entry
-tests/feature/      feature tests (laraveltest), permission matrix, route guard, snapshots
-tests/snapshots/    HTML snapshots of key pages
-deploy/             systemd, Caddy, backups, deploy guide (Dockerfile at the root, optional)
-```
-
-## Deploy
-
-See [`deploy/README.md`](deploy/README.md): binary + systemd (or Incus), Caddy for TLS,
-SQLite data directory, backups. Tagging `v*` builds binaries for Linux, macOS and Windows
-(`.github/workflows/release.yml`); see [`docs/RELEASING.md`](docs/RELEASING.md).
-
-## License
-
-MIT, see [LICENSE](LICENSE).

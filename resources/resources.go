@@ -16,7 +16,7 @@ var assets embed.FS
 //go:embed public
 var public embed.FS
 
-// Lang holds the ui dictionaries (resources/lang/<locale>.json, DictionaryV04 of @ui8kit/contract).
+// Lang holds the ui dictionaries (resources/lang/<locale>.json).
 //
 //go:embed lang
 var Lang embed.FS

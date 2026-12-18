@@ -1,0 +1,30 @@
+{{ define "admin_content" }}
+<div class="mb-6 flex items-center justify-between">
+  <h1 class="text-2xl font-bold">{{ .collection.DisplayTitle }}</h1>
+  <a href="/admin/collections/{{ .collection.Name }}" class="text-sm underline">Back to list</a>
+</div>
+{{ if .error }}<div class="p-3 mb-4 rounded border border-destructive text-destructive text-sm">{{ .error }}</div>{{ end }}
+<form method="post" action="{{ .action }}" class="space-y-4 max-w-2xl">
+  {{ csrf_field }}
+  {{ if and .record .collection.Versioned }}<input type="hidden" name="_version" value="{{ index .record "version" }}">{{ end }}
+  {{ $rec := .record }}
+  {{ range .collection.Fields }}
+  {{ $key := fieldKey . }}{{ $val := fieldVal $rec . }}
+  <div>
+    <label class="block text-sm font-medium mb-1" for="f_{{ $key }}">{{ .DisplayTitle }} <span class="text-xs text-muted-foreground">({{ .Type }})</span></label>
+    {{ if or (eq .Type "text") (eq .Type "json") }}
+    <textarea id="f_{{ $key }}" name="{{ $key }}" rows="4" class="w-full px-3 py-2 rounded border border-border bg-background font-mono text-sm">{{ if eq .Type "json" }}{{ tojson $val }}{{ else }}{{ $val }}{{ end }}</textarea>
+    {{ else if eq .Type "boolean" }}
+    <input id="f_{{ $key }}" name="{{ $key }}" type="checkbox" value="true" {{ if $val }}checked{{ end }}>
+    {{ else if eq .Type "enum" }}
+    <select id="f_{{ $key }}" name="{{ $key }}" class="w-full px-3 py-2 rounded border border-border bg-background">
+      {{ range .Options }}<option value="{{ .Value }}" {{ if eq $val .Value }}selected{{ end }}>{{ if .Label }}{{ .Label }}{{ else }}{{ .Value }}{{ end }}</option>{{ end }}
+    </select>
+    {{ else }}
+    <input id="f_{{ $key }}" name="{{ $key }}" value="{{ $val }}" class="w-full px-3 py-2 rounded border border-border bg-background">
+    {{ end }}
+  </div>
+  {{ end }}
+  <button type="submit" class="px-4 py-2 rounded bg-primary text-primary-foreground text-sm font-medium">Save</button>
+</form>
+{{ end }}{{ template "admin_layout" . }}

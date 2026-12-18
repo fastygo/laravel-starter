@@ -1,0 +1,11 @@
+{{ define "content" }}
+<h1 class="text-2xl font-bold mb-6">Blog</h1>
+<div class="space-y-4">
+  {{ range .posts }}
+  <article class="p-4 rounded border border-border bg-card">
+    <h2 class="text-lg font-semibold"><a href="/blog/{{ .slug }}" class="hover:underline">{{ .title }}</a></h2>
+    <p class="text-sm text-muted-foreground mt-1">{{ .excerpt }}</p>
+  </article>
+  {{ end }}
+</div>
+{{ end }}{{ template "layout" . }}

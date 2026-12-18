@@ -1,0 +1,6 @@
+{{ define "content" }}
+<article class="space-y-4">
+  <h1 class="text-3xl font-bold">{{ .post.title }}</h1>
+  <div class="prose max-w-none">{{ markdown .post.bodyMd }}</div>
+</article>
+{{ end }}{{ template "layout" . }}
